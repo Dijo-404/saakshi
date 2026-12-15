@@ -2,7 +2,7 @@
 
 ## Round 1 submission (as submitted)
 
-**Project name:** Saakshi: your phone is your payslip. Sensor-verified, signed income passports for gig riders, on-device
+**Project name:** Saakshi: your phone is your payslip
 
 **Idea:** see `ROUND1.txt` (the exact text pasted into the portal, ≤2000 characters).
 
