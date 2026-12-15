@@ -1,0 +1,20 @@
+PROBLEM: India has ~1.2 crore gig and platform workers (Economic Survey 2025-26), yet they are "thin-file" borrowers: no payslip, no employer letter. In IDinsight's 2024 survey of 2,547 delivery drivers, over 70% had never had a formal or digital loan, and 47% of those hit by a shock (avg Rs 61,456, about four months' pay) borrowed from moneylenders.
+
+WHO: Delivery and ride-hailing riders (users, who own the data); NBFCs, micro-lenders and insurers (verifiers, who pay).
+
+WHAT SAAKSHI DOES: The rider's phone is the only witness to their work. Saakshi turns it into a signed, worker-owned Income Passport any lender verifies by QR, with no platform cooperation.
+
+WHAT THE PHONE DOES (all on-device, works in airplane mode):
+1. Accelerometer, gyroscope and GNSS feed an on-device activity model (LiteRT on the NPU) that labels riding, waiting at pickup, walking drop-offs and off-shift.
+2. Payout notifications are parsed into an earnings ledger by a small local LLM (Llama 3.2 1B / Gemma 3n).
+3. Integrity layer: mock-GPS detection, GNSS-vs-motion consistency and Play Integrity block spoofing.
+4. A deterministic engine computes weekly income, active hours and a stability band. The AI never decides credit.
+5. The hardware-backed Android Keystore signs a 90-day summary into a QR. The lender's verifier app checks it offline.
+6. Voice queries in Tamil and Hindi ("how much did I earn this week?") via on-device IndicConformer speech-to-text.
+Raw location and earnings never leave the phone.
+
+DEMO: Walk with the phone in a pocket and watch the shift timeline build live. A payout notification is parsed offline. A second phone verifies the passport. Turn on a fake-GPS app and the passport refuses to sign.
+
+BUSINESS: Free for riders. Lenders and insurers pay Rs 25-50 per verified passport pull, replacing field verification.
+
+BY 20 DEC: Rider and verifier apps, a classifier trained on our own ride logs, LLM parsing, spoof blocking, signing and Tamil/Hindi voice.
