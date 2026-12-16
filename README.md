@@ -45,6 +45,27 @@ Lenders already know gig workers repay. KarmaLife reports about 90% on-time repa
 
 Download the APKs from the [Releases](../../releases) page. [`docs/setup.md`](docs/setup.md#7-judge-quick-test) has a five-minute test that needs no riding.
 
+## Build
+
+```bash
+./gradlew test :rider:assembleDevDebug :check:assembleDebug :sim:assembleDebug
+scripts/manifest.sh    # demo/prod rider and the verifier have no INTERNET permission
+scripts/release.sh     # signed Round 2 APKs in dist/ (needs scripts/keystore.sh once)
+```
+
+Details, model files and CI: [`docs/setup.md`](docs/setup.md).
+
+## Measured numbers
+
+| What | Phone | Number |
+|---|---|---|
+| Activity classifier macro-F1 (held-out riders) | — | TBD |
+| Activity classifier latency per window | iQOO | TBD |
+| LLM payout parse latency / tokens per second | iQOO | TBD |
+| Speech-to-text latency (5 s question) | iQOO | TBD |
+| Battery drain per hour of shift | iQOO | TBD |
+| Battery temperature after 1 h shift | iQOO | TBD |
+
 ## Repository guide
 
 | File | What's in it |

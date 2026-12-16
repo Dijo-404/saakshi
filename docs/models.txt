@@ -1,0 +1,61 @@
+SAAKSHI MODEL FILES
+===================
+
+The activity model ships inside the rider APK. Two optional models do not,
+because they are large: the language model that reads payout notifications
+and the speech models for voice questions. Saakshi works without them:
+payouts fall back to the regex parser and voice is disabled. Every model
+runs on the phone; nothing is downloaded by the app.
+
+A zip with the exact files we tested is linked from the release notes
+(team Drive: saakshi-data/models/). Or fetch them yourself:
+
+1. Language model (payout parsing)
+   Gemma 3 1B IT, int4, LiteRT-LM format: gemma3-1b-it-int4.litertlm (~0.6 GB)
+   https://huggingface.co/litert-community/Gemma3-1B-IT
+   (sign in and accept the Gemma terms to download)
+
+2. Speech-to-text (sherpa-onnx Whisper packs, one folder per language)
+   English: sherpa-onnx-whisper-tiny.tar.bz2 (multilingual tiny, ~110 MB)
+     https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models
+   Tamil, Hindi: Whisper-small int8 packs (~360 MB each)
+     https://huggingface.co/ippocode/indic-asr-onnx
+   Each language needs exactly three files: one *encoder*.onnx, one
+   *decoder*.onnx and one *tokens*.txt. Prefer the .int8.onnx files.
+   Transducer packs (with a *joiner* file) are not supported.
+
+TARGET FOLDERS ON THE PHONE
+
+   /sdcard/Android/data/in.saakshi.rider/files/models/llm/      the .litertlm file
+   /sdcard/Android/data/in.saakshi.rider/files/models/stt/en/   English encoder, decoder, tokens
+   /sdcard/Android/data/in.saakshi.rider/files/models/stt/ta/   Tamil encoder, decoder, tokens
+   /sdcard/Android/data/in.saakshi.rider/files/models/stt/hi/   Hindi encoder, decoder, tokens
+
+OPTION A: IN THE APP (no computer needed)
+
+   1. Copy the files to the phone, one folder per model (for example
+      Download/gemma, Download/stt-ta).
+   2. Saakshi -> Settings -> Models.
+   3. Choose what the folder holds (Language model, Speech: English,
+      Speech: Tamil or Speech: Hindi), tap "Load from folder" and pick
+      the folder. Saakshi copies the needed files and shows "Installed".
+
+OPTION B: ADB
+
+   Install Saakshi and open it once, then:
+
+   M=/sdcard/Android/data/in.saakshi.rider/files/models
+   adb shell mkdir -p $M/llm $M/stt/en $M/stt/ta $M/stt/hi
+   adb push gemma3-1b-it-int4.litertlm $M/llm/
+   adb push tiny-encoder.int8.onnx tiny-decoder.int8.onnx tiny-tokens.txt $M/stt/en/
+   adb push <ta-encoder>.onnx <ta-decoder>.onnx <ta-tokens>.txt $M/stt/ta/
+   adb push <hi-encoder>.onnx <hi-decoder>.onnx <hi-tokens>.txt $M/stt/hi/
+
+   Settings -> Models also shows these adb paths for your phone.
+
+CHECK IT WORKED
+
+   Settings -> Models lists each installed model. Turn on Settings -> Show
+   performance HUD: its "llm" line fills in when the language model parses a
+   notification the regex parser could not read, and its "stt" line fills in
+   after you tap the mic and ask "How much did I earn this week?".
