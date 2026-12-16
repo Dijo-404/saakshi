@@ -1,0 +1,32 @@
+<resources>
+    <string name="earnings_access_title">வருமான அறிவிப்புகள்</string>
+    <string name="earnings_access_why">கீழே நீங்கள் தேர்ந்தெடுக்கும் ஆப்களின் வருமான அறிவிப்புகளை மட்டுமே சாக்ஷி படிக்கும். தொகையும் வகையும் மட்டுமே சேமிக்கப்படும், செய்தி அல்ல. எதுவும் உங்கள் போனை விட்டு வெளியே போகாது.</string>
+    <string name="earnings_access_on">அறிவிப்பு அனுமதி இயக்கத்தில் உள்ளது.</string>
+    <string name="earnings_access_off">அறிவிப்பு அனுமதி அணைக்கப்பட்டுள்ளது.</string>
+    <string name="earnings_allow_access">அறிவிப்பு அனுமதி கொடுக்கவும்</string>
+    <string name="earnings_restricted_hint">சுவிட்ச் சாம்பல் நிறத்தில் உள்ளதா? ஆப் தகவலைத் திறந்து ⋮ தட்டி, கட்டுப்படுத்தப்பட்ட அமைப்புகளை அனுமதி என்பதைத் தேர்ந்தெடுத்து மீண்டும் முயலவும்.</string>
+    <string name="earnings_app_info">ஆப் தகவலைத் திற</string>
+    <string name="earnings_sources">வருமான மூலங்கள்</string>
+    <string name="earnings_no_sources">இன்னும் எந்த ஆப்பும் தேர்ந்தெடுக்கப்படவில்லை.</string>
+    <string name="earnings_add_source">ஆப் சேர்</string>
+    <string name="earnings_remove">நீக்கு</string>
+    <string name="earnings_pick_app">ஒரு ஆப்பைத் தேர்ந்தெடுக்கவும்</string>
+    <string name="earnings_pending">உங்கள் உறுதிக்காக காத்திருப்பவை</string>
+    <string name="earnings_none_pending">உறுதிப்படுத்த எதுவும் இல்லை.</string>
+    <string name="earnings_confirm">உறுதிசெய்</string>
+    <string name="earnings_reject">நிராகரி</string>
+    <string name="earnings_ledger">உறுதிசெய்த வருமானம்</string>
+    <string name="earnings_ledger_empty">இன்னும் உறுதிசெய்த வருமானம் இல்லை.</string>
+    <string name="earnings_week_of">%1$s வாரம்</string>
+    <string name="earnings_add_manual">கையால் சேர்</string>
+    <string name="earnings_amount">தொகை (ரூபாய்)</string>
+    <string name="earnings_amount_invalid">₹50,000 வரை தொகையை உள்ளிடவும், எ.கா. 250 அல்லது 1240.50</string>
+    <string name="earnings_save">சேமி</string>
+    <string name="earnings_cancel">ரத்து</string>
+    <string name="earnings_manual">நீங்கள் சேர்த்தது</string>
+    <string name="earnings_demo">டெமோ</string>
+    <string name="earnings_kind_payout">வருமானம்</string>
+    <string name="earnings_kind_incentive">ஊக்கத்தொகை</string>
+    <string name="earnings_kind_tip">டிப்</string>
+    <string name="earnings_kind_deduction">கழிவு</string>
+</resources>

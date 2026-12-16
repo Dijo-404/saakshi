@@ -1,0 +1,20 @@
+<resources>
+    <string name="passport_generate">इनकम पासपोर्ट बनाएँ</string>
+    <string name="passport_intro">आपका पासपोर्ट पिछले 12 हफ़्तों के काम और कमाई का सार है, जो इसी फ़ोन पर साइन होता है। लोन देने वाला QR स्कैन करके इसे जाँचता है।</string>
+    <string name="passport_failed">पासपोर्ट नहीं बन सका। कृपया दोबारा कोशिश करें।</string>
+    <string name="passport_refused">पासपोर्ट साइन नहीं हुआ</string>
+    <string name="passport_refused_mock">नकली लोकेशन ऐप चालू था। उसे बंद करें और 24 घंटे इंतज़ार करें।</string>
+    <string name="passport_refused_history">अभी काम का कोई रिकॉर्ड नहीं है। पहले एक शिफ़्ट रिकॉर्ड करें और कमाई की पुष्टि करें।</string>
+    <string name="passport_refused_pending">कुछ कमाई 7 दिन से ज़्यादा से बाकी है। कमाई खोलें और हर एक पर ✓ दबाकर पुष्टि करें या ✗ दबाकर अस्वीकार करें।</string>
+    <string name="passport_demo">डेमो डेटा: असली कमाई नहीं</string>
+    <string name="passport_qr">इनकम पासपोर्ट QR कोड</string>
+    <string name="passport_too_long">यह पासपोर्ट QR कोड के लिए बहुत बड़ा है। पूरी पासपोर्ट फ़ाइल शेयर करें।</string>
+    <string name="passport_weeks">कवर किए गए हफ़्ते</string>
+    <string name="passport_weekly_income">आम हफ़्तेवार कमाई</string>
+    <string name="passport_weekly_hours">हफ़्ते में आम सक्रिय घंटे</string>
+    <string name="passport_per_hour">प्रति सक्रिय घंटा कमाई</string>
+    <string name="passport_days">काम के दिन</string>
+    <string name="passport_band">स्थिरता श्रेणी</string>
+    <string name="passport_generated_in">%1$d ms में बना</string>
+    <string name="passport_share">पूरा पासपोर्ट शेयर करें</string>
+</resources>

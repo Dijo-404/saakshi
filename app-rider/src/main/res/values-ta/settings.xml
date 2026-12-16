@@ -1,0 +1,16 @@
+<resources>
+    <string name="settings_language">மொழி</string>
+    <string name="settings_demo">டெமோ</string>
+    <string name="settings_demo_note">இங்கே உருவாகும் அனைத்தும் டெமோ எனக் குறிக்கப்படும்; உண்மையான வருமானமாகக் கணக்கிடப்படாது.</string>
+    <string name="settings_replay">மாதிரி பயணத்தை மீண்டும் இயக்கு</string>
+    <string name="settings_replay_progress">20× வேகத்தில் இயங்குகிறது: %1$d%%</string>
+    <string name="settings_history">மாதிரி வரலாற்றை ஏற்று</string>
+    <string name="settings_history_done">மாதிரி வரலாறு ஏற்றப்பட்டது.</string>
+    <string name="settings_logger">சென்சார் லாகர்</string>
+    <string name="settings_keep">சாக்ஷியை இயங்க வை</string>
+    <string name="settings_delete">என் தரவை நீக்கு</string>
+    <string name="settings_delete_confirm">இந்த போனில் உள்ள அனைத்து ஷிஃப்ட், வருமானம், பாஸ்போர்ட் மற்றும் உங்கள் கையொப்ப சாவி நீக்கப்படும். ஏற்கனவே பகிர்ந்த பாஸ்போர்ட்டுகளை இனி உங்களுடன் பொருத்த முடியாது. இதைத் திரும்பப் பெற முடியாது.</string>
+    <string name="settings_delete_yes">நீக்கு</string>
+    <string name="settings_deleted">உங்கள் தரவு நீக்கப்பட்டது.</string>
+    <string name="settings_cancel">ரத்து</string>
+</resources>
