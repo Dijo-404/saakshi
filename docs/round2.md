@@ -23,8 +23,8 @@
   - `payout-sim-round2.apk`
   - `models-README.txt` (where to get model files and how to load them, or a Drive link to a model bundle zip)
   - `demo-ride.csv` (the ride for Replay mode, played at 20×; synthetic and labelled so until a real recording exists)
-- **Release notes** must include: what works, how to install, the five-minute judge test (copy it from `SETUP.md`), and known limits (including: Play Protect may block a browser install; fallback `adb install`).
-- The APKs are signed with our **release key**, because the verifier pins its certificate digest (see `PASSPORT_SPEC.md`).
+- **Release notes** must include: what works, how to install, the five-minute judge test (copy it from `setup.md`), and known limits (including: Play Protect may block a browser install; fallback `adb install`).
+- The APKs are signed with our **release key**, because the verifier pins its certificate digest (see `passport.md`).
 - Test on at least two phones that are not the dev phone.
 
 ### 2. Demo video: 2–4 min, unlisted YouTube or Drive ("Anyone with the link")
@@ -39,16 +39,16 @@ Screen recording plus a phone camera shot. No slides. Shows the product working 
 8. Show the telemetry HUD: latency, tokens/s, battery temperature, NPU/GPU vs CPU.
 
 ### 3. Team video: 60–120 s, unlisted YouTube or Drive
-Script in `PITCH.md`. All three members on camera. Murugan's story, 20 s of the demo, one measured number, who pays, the ask.
+Script in `pitch.md`. All three members on camera. Murugan's story, 20 s of the demo, one measured number, who pays, the ask.
 
 ### 4. Code repository
 - **Link:** `https://github.com/Dijo-404/saakshi` (public)
-- The README is in the pitch voice and has a judge quick test. `ATTRIBUTION.md` and `SOURCES.md` are complete.
+- The README is in the pitch voice and has a judge quick test. `ATTRIBUTION.md` and `sources.md` are complete.
 - No secrets, no keystore files, no raw personal sensor logs (see `.gitignore`).
 - The commit history shows work from 16 to 20 Dec, with no bulk dump of old code.
 
 ### 5. Pitch deck: Google Slides or PDF ("Anyone with the link")
-10 slides. Outline in `PITCH.md`. Measured numbers go on slide 7.
+10 slides. Outline in `pitch.md`. Measured numbers go on slide 7.
 
 ## Daily status checklist
 

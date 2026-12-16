@@ -27,14 +27,14 @@
 ```bash
 git clone https://github.com/Dijo-404/saakshi.git
 cd saakshi
-./gradlew :app-rider:assembleDevDebug :app-verifier:assembleDebug :tools:payout-sim:assembleDebug
-adb install -r app-rider/build/outputs/apk/dev/debug/app-rider-dev-debug.apk
+./gradlew :rider:assembleDevDebug :check:assembleDebug :sim:assembleDebug
+adb install -r rider/build/outputs/apk/dev/debug/rider-dev-debug.apk
 ```
 
 ## 4. Model files
 | File | Size (approx.) | Where it goes |
 |---|---|---|
-| `activity_v*.tflite` + `norm.json` + `labels.json` | < 1 MB | **Committed** in `app-rider/src/main/assets/models/` (ships in the APK) |
+| `activity_v*.tflite` + `norm.json` + `labels.json` | < 1 MB | **Committed** in `rider/src/main/assets/models/` (ships in the APK) |
 | LLM `.litertlm` (small Gemma, int4) | ~0.5–1.5 GB | Phone: `/sdcard/Android/data/in.saakshi.rider/files/models/llm/` |
 | STT packs (Whisper-small ta, hi; Whisper-tiny en) | ~100–360 MB each | Phone: `.../files/models/stt/{ta,hi,en}/` |
 
@@ -60,7 +60,7 @@ Or, in the app: **Settings → Models → Load from folder** (Storage Access Fra
 
 ## 6. Making the Round 2 release
 ```bash
-./gradlew :app-rider:assembleDemoRelease :app-verifier:assembleRelease :tools:payout-sim:assembleRelease
+./gradlew :rider:assembleDemoRelease :check:assembleRelease :sim:assembleRelease
 ```
 1. Rename to `saakshi-rider-round2.apk`, `saakshi-check-round2.apk`, `payout-sim-round2.apk`.
 2. GitHub → Releases → **Draft a new release** → tag `round2` → attach the three APKs, `demo-ride.csv` and `models-README.txt`.

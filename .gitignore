@@ -1,5 +1,6 @@
 # Android / Gradle
 .gradle/
+.kotlin/
 build/
 **/build/
 local.properties
@@ -16,7 +17,7 @@ captures/
 keystore.properties
 signing.properties
 
-# LLM and STT model files (large; shared via Drive, see SETUP.md). The activity model in app-rider/src/main/assets/models/ is committed.
+# LLM and STT model files (large; shared via Drive, see docs/setup.md). The activity model in rider/src/main/assets/models/ is committed.
 *.litertlm
 *.task
 *.onnx

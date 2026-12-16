@@ -15,4 +15,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "saakshi"
-include(":shared", ":app-rider", ":app-verifier", ":tools:payout-sim")
+include(":shared", ":rider", ":check", ":sim")

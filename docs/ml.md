@@ -4,7 +4,7 @@ Owner: Dijo. Goal: an int8 LiteRT model that labels 5-second windows as **VEHICL
 
 ## 1. Logger (build first, 16 Dec morning)
 
-A debug screen in the rider app (`dev` flavour), or a separate `tools/logger` app if that's faster.
+A debug screen in the rider app (`dev` flavour).
 
 **Screen:**
 - Three large buttons: **VEHICLE · WALKING · STATIONARY**. The active one is highlighted. Tapping switches the label from that moment.
@@ -79,7 +79,7 @@ GlobalAvgPool → Dropout(0.3) → Linear(64→3)
 ### 5.3 Export (`ml/export.py`)
 - PyTorch → LiteRT with **AI Edge Torch** (`ai_edge_torch.convert`). Post-training **int8** quantisation with ~500 representative training windows.
 - Check that the int8 model's val macro F1 is within 0.02 of float32. If not, ship float16.
-- Output: `activity_v{N}.tflite`, `norm.json`, `labels.json` → `app-rider/src/main/assets/models/`. This model is small (< 200 KB), is committed to git and ships inside the APK.
+- Output: `activity_v{N}.tflite`, `norm.json`, `labels.json` → `rider/src/main/assets/models/`. This model is small (< 200 KB), is committed to git and ships inside the APK.
 
 ## 6. Evaluation (`ml/evaluate.py`) → `ml/REPORT.md`
 - Macro F1, per-class precision and recall, a confusion matrix (PNG), for the GBT and the CNN (float and int8).

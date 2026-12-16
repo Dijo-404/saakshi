@@ -6,7 +6,7 @@ import org.junit.Test
 import java.io.File
 
 class SamplesTest {
-    private val samples = parseSamples(File("../../samples/notifications.json").readText())
+    private val samples = parseSamples(File("../samples/notifications.json").readText())
 
     @Test
     fun loadsAllThirtyWithN01First() {

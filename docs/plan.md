@@ -7,14 +7,14 @@
 | **Divesh** (core) | Project setup, EventStore, ScoringEngine, Keystore signing, passport + QR, Saakshi Check, Payout Sim, the parser (regex + LLM), release builds | Deck numbers |
 | **Hemhalatha** (voice, UX, story) | Compose UI and design, voice assistant, Tamil/Hindi strings, team video, demo video edit, pitch deck | Labelled data collection |
 
-**Everyone logs labelled sensor data every day until Fri noon** (`DATA_AND_ML.md`).
+**Everyone logs labelled sensor data every day until Fri noon** (`ml.md`).
 
 ## Deadlines
 | When (IST) | What |
 |---|---|
 | Wed 16 Dec | Shortlisted ✓, build starts |
 | Sun 20 Dec, 20:00 | Internal deadline: everything uploaded and tested |
-| **Sun 20 Dec, 23:59** | **Portal: five links submitted (`ROUND2.md`)** |
+| **Sun 20 Dec, 23:59** | **Portal: five links submitted (`round2.md`)** |
 | Tue 22 Dec | Top 15 announced; RSVP 22–23 Dec |
 | Sat 26 – Sun 27 Dec | The Final, Bengaluru, 30 hours on the iQOO 16 |
 
@@ -22,12 +22,12 @@
 
 ### Wed 16 Dec (evening)
 - **Dijo:** logger screen working; installed on all three phones; first labelled sessions.
-- **Divesh:** Gradle multi-module skeleton (`app-rider`, `app-verifier`, `tools/payout-sim`, `shared`), flavours (`dev`/`demo`), Room schema, CI build on push.
+- **Divesh:** Gradle multi-module skeleton (`rider`, `check`, `sim`, `shared`), flavours (`dev`/`demo`), Room schema, CI build on push.
 - **Hemhalatha:** screen designs (Home/timeline, Earnings, Passport, Voice, Settings, Check result); strings files for en/ta/hi.
 
 ### Thu 17 Dec
 - **Dijo:** `prepare.py` + GBT baseline on the first data; CNN v0 trained and exported; on-device inference in ShiftService; live timeline (rough).
-- **Divesh:** ScoringEngine and all the unit tests in `SCORING.md`; canonical JSON; Keystore key with attestation; sign and verify round-trip tests; test vectors.
+- **Divesh:** ScoringEngine and all the unit tests in `scoring.md`; canonical JSON; Keystore key with attestation; sign and verify round-trip tests; test vectors.
 - **Hemhalatha:** Compose screens wired to fake data; sherpa-onnx STT spike in English and Tamil on a real phone.
 
 ### Fri 18 Dec

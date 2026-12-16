@@ -2,7 +2,7 @@
 
 The signals are made up (numpy, fixed seed), not recorded on a phone. Phases: ride 4 min, walk 2 min
 (drop-off), wait 3 min (stationary), ride 3 min. IMU at 50 Hz, a GPS fix every 5 s, logger CSV format
-(DATA_AND_ML.md section 1, no coordinates).
+(docs/ml.md section 1, no coordinates).
 """
 
 from pathlib import Path

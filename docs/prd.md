@@ -40,13 +40,13 @@
 
 | ID | Feature | Priority | Done when |
 |---|---|---|---|
-| F0 | **Sensor logger with labelling** (debug screen) | P0 | All three phones logging labelled sessions from 16 Dec (see `DATA_AND_ML.md`) |
+| F0 | **Sensor logger with labelling** (debug screen) | P0 | All three phones logging labelled sessions from 16 Dec (see `ml.md`) |
 | F1 | **Shift witness**: on-device activity model (VEHICLE / WALKING / STATIONARY) plus shift logic (riding, drop-off, waiting, off-shift), with a live timeline | P0 | Macro F1 ≥ 0.85 on held-out sessions; runs as a foreground service |
 | F2 | **Earnings capture**: notification listener, then a regex fast path, then the on-device LLM for the rest; the user confirms each entry; manual add | P0 | ≥ 95% correct on `samples/notifications.json`, offline |
 | F3 | **Payout Sim** app that posts sample payout notifications | P0 | Judges can test F2 without a delivery job |
 | F4 | **Integrity checks**: mock-location flag, teleport check, speed-vs-motion mismatch | P0 | A fake-GPS app makes passport signing refuse, with a clear reason |
-| F5 | **Scoring engine** (deterministic, `SCORING.md`) | P0 | Unit tests pass; every number traces to source events |
-| F6 | **Income Passport**: Keystore-signed, QR (`PASSPORT_SPEC.md`) | P0 | The verifier says VALID; a digit changed in the payload says INVALID |
+| F5 | **Scoring engine** (deterministic, `scoring.md`) | P0 | Unit tests pass; every number traces to source events |
+| F6 | **Income Passport**: Keystore-signed, QR (`passport.md`) | P0 | The verifier says VALID; a digit changed in the payload says INVALID |
 | F7 | **Saakshi Check** verifier app | P0 | Works offline; pins the rider app's signing certificate |
 | F8 | **Replay mode**: runs a recorded ride CSV through the same pipeline; data marked DEMO | P0 | Judges see the whole flow without riding; DEMO shows on the passport and in the verifier |
 | F9 | **Voice questions** in Tamil, Hindi and English (offline speech-to-text, rule-based intent, Android text-to-speech) | P1 | "How much this week / today / this month / how many hours" answered correctly |
@@ -79,7 +79,7 @@
 | LLM produces wrong amounts | Regex fast path first; strict JSON validation; the rider confirms every entry; scoring is deterministic |
 | Someone fakes work by shaking the phone | Model trained on real riding; motion must agree with GNSS speed; payouts with no witnessed work are flagged on the passport |
 | Anyone can sign fake JSON with their own key | The verifier pins our app's signing certificate via key attestation (F12). Without attestation, the verifier says so honestly |
-| Background killing on Chinese-OEM Android (incl. OriginOS) | Foreground service plus in-app guidance to allow background activity and autostart (`ANDROID.md`) |
+| Background killing on Chinese-OEM Android (incl. OriginOS) | Foreground service plus in-app guidance to allow background activity and autostart (`android.md`) |
 | Too little training data | Log from day 1 on three phones in three positions; keep classes coarse; augment with rotations |
 | Judges can't ride a bike to test | Replay mode plus Payout Sim (F8, F3) |
 | Battery and thermal (HackTracker at the Final) | Sensor batching, GNSS duty-cycling, LLM idle except on new notifications, accelerator use |
@@ -93,4 +93,4 @@
 
 ## 7. Evidence
 
-See `SOURCES.md` for links. Key numbers: about 1.2 crore gig workers (Economic Survey 2025-26); over 70% of surveyed delivery drivers without a formal or digital loan; 47% of shocked drivers borrowed from moneylenders (IDinsight 2024); NITI Aayog's recommendation of cash-flow-based lending; KarmaLife's roughly 90% on-time repayment (CGAP).
+See `sources.md` for links. Key numbers: about 1.2 crore gig workers (Economic Survey 2025-26); over 70% of surveyed delivery drivers without a formal or digital loan; 47% of shocked drivers borrowed from moneylenders (IDinsight 2024); NITI Aayog's recommendation of cash-flow-based lending; KarmaLife's roughly 90% on-time repayment (CGAP).

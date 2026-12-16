@@ -30,7 +30,7 @@
   "app": { "pkg": "in.saakshi.rider", "ver": "0.2.0" }
 }
 ```
-- All numbers are integers. Dates in `period` are `yyyy-MM-dd` in IST, both inclusive (`SCORING.md`). The example is issued Thu 2026-12-17 10:30 IST.
+- All numbers are integers. Dates in `period` are `yyyy-MM-dd` in IST, both inclusive (`scoring.md`). The example is issued Thu 2026-12-17 10:30 IST.
 - `subject` = base64url_nopad(SHA-256(SPKI DER bytes)).take(16).
 - `app.pkg` is the applicationId (`in.saakshi.rider`), not the Kotlin package.
 - `id`: 6 random characters from base32 (Crockford), for humans to quote.
@@ -39,7 +39,7 @@
 UTF-8; object keys sorted lexicographically by Unicode code point at every level; no whitespace; integers in plain decimal; no floats, no nulls (omit the field instead). Strings follow RFC 8785: escape only `"`, `\` and U+0000–U+001F (`\b \f \n \r \t`, else `\u00xx` in lowercase hex); everything else is raw UTF-8.
 
 ## 3. Signature
-- Key: EC P-256 in Android Keystore (`ANDROID.md` §6).
+- Key: EC P-256 in Android Keystore (`android.md` §6).
 - `sig = ECDSA_SHA256(canonical(payload))`, DER-encoded, then base64url without padding.
 - `pub = base64url(SubjectPublicKeyInfo DER)`.
 - Every base64 in this spec, `chain` included, is RFC 4648 §5 base64url without padding. Decoders accept padding.

@@ -2,7 +2,7 @@
 
 ## Round 1 (as submitted)
 **Project name:** Saakshi: your phone is your payslip
-**Text:** see `ROUND1.txt`.
+**Text:** see `round1.txt`.
 
 ## Lines that work
 - "His phone already saw him work ten hours. Saakshi lets it testify."
@@ -35,7 +35,7 @@ Style: big type, one idea per slide, real photos of the team riding and testing 
 | 85–105 s | All three | "Free for riders. Lenders pay a small fee per verified check, far cheaper than a field visit. We're Team Horizon, and this is Saakshi." |
 
 ## Demo video: 2–4 min (Round 2 link #2)
-Follow the eight steps in `ROUND2.md` §2. One continuous take for the main flow if possible, with captions for each step. Keep the status bar visible to show airplane mode.
+Follow the eight steps in `round2.md` §2. One continuous take for the main flow if possible, with captions for each step. Keep the status bar visible to show airplane mode.
 
 ## Final pitch: 3 minutes
 1. **Person (30 s):** Murugan's story.
@@ -50,7 +50,7 @@ Follow the eight steps in `ROUND2.md` §2. One continuous take for the main flow
 - **Can't anyone sign fake JSON with their own key?** The verifier checks key attestation: the signing key must live in the phone's secure hardware, inside our app, signed by our release certificate. Without that, it shows a yellow "key not verified" state.
 - **Why not just use platform statements?** They need the platform's cooperation, don't move with the worker, and miss multi-app or off-app work. Saakshi belongs to the worker.
 - **Privacy?** Raw location, notification text and audio are never stored or sent. The rider app has no internet permission in the release build.
-- **Is the AI making credit decisions?** No. It reads notification text and explains numbers; the scoring rules are fixed, published (`SCORING.md`) and tested.
+- **Is the AI making credit decisions?** No. It reads notification text and explains numbers; the scoring rules are fixed, published (`scoring.md`) and tested.
 - **Isn't this Anchor?** Anchor detected location spoofing. For us, spoof detection is one guardrail; the product is income proof and credit access.
 - **Why would lenders pay?** Field verification visits and defaults on thin-file borrowers are expensive; a ₹25–50 check is cheap. We'll test the price in pilot conversations.
 - **Notification access feels invasive.** The rider picks which apps; only the amount and time are kept; the text is discarded right away. Statement import is the alternative.

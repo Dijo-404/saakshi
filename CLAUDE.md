@@ -4,14 +4,14 @@
 **Saakshi**: an Android app that turns a gig rider's phone sensors and payout notifications into a signed, worker-owned **Income Passport** that lenders verify by QR. iQOO Builders Cup 2026, FinTech and Commerce, Team Horizon. **Round 2 deadline: Sun 20 Dec 2026, 23:59 IST.**
 
 ## Read before coding
-1. `PRD.md`: features and priorities (P0/P1/P2)
-2. `ARCHITECTURE.md`: components and **decisions D1–D17** (follow them; record any change there)
-3. `ANDROID.md`: permissions, services, Keystore, flavours
-4. `SCORING.md`: exact formulas and required unit tests
-5. `PASSPORT_SPEC.md`: payload, canonical JSON, signing, QR, verification
-6. `DATA_AND_ML.md`: logger format, training, export
+1. `docs/prd.md`: features and priorities (P0/P1/P2)
+2. `docs/architecture.md`: components and **decisions D1–D17** (follow them; record any change there)
+3. `docs/android.md`: permissions, services, Keystore, flavours
+4. `docs/scoring.md`: exact formulas and required unit tests
+5. `docs/passport.md`: payload, canonical JSON, signing, QR, verification
+6. `docs/ml.md`: logger format, training, export
 7. `samples/README.md`: parser contract and prompt
-8. `BUILD_PLAN.md` and `ROUND2.md`: who does what, by when
+8. `docs/plan.md` and `docs/round2.md`: who does what, by when
 
 ## Hard rules
 1. **Offline first.** The core loop works in airplane mode. The rider app's `demo` and `prod` flavours have **no INTERNET permission**.
@@ -28,16 +28,16 @@
 | Module | Package (applicationId) | Contains |
 |---|---|---|
 | `shared` | `saakshi.shared` | Pure Kotlin/JVM: canonical JSON, passport model, `Verifier`, `ScoringEngine`, `ShiftSegmenter`, `RegexParser`, voice intents. **No Android imports**, so it's unit-testable on the JVM |
-| `app-rider` | `saakshi.rider` (`in.saakshi.rider`) | Compose UI, ShiftService, PayoutListener, ActivityClassifier (LiteRT), LLM parser (LiteRT-LM), VoiceAssistant (sherpa-onnx + TTS), KeystoreSigner, EventStore (Room + SQLCipher), ReplayEngine, TelemetryHUD |
-| `app-verifier` | `saakshi.check` (`in.saakshi.check`) | CameraX + ML Kit scan, file open, attestation check, result screen |
-| `tools/payout-sim` | `saakshi.sim` (`in.saakshi.payoutsim`) | Posts notifications from `samples/notifications.json` (bundled as an asset) under fictional channel names |
+| `rider` | `saakshi.rider` (`in.saakshi.rider`) | Compose UI, ShiftService, PayoutListener, ActivityClassifier (LiteRT), LLM parser (LiteRT-LM), VoiceAssistant (sherpa-onnx + TTS), KeystoreSigner, EventStore (Room + SQLCipher), ReplayEngine, TelemetryHUD |
+| `check` | `saakshi.check` (`in.saakshi.check`) | CameraX + ML Kit scan, file open, attestation check, result screen |
+| `sim` | `saakshi.sim` (`in.saakshi.payoutsim`) | Posts notifications from `samples/notifications.json` (bundled as an asset) under fictional channel names |
 | `ml/` | Python | prepare, baseline, train_cnn, export, evaluate, synth |
 
 Packages drop `in` because it is a Kotlin keyword (D17). Paths: `shared/<pkg>/X.kt` means `shared/src/main/kotlin/saakshi/shared/<pkg>/X.kt`; tests in `shared/src/test/kotlin/...`; JSON and certs in `shared/src/main/resources/<pkg>/`. Source file names are 1–2 words (`Scoring.kt`, `RegexParser.kt`); comments minimal.
 
 ## Build order (do in this order; each step ends with tests passing)
 1. Gradle skeleton: four modules, `dev`/`demo` flavours for the rider, a version catalogue, CI (`./gradlew test assembleDevDebug`)
-2. Logger debug screen + foreground service + CSV export (`DATA_AND_ML.md` §1). **Needed on day 1.**
+2. Logger debug screen + foreground service + CSV export (`docs/ml.md` §1). **Needed on day 1.**
 3. `shared`: canonical JSON → passport model → scoring → segmenter → regex parser, all with unit tests
 4. Keystore signer + QR generation + `.saakshi` export; `shared` Verifier + test vectors; Saakshi Check app
 5. ShiftService with the activity classifier (load the `.tflite` from assets; a heuristic classifier until Dijo's model lands) + live timeline
@@ -47,7 +47,7 @@ Packages drop `in` because it is a Kotlin keyword (D17). Paths: `shared/<pkg>/X.
 9. LLM parser (LiteRT-LM) for regex misses
 10. Voice: sherpa-onnx STT → intents → TTS
 11. Telemetry HUD + accelerator toggle
-12. P1/P2 items in `PRD.md` order, if time allows
+12. P1/P2 items in `docs/prd.md` order, if time allows
 
 ## Conventions
 - Kotlin, coroutines + Flow, Hilt or manual DI (keep it simple), Compose Material 3.

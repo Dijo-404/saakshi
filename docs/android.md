@@ -82,7 +82,7 @@ These Android skins kill background services aggressively. Add a **"Keep Saakshi
 val spec = KeyGenParameterSpec.Builder(ALIAS, KeyProperties.PURPOSE_SIGN)
     .setAlgorithmParameterSpec(ECGenParameterSpec("secp256r1"))
     .setDigests(KeyProperties.DIGEST_SHA256)
-    .setAttestationChallenge(challengeBytes)      // see PASSPORT_SPEC.md
+    .setAttestationChallenge(challengeBytes)      // see passport.md
     .apply { if (hasStrongBox) setIsStrongBoxBacked(true) }
     .build()
 KeyPairGenerator.getInstance(KeyProperties.KEY_ALGORITHM_EC, "AndroidKeyStore")

@@ -43,24 +43,24 @@ Lenders already know gig workers repay. KarmaLife reports about 90% on-time repa
 | **Saakshi Check** (lender) | Scans a passport and shows verified income or *INVALID* |
 | **Payout Sim** (test tool) | Sends a sample payout notification so you can test without a delivery job |
 
-Download the APKs from the [Releases](../../releases) page. [`SETUP.md`](SETUP.md#7-judge-quick-test) has a five-minute test that needs no riding.
+Download the APKs from the [Releases](../../releases) page. [`docs/setup.md`](docs/setup.md#7-judge-quick-test) has a five-minute test that needs no riding.
 
 ## Repository guide
 
 | File | What's in it |
 |---|---|
-| [`PRD.md`](PRD.md) | Users, features, priorities, success metrics, risks |
-| [`ARCHITECTURE.md`](ARCHITECTURE.md) | Components, data flow, tech decisions |
-| [`ANDROID.md`](ANDROID.md) | Permissions, services, battery and OEM notes, security |
-| [`DATA_AND_ML.md`](DATA_AND_ML.md) | Sensor logging, labelling, training, export, evaluation |
-| [`SCORING.md`](SCORING.md) | Exact income and stability formulas |
-| [`PASSPORT_SPEC.md`](PASSPORT_SPEC.md) | Passport format, signing, QR encoding, verification |
-| [`SETUP.md`](SETUP.md) | Dev setup, builds, model files, releases, judge quick test |
-| [`BUILD_PLAN.md`](BUILD_PLAN.md) | Day-by-day plan and owners |
-| [`ROUND2.md`](ROUND2.md) | The five Round 2 links, specs and checklist |
-| [`PITCH.md`](PITCH.md) | Pitch deck outline, video scripts, judge Q&A |
+| [`docs/prd.md`](docs/prd.md) | Users, features, priorities, success metrics, risks |
+| [`docs/architecture.md`](docs/architecture.md) | Components, data flow, tech decisions |
+| [`docs/android.md`](docs/android.md) | Permissions, services, battery and OEM notes, security |
+| [`docs/ml.md`](docs/ml.md) | Sensor logging, labelling, training, export, evaluation |
+| [`docs/scoring.md`](docs/scoring.md) | Exact income and stability formulas |
+| [`docs/passport.md`](docs/passport.md) | Passport format, signing, QR encoding, verification |
+| [`docs/setup.md`](docs/setup.md) | Dev setup, builds, model files, releases, judge quick test |
+| [`docs/plan.md`](docs/plan.md) | Day-by-day plan and owners |
+| [`docs/round2.md`](docs/round2.md) | The five Round 2 links, specs and checklist |
+| [`docs/pitch.md`](docs/pitch.md) | Pitch deck outline, video scripts, judge Q&A |
 | [`CLAUDE.md`](CLAUDE.md) | Rules and priorities for Claude Code |
-| [`SOURCES.md`](SOURCES.md) | Links for every number we quote |
+| [`docs/sources.md`](docs/sources.md) | Links for every number we quote |
 | [`ATTRIBUTION.md`](ATTRIBUTION.md) | Open-source libraries and models we use |
 | [`samples/`](samples) | Sample payout notifications with expected parses |
 

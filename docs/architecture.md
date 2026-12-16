@@ -41,7 +41,7 @@ Payout Sim (separate tiny app): posts sample payout notifications from samples/n
 | # | Decision | Why | Fallback |
 |---|---|---|---|
 | D1 | **Kotlin + Jetpack Compose**, minSdk 29 (Android 10), target latest | Fastest native path; Keystore, sensors and services need native APIs | — |
-| D2 | **Three modules/apps:** `app-rider`, `app-verifier`, `tools/payout-sim`, plus a `shared` library | The verifier must be independent; Payout Sim gives real cross-app notifications | — |
+| D2 | **Three modules/apps:** `rider`, `check`, `sim`, plus a `shared` library | The verifier must be independent; Payout Sim gives real cross-app notifications | — |
 | D3 | **Activity model: our own 1D-CNN, int8 LiteRT** | It's the on-device AI story and we control the classes | A gradient-boosted-trees baseline on handcrafted features (for comparison and as an emergency fallback) |
 | D4 | **Model classes = VEHICLE, WALKING, STATIONARY**; WAITING vs OFF_SHIFT is decided by shift logic, not the model | Waiting and resting look identical to sensors; the context separates them | — |
 | D5 | **LLM runtime: LiteRT-LM (Kotlin API) with a small Gemma model** (Gemma 3 1B IT int4 `.litertlm`, or the smallest Gemma 3n if 1B underperforms) | Stable Kotlin API, Google-supported, GPU/NPU backends | Qualcomm Genie (Llama 3.2 1B) as a Final-day stretch on the iQOO 16; regex-only parsing if the LLM fails |
@@ -73,7 +73,7 @@ Payout Sim (separate tiny app): posts sample payout notifications from samples/n
 - Output: softmax over VEHICLE, WALKING, STATIONARY.
 - Runtime: LiteRT `CompiledModel` with accelerator preference NPU → GPU → CPU; record which one ran.
 - Smoothing: majority vote over the last 5 windows, plus a minimum segment length of 30 s.
-- Details: `DATA_AND_ML.md`.
+- Details: `ml.md`.
 
 ### 3.3 ShiftSegmenter (rules, unit-tested)
 - **RIDING** = a VEHICLE segment with median GNSS speed ≥ 8 km/h, or with no fix. A VEHICLE segment with median < 8 km/h is RIDING if ≤ 10 min, else OFF_SHIFT.
@@ -95,8 +95,8 @@ Payout Sim (separate tiny app): posts sample payout notifications from samples/n
 - Every integrity event carries a `demo` flag (true during Replay).
 - **Hard fail:** any non-demo `MOCK_FIX` in (asOf − 24 h, asOf]. The passport won't sign; the UI says "A fake-location app was active. Turn it off and wait 24 hours." Other events are counted and printed on the passport. Demo events never block; they are counted on demo passports.
 
-### 3.6 ScoringEngine → `SCORING.md`
-### 3.7 PassportBuilder and KeystoreSigner → `PASSPORT_SPEC.md`
+### 3.6 ScoringEngine → `scoring.md`
+### 3.7 PassportBuilder and KeystoreSigner → `passport.md`
 
 ### 3.8 VoiceAssistant
 - Push-to-talk button: 16 kHz mono PCM → sherpa-onnx `OfflineRecognizer` (language chosen in settings) → text.
@@ -108,7 +108,7 @@ Payout Sim (separate tiny app): posts sample payout notifications from samples/n
 - A toggle forces CPU for a side-by-side comparison.
 
 ### 3.10 ReplayEngine
-- Reads a CSV in the logger format (`DATA_AND_ML.md`) and feeds it through the same classifier, segmenter and integrity code.
+- Reads a CSV in the logger format (`ml.md`) and feeds it through the same classifier, segmenter and integrity code.
 - Data time: every timestamp t becomes t − t_last + replayStart, so the ride ends at the moment replay started. Speed (1×–20×) only changes the feed rate.
 - The IMU is resampled to 25 Hz by linear interpolation (one implementation in `shared`). `label`, `position` and `vehicle` are ignored; `speed_mps`, `acc_m` and `is_mock` feed the fix path. The teleport check is skipped (no coordinates).
 - The sample comes from `ml/data/sample/` (a Gradle assets srcDir; no second copy).
@@ -118,14 +118,15 @@ Payout Sim (separate tiny app): posts sample payout notifications from samples/n
 ## 4. Repository layout
 
 ```
-/app-rider            Saakshi rider app
-/app-verifier         Saakshi Check
-/tools/payout-sim     Payout Sim
-/shared               passport schema, canonical JSON, crypto verify, scoring, segmenter, intents
-/shared/test-vectors  signed sample passports (valid + tampered)
-/ml                   notebooks and scripts: prepare, train, evaluate, export
-/ml/data/raw          (gitignored) raw logs
-/ml/data/sample       small anonymised sample for tests and replay (bundled into the rider APK)
-/samples              payout notification samples
-/docs or root *.md    these documents
+rider/              Saakshi rider app (in.saakshi.rider)
+check/              Saakshi Check verifier (in.saakshi.check)
+sim/                Payout Sim (in.saakshi.payoutsim)
+shared/             pure Kotlin: scoring, segmenter, parser, passport, verifier
+shared/test-vectors signed sample passports (valid + tampered)
+ml/                 scripts: prepare, train, evaluate, export, synth
+ml/data/raw         (gitignored) raw logs
+ml/data/sample      small sample for tests and replay (bundled into the rider APK)
+samples/            payout notification samples and parser contract
+docs/               specs and plans (this file)
+README.md, CLAUDE.md, ATTRIBUTION.md at the root
 ```
