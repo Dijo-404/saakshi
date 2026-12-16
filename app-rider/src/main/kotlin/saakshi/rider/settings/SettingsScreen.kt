@@ -1,6 +1,7 @@
 package saakshi.rider.settings
 
 import androidx.activity.compose.BackHandler
+import androidx.annotation.StringRes
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -19,6 +21,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -43,10 +46,12 @@ import saakshi.rider.Graph
 import saakshi.rider.R
 import saakshi.rider.logger.LogService
 import saakshi.rider.logger.LoggerScreen
+import saakshi.rider.models.ModelsScreen
 import saakshi.rider.shift.KeepScreen
 import saakshi.rider.shift.ShiftService
+import saakshi.rider.telemetry.Telemetry
 
-private enum class Sub { LOGGER, KEEP }
+private enum class Sub { LOGGER, KEEP, MODELS }
 
 private val LANGUAGES = listOf(
     "en" to R.string.settings_lang_en,
@@ -67,6 +72,7 @@ fun SettingsScreen(graph: Graph) {
             BackHandler(onBack = back)
             KeepScreen(back)
         }
+        Sub.MODELS -> ModelsScreen(back)
         null -> Main(graph) { sub = it }
     }
 }
@@ -82,10 +88,13 @@ private fun Main(graph: Graph, open: (Sub) -> Unit) {
         if (BuildConfig.TOOLS) {
             Demo(graph)
             HorizontalDivider()
+            Tools()
+            HorizontalDivider()
         }
         if (BuildConfig.LOGGER) {
             OutlinedButton({ open(Sub.LOGGER) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.settings_logger)) }
         }
+        OutlinedButton({ open(Sub.MODELS) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.settings_models)) }
         OutlinedButton({ open(Sub.KEEP) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.settings_keep)) }
         HorizontalDivider()
         Delete(graph)
@@ -144,6 +153,25 @@ private fun Demo(graph: Graph) {
 }
 
 @Composable
+private fun Tools() {
+    val hud by Telemetry.hud.collectAsStateWithLifecycle()
+    val cpu by Telemetry.forceCpu.collectAsStateWithLifecycle()
+    Toggle(R.string.settings_hud, hud, Telemetry::setHud)
+    Toggle(R.string.settings_force_cpu, cpu, Telemetry::setForceCpu)
+}
+
+@Composable
+private fun Toggle(@StringRes label: Int, on: Boolean, set: (Boolean) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().toggleable(on, role = Role.Switch, onValueChange = set),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(stringResource(label), Modifier.weight(1f))
+        Switch(on, onCheckedChange = null)
+    }
+}
+
+@Composable
 private fun Delete(graph: Graph) {
     val scope = rememberCoroutineScope()
     var asking by remember { mutableStateOf(false) }
@@ -176,6 +204,7 @@ private fun Delete(graph: Graph) {
                             graph.prefs.wipe()
                             graph.app.cacheDir.resolve("share").deleteRecursively()
                             graph.app.filesDir.resolve("logs").deleteRecursively()
+                            graph.app.filesDir.resolve("telemetry").deleteRecursively()
                         }
                         done = true
                     }

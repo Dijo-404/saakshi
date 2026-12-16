@@ -14,4 +14,7 @@
     <string name="settings_deleted">आपका डेटा मिटा दिया गया।</string>
     <string name="settings_delete_busy">डेटा मिटाने से पहले शिफ्ट, रीप्ले या लॉगर बंद करें।</string>
     <string name="settings_cancel">रद्द करें</string>
+    <string name="settings_models">मॉडल</string>
+    <string name="settings_hud">परफ़ॉर्मेंस HUD दिखाएँ</string>
+    <string name="settings_force_cpu">केवल CPU इस्तेमाल करें</string>
 </resources>

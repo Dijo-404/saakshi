@@ -1,0 +1,21 @@
+<resources>
+    <string name="models_back">Back</string>
+    <string name="models_title">Models</string>
+    <string name="models_intro">Models run on this phone and never need the internet. Choose what the folder holds, then pick the folder.</string>
+    <string name="models_llm">Language model (.litertlm)</string>
+    <string name="models_stt_en">Speech: English</string>
+    <string name="models_stt_ta">Speech: Tamil</string>
+    <string name="models_stt_hi">Speech: Hindi</string>
+    <string name="models_load">Load from folder</string>
+    <string name="models_copying">Copying %1$s of %2$s</string>
+    <string name="models_cancel">Cancel</string>
+    <string name="models_done">Model installed.</string>
+    <string name="models_missing">That folder does not have the needed files. A language model needs a .litertlm file. Speech needs encoder, decoder and tokens files.</string>
+    <string name="models_no_space">Not enough space: needs %1$s, %2$s free.</string>
+    <string name="models_cancelled">Copy cancelled.</string>
+    <string name="models_failed">Could not copy the files.</string>
+    <string name="models_installed">Installed</string>
+    <string name="models_none">Nothing installed.</string>
+    <string name="models_delete">Delete</string>
+    <string name="models_adb">Copy with adb</string>
+</resources>

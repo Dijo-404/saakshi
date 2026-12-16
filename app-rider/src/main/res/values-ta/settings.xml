@@ -14,4 +14,7 @@
     <string name="settings_deleted">உங்கள் தரவு நீக்கப்பட்டது.</string>
     <string name="settings_delete_busy">உங்கள் தரவை நீக்கும் முன் ஷிஃப்ட், ரீப்ளே அல்லது லாகரை நிறுத்துங்கள்.</string>
     <string name="settings_cancel">ரத்து</string>
+    <string name="settings_models">மாடல்கள்</string>
+    <string name="settings_hud">செயல்திறன் HUD காட்டு</string>
+    <string name="settings_force_cpu">CPU மட்டும் பயன்படுத்து</string>
 </resources>

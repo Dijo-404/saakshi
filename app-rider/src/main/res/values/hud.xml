@@ -1,0 +1,8 @@
+<resources>
+    <string name="hud_none" translatable="false">–</string>
+    <string name="hud_source">%1$s: %2$d ms · %3$s</string>
+    <string name="hud_source_none" translatable="false">%1$s: %2$s</string>
+    <string name="hud_tokens">LLM tokens/s: %1$s</string>
+    <string name="hud_device">CPU %1$s%% · Battery %2$s °C · Thermal %3$s · Headroom %4$s</string>
+    <string name="hud_force_cpu">Force CPU</string>
+</resources>

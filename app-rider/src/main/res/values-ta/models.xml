@@ -1,0 +1,21 @@
+<resources>
+    <string name="models_back">பின்செல்</string>
+    <string name="models_title">மாடல்கள்</string>
+    <string name="models_intro">மாடல்கள் இந்த போனிலேயே இயங்கும்; இணையம் தேவையில்லை. கோப்புறையில் என்ன உள்ளது என்பதைத் தேர்ந்தெடுத்து, பின் கோப்புறையைத் தேர்வு செய்யுங்கள்.</string>
+    <string name="models_llm">மொழி மாடல் (.litertlm)</string>
+    <string name="models_stt_en">பேச்சு: ஆங்கிலம்</string>
+    <string name="models_stt_ta">பேச்சு: தமிழ்</string>
+    <string name="models_stt_hi">பேச்சு: இந்தி</string>
+    <string name="models_load">கோப்புறையிலிருந்து ஏற்று</string>
+    <string name="models_copying">%2$s இல் %1$s நகலெடுக்கப்படுகிறது</string>
+    <string name="models_cancel">ரத்து</string>
+    <string name="models_done">மாடல் நிறுவப்பட்டது.</string>
+    <string name="models_missing">அந்தக் கோப்புறையில் தேவையான கோப்புகள் இல்லை. மொழி மாடலுக்கு .litertlm கோப்பு வேண்டும். பேச்சுக்கு encoder, decoder, tokens கோப்புகள் வேண்டும்.</string>
+    <string name="models_no_space">போதுமான இடம் இல்லை: %1$s தேவை, %2$s காலி.</string>
+    <string name="models_cancelled">நகலெடுப்பு ரத்து செய்யப்பட்டது.</string>
+    <string name="models_failed">கோப்புகளை நகலெடுக்க முடியவில்லை.</string>
+    <string name="models_installed">நிறுவப்பட்டவை</string>
+    <string name="models_none">எதுவும் நிறுவப்படவில்லை.</string>
+    <string name="models_delete">நீக்கு</string>
+    <string name="models_adb">adb மூலம் நகலெடு</string>
+</resources>
