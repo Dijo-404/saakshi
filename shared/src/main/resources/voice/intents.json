@@ -1,0 +1,23 @@
+{
+  "en": {
+    "PASSPORT_STATUS": [["passport", "loan"]],
+    "HOURS_WEEK": [["hour", "how long"], ["week"]],
+    "EARNINGS_TODAY": [["earn", "how much", "money", "income", "made", "make"], ["today"]],
+    "EARNINGS_WEEK": [["earn", "how much", "money", "income", "made", "make"], ["week"]],
+    "EARNINGS_MONTH": [["earn", "how much", "money", "income", "made", "make"], ["month"]]
+  },
+  "hi": {
+    "PASSPORT_STATUS": [["पासपोर्ट", "लोन"]],
+    "HOURS_WEEK": [["घंटे", "घंटा"], ["हफ्त", "हफ़्त", "सप्ताह"]],
+    "EARNINGS_TODAY": [["कमा", "कितना", "कितनी", "पैसे"], ["आज"]],
+    "EARNINGS_WEEK": [["कमा", "कितना", "कितनी", "पैसे"], ["हफ्त", "हफ़्त", "सप्ताह"]],
+    "EARNINGS_MONTH": [["कमा", "कितना", "कितनी", "पैसे"], ["महीन"]]
+  },
+  "ta": {
+    "PASSPORT_STATUS": [["பாஸ்போர்ட்", "கடன்"]],
+    "HOURS_WEEK": [["மணி"], ["வார"]],
+    "EARNINGS_TODAY": [["சம்பாதி", "சம்பாரி", "எவ்வளவு", "வருமான", "பணம்"], ["இன்று", "இன்னைக்கு"]],
+    "EARNINGS_WEEK": [["சம்பாதி", "சம்பாரி", "எவ்வளவு", "வருமான", "பணம்"], ["வார"]],
+    "EARNINGS_MONTH": [["சம்பாதி", "சம்பாரி", "எவ்வளவு", "வருமான", "பணம்"], ["மாத"]]
+  }
+}
