@@ -1,0 +1,8 @@
+<resources>
+    <string name="intro">Posts fictional payout alerts so Saakshi can read them. For testing only; no real money.</string>
+    <string name="allow_notifications">Allow notifications</string>
+    <string name="send_sample">Send sample payout</string>
+    <string name="send_all">Send all</string>
+    <string name="sending">Sending…</string>
+    <string name="send">Send</string>
+</resources>

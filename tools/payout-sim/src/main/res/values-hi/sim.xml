@@ -1,0 +1,8 @@
+<resources>
+    <string name="intro">साक्षी के पढ़ने के लिए काल्पनिक पेआउट सूचनाएँ भेजता है। सिर्फ़ टेस्टिंग के लिए; असली पैसा नहीं।</string>
+    <string name="allow_notifications">सूचनाओं की अनुमति दें</string>
+    <string name="send_sample">सैंपल पेआउट भेजें</string>
+    <string name="send_all">सभी भेजें</string>
+    <string name="sending">भेजा जा रहा है…</string>
+    <string name="send">भेजें</string>
+</resources>
