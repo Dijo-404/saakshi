@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="logger_title">सेंसर लॉगर</string>
+    <string name="logger_on">सेंसर लॉग हो रहे हैं</string>
+    <string name="logger_back">वापस</string>
+    <string name="logger_vehicle_label">वाहन</string>
+    <string name="logger_walking">पैदल</string>
+    <string name="logger_stationary">रुके हुए</string>
+    <string name="logger_position">फ़ोन की जगह</string>
+    <string name="logger_pocket">जेब</string>
+    <string name="logger_holder">होल्डर</string>
+    <string name="logger_bag">बैग</string>
+    <string name="logger_hand">हाथ</string>
+    <string name="logger_vehicle">वाहन</string>
+    <string name="logger_bike">बाइक</string>
+    <string name="logger_scooter">स्कूटर</string>
+    <string name="logger_auto_car">ऑटो / कार</string>
+    <string name="logger_bus">बस</string>
+    <string name="logger_phone">फ़ोन ID</string>
+    <string name="logger_person">व्यक्ति</string>
+    <string name="logger_notes">नोट्स</string>
+    <string name="logger_start">सेशन शुरू करें</string>
+    <string name="logger_stop">सेशन रोकें</string>
+    <string name="logger_export">पिछला सेशन एक्सपोर्ट करें</string>
+    <string name="logger_rows">%1$d पंक्तियाँ रिकॉर्ड हुईं</string>
+</resources>

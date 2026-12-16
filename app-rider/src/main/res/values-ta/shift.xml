@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shift_channel">ஷிஃப்ட் பதிவு</string>
+    <string name="shift_on">ஷிஃப்ட் நடக்கிறது · %1$d ம %2$d நி</string>
+    <string name="shift_start">ஷிஃப்ட் தொடங்கு</string>
+    <string name="shift_stop">ஷிஃப்ட் முடி</string>
+    <string name="shift_resume">ஷிஃப்ட் தொடர்</string>
+    <string name="shift_killed">போன் உங்கள் ஷிஃப்டை நிறுத்திவிட்டது</string>
+    <string name="shift_killed_note">பதிவு நின்ற நேரம் இடைவெளியாகக் காட்டப்படும். தொடர, தொடர் என்பதைத் தட்டவும்.</string>
+    <string name="shift_why_location">ஓட்டுவதையும் காத்திருப்பதையும் பிரித்தறிய, போலி இருப்பிட ஆப்களைக் கண்டறிய Saakshi GPS வேகத்தைப் பயன்படுத்துகிறது. உங்கள் இருப்பிடம் சேமிக்கப்படுவதில்லை.</string>
+    <string name="shift_why_notify">உங்கள் ஷிஃப்ட் பதிவாகிறது என்பதை ஒரு அறிவிப்பு காட்டும்.</string>
+    <string name="shift_denied">ஷிஃப்டைப் பதிவு செய்ய இருப்பிட அனுமதி தேவை. போனின் அமைப்புகளில் அனுமதிக்கலாம்.</string>
+    <string name="shift_duration">ஷிஃப்டில்: %1$d ம %2$d நி</string>
+    <string name="shift_motion">இப்போது: %1$s</string>
+    <string name="shift_motion_vehicle">பயணத்தில்</string>
+    <string name="shift_motion_walking">நடக்கிறீர்கள்</string>
+    <string name="shift_motion_still">அசைவின்றி</string>
+    <string name="shift_active_today">இன்று செயலில்: %1$d ம %2$d நி</string>
+    <string name="shift_empty">இன்று இன்னும் எதுவும் பதிவாகவில்லை.</string>
+    <string name="shift_riding">ஓட்டுதல்</string>
+    <string name="shift_drop_off">டெலிவரி</string>
+    <string name="shift_waiting">காத்திருப்பு</string>
+    <string name="shift_waiting_maybe">காத்திருப்பு?</string>
+    <string name="shift_off">ஷிஃப்ட் இல்லை</string>
+    <string name="shift_paused">போன் பதிவை இடைநிறுத்தியது</string>
+    <string name="shift_minutes">%1$d நி</string>
+    <string name="shift_demo">டெமோ</string>
+    <string name="keep_title">Saakshi-ஐ இயங்க வையுங்கள்</string>
+    <string name="keep_back">பின்செல்</string>
+    <string name="keep_intro">சில போன்கள் பேட்டரியைச் சேமிக்கப் பின்னணி ஆப்களை நிறுத்துகின்றன. இதனால் ஷிஃப்ட் பதிவில் இடைவெளி வரும். இந்தப் படிகள் Saakshi-ஐப் பதிவு செய்ய வைக்கும்.</string>
+    <string name="keep_battery">பேட்டரி மேம்படுத்தலை அணை</string>
+    <string name="keep_vivo_title">vivo / iQOO</string>
+    <string name="keep_vivo">Settings → Battery → Background power consumption management → Saakshi → Allow. Settings → Apps → Autostart → Saakshi-ஐ இயக்கு. Recents-இல் Saakshi-ஐக் கீழே இழுத்துப் பூட்டவும்.</string>
+    <string name="keep_xiaomi_title">Xiaomi / Redmi / POCO</string>
+    <string name="keep_xiaomi">Settings → Apps → Manage apps → Saakshi → Autostart இயக்கு. Battery saver → No restrictions. Recents-இல் Saakshi-ஐ நீண்ட நேரம் அழுத்திப் பூட்டைத் தட்டவும்.</string>
+    <string name="keep_oppo_title">Oppo / Realme</string>
+    <string name="keep_oppo">Settings → Battery → Saakshi → Allow background activity, Allow auto launch. Recents-இல் Saakshi-இன் ⋮ தட்டி Lock தேர்வு செய்யவும்.</string>
+    <string name="keep_samsung_title">Samsung</string>
+    <string name="keep_samsung">Settings → Apps → Saakshi → Battery → Unrestricted. Settings → Battery → Background usage limits → Sleeping, Deep sleeping பட்டியலில் Saakshi இல்லை என உறுதி செய்யவும்.</string>
+</resources>

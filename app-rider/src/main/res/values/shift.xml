@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shift_channel">Shift recording</string>
+    <string name="shift_on">Shift on · %1$d h %2$d m</string>
+    <string name="shift_start">Start shift</string>
+    <string name="shift_stop">End shift</string>
+    <string name="shift_resume">Resume shift</string>
+    <string name="shift_killed">Your shift was stopped by the phone</string>
+    <string name="shift_killed_note">The time since recording stopped is shown as a gap. Tap Resume to carry on.</string>
+    <string name="shift_why_location">Saakshi uses GPS speed to tell riding from waiting, and to spot fake-location apps. Your location is never saved.</string>
+    <string name="shift_why_notify">A notification shows that your shift is being recorded.</string>
+    <string name="shift_denied">Location is needed to record a shift. You can allow it in the phone\'s Settings.</string>
+    <string name="shift_duration">On shift: %1$d h %2$d m</string>
+    <string name="shift_motion">Now: %1$s</string>
+    <string name="shift_motion_vehicle">On the move</string>
+    <string name="shift_motion_walking">Walking</string>
+    <string name="shift_motion_still">Still</string>
+    <string name="shift_active_today">Active today: %1$d h %2$d m</string>
+    <string name="shift_empty">Nothing recorded today yet.</string>
+    <string name="shift_riding">Riding</string>
+    <string name="shift_drop_off">Drop-off</string>
+    <string name="shift_waiting">Waiting</string>
+    <string name="shift_waiting_maybe">Waiting?</string>
+    <string name="shift_off">Off shift</string>
+    <string name="shift_paused">Recording paused by the phone</string>
+    <string name="shift_minutes">%1$d min</string>
+    <string name="shift_demo">DEMO</string>
+    <string name="keep_title">Keep Saakshi running</string>
+    <string name="keep_back">Back</string>
+    <string name="keep_intro">Some phones stop apps in the background to save battery. That cuts holes in your shift record. These steps keep Saakshi recording.</string>
+    <string name="keep_battery">Turn off battery optimisation</string>
+    <string name="keep_vivo_title">vivo / iQOO</string>
+    <string name="keep_vivo">Settings → Battery → Background power consumption management → Saakshi → Allow. Settings → Apps → Autostart → turn on Saakshi. In Recents, pull Saakshi down to lock it.</string>
+    <string name="keep_xiaomi_title">Xiaomi / Redmi / POCO</string>
+    <string name="keep_xiaomi">Settings → Apps → Manage apps → Saakshi → Autostart on. Battery saver → No restrictions. In Recents, long-press Saakshi and tap the lock.</string>
+    <string name="keep_oppo_title">Oppo / Realme</string>
+    <string name="keep_oppo">Settings → Battery → Saakshi → Allow background activity and Allow auto launch. In Recents, tap ⋮ on Saakshi and choose Lock.</string>
+    <string name="keep_samsung_title">Samsung</string>
+    <string name="keep_samsung">Settings → Apps → Saakshi → Battery → Unrestricted. Settings → Battery → Background usage limits → make sure Saakshi is not in Sleeping or Deep sleeping apps.</string>
+</resources>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shift_channel">शिफ़्ट रिकॉर्डिंग</string>
+    <string name="shift_on">शिफ़्ट चालू · %1$d घं %2$d मि</string>
+    <string name="shift_start">शिफ़्ट शुरू करें</string>
+    <string name="shift_stop">शिफ़्ट ख़त्म करें</string>
+    <string name="shift_resume">शिफ़्ट फिर शुरू करें</string>
+    <string name="shift_killed">फ़ोन ने आपकी शिफ़्ट रोक दी</string>
+    <string name="shift_killed_note">रिकॉर्डिंग रुकने के बाद का समय खाली हिस्से के रूप में दिखेगा। जारी रखने के लिए फिर शुरू करें दबाएँ।</string>
+    <string name="shift_why_location">Saakshi GPS स्पीड से पहचानता है कि आप चला रहे हैं या इंतज़ार कर रहे हैं, और नकली लोकेशन ऐप पकड़ता है। आपकी लोकेशन कभी सेव नहीं होती।</string>
+    <string name="shift_why_notify">एक नोटिफ़िकेशन दिखाता है कि आपकी शिफ़्ट रिकॉर्ड हो रही है।</string>
+    <string name="shift_denied">शिफ़्ट रिकॉर्ड करने के लिए लोकेशन ज़रूरी है। आप इसे फ़ोन की सेटिंग में चालू कर सकते हैं।</string>
+    <string name="shift_duration">शिफ़्ट पर: %1$d घं %2$d मि</string>
+    <string name="shift_motion">अभी: %1$s</string>
+    <string name="shift_motion_vehicle">चलते हुए</string>
+    <string name="shift_motion_walking">पैदल</string>
+    <string name="shift_motion_still">रुके हुए</string>
+    <string name="shift_active_today">आज सक्रिय: %1$d घं %2$d मि</string>
+    <string name="shift_empty">आज अभी कुछ रिकॉर्ड नहीं हुआ।</string>
+    <string name="shift_riding">राइडिंग</string>
+    <string name="shift_drop_off">डिलीवरी</string>
+    <string name="shift_waiting">इंतज़ार</string>
+    <string name="shift_waiting_maybe">इंतज़ार?</string>
+    <string name="shift_off">शिफ़्ट से बाहर</string>
+    <string name="shift_paused">फ़ोन ने रिकॉर्डिंग रोक दी</string>
+    <string name="shift_minutes">%1$d मि</string>
+    <string name="shift_demo">डेमो</string>
+    <string name="keep_title">Saakshi को चालू रखें</string>
+    <string name="keep_back">वापस</string>
+    <string name="keep_intro">कुछ फ़ोन बैटरी बचाने के लिए बैकग्राउंड ऐप बंद कर देते हैं। इससे शिफ़्ट रिकॉर्ड में खाली जगह आ जाती है। ये कदम Saakshi को रिकॉर्ड करते रहने देते हैं।</string>
+    <string name="keep_battery">बैटरी ऑप्टिमाइज़ेशन बंद करें</string>
+    <string name="keep_vivo_title">vivo / iQOO</string>
+    <string name="keep_vivo">Settings → Battery → Background power consumption management → Saakshi → Allow. Settings → Apps → Autostart → Saakshi चालू करें। Recents में Saakshi को नीचे खींचकर लॉक करें।</string>
+    <string name="keep_xiaomi_title">Xiaomi / Redmi / POCO</string>
+    <string name="keep_xiaomi">Settings → Apps → Manage apps → Saakshi → Autostart चालू। Battery saver → No restrictions। Recents में Saakshi को देर तक दबाकर लॉक दबाएँ।</string>
+    <string name="keep_oppo_title">Oppo / Realme</string>
+    <string name="keep_oppo">Settings → Battery → Saakshi → Allow background activity और Allow auto launch। Recents में Saakshi पर ⋮ दबाकर Lock चुनें।</string>
+    <string name="keep_samsung_title">Samsung</string>
+    <string name="keep_samsung">Settings → Apps → Saakshi → Battery → Unrestricted। Settings → Battery → Background usage limits → पक्का करें कि Saakshi Sleeping या Deep sleeping ऐप में न हो।</string>
+</resources>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="logger_title">சென்சார் பதிவி</string>
+    <string name="logger_on">சென்சார்கள் பதிவாகின்றன</string>
+    <string name="logger_back">பின்செல்</string>
+    <string name="logger_vehicle_label">வாகனம்</string>
+    <string name="logger_walking">நடை</string>
+    <string name="logger_stationary">அசைவின்றி</string>
+    <string name="logger_position">போன் இருக்கும் இடம்</string>
+    <string name="logger_pocket">பாக்கெட்</string>
+    <string name="logger_holder">ஹோல்டர்</string>
+    <string name="logger_bag">பை</string>
+    <string name="logger_hand">கை</string>
+    <string name="logger_vehicle">வாகனம்</string>
+    <string name="logger_bike">பைக்</string>
+    <string name="logger_scooter">ஸ்கூட்டர்</string>
+    <string name="logger_auto_car">ஆட்டோ / கார்</string>
+    <string name="logger_bus">பேருந்து</string>
+    <string name="logger_phone">போன் ID</string>
+    <string name="logger_person">நபர்</string>
+    <string name="logger_notes">குறிப்புகள்</string>
+    <string name="logger_start">அமர்வைத் தொடங்கு</string>
+    <string name="logger_stop">அமர்வை நிறுத்து</string>
+    <string name="logger_export">கடைசி அமர்வை ஏற்றுமதி செய்</string>
+    <string name="logger_rows">%1$d வரிகள் பதிவாயின</string>
+</resources>
