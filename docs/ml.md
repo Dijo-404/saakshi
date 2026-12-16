@@ -38,6 +38,8 @@ t_ms,ax,ay,az,gx,gy,gz,speed_mps,acc_m,is_mock,label,position,vehicle
 
 ## 3. Data targets (by Fri 18 Dec, 12:00)
 
+Check daily with `ml/.venv/bin/python ml/prepare.py --raw <dir> --report ml/data/coverage.md` (PASS/SHORT per target; a phone, position or vehicle counts once it has ≥ 15 min of a class).
+
 | Class | Minimum total | Spread |
 |---|---|---|
 | VEHICLE | 6 h | ≥ 3 phones, POCKET and HOLDER both ≥ 1.5 h, ≥ 2 vehicle types |
@@ -51,13 +53,15 @@ Everyday commuting counts. Log every ride to college and back.
 1. Load the CSVs; sort by `t_ms`; drop duplicate timestamps.
 2. Resample the accelerometer and gyroscope to **25 Hz** by linear interpolation on a uniform grid.
 3. Add channels `|a| = sqrt(ax²+ay²+az²)` and `|g|`.
-4. Drop 3 s on each side of every label change, and the first and last 5 s of a session.
+4. Drop 3 s on each side of every label change (position and vehicle changes count too), and the first and last 5 s of a session.
 5. Windows: 125 samples (5 s), stride 62 (2.5 s). A window's label is the label of all its samples; skip mixed windows.
-6. Attach the **median GNSS speed** in each window (or NaN) for the GBT baseline and for evaluation only. The CNN uses IMU only, because GPS is duty-cycled in production.
+6. Attach the **median GNSS speed** of non-mock fixes in each window (or NaN) for the GBT baseline and for evaluation only. The CNN uses IMU only, because GPS is duty-cycled in production.
 7. **Split by session, never by window**, to prevent leakage:
    - `test`: all sessions from one person (leave-one-person-out), rotating P1/P2/P3 for the report
    - `val`: 15% of the remaining sessions
    - `train`: the rest
+
+Resampling and windowing are implemented twice, in `ml/core/signal.py` and `shared/.../shift/{Resampler,Windower}.kt`; `ParityTest.kt` and `ml/tests/test_signal.py` check both against `ml/tests/fixtures/parity.{csv,json}`.
 
 ## 5. Models
 

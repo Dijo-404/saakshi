@@ -51,10 +51,10 @@
 | F8 | **Replay mode**: runs a recorded ride CSV through the same pipeline; data marked DEMO | P0 | Judges see the whole flow without riding; DEMO shows on the passport and in the verifier |
 | F9 | **Voice questions** in Tamil, Hindi and English (offline speech-to-text, rule-based intent, Android text-to-speech) | P1 | "How much this week / today / this month / how many hours" answered correctly |
 | F10 | **Telemetry HUD** with an accelerator toggle (NPU/GPU vs CPU) | P1 | Shows latency, tokens/s, CPU %, battery temperature, thermal status |
-| F11 | **LLM explanation** of the passport in the rider's language | P1 | Cites only numbers passed in; never invents figures |
+| F11 | **LLM explanation** of the passport in the rider's language | P1 | Cites only numbers passed in; never invents figures. A reply with any number not given is discarded for a template explanation |
 | F12 | **Key attestation** check in the verifier (via the full passport file) | P1 | Verifier shows "Key in secure hardware: yes", with the app identity matched |
-| F13 | Statement PDF import | P2 | Parses a sample statement into ledger entries |
-| F14 | Consent log (who saw which passport, when) | P2 | — |
+| F13 | Statement PDF import | P2 | Parses `samples/statement.pdf` into 14 pending entries; narration text is never stored |
+| F14 | Consent log (who saw which passport, when) | P2 | Room `consents` table (DB v2); logs QR shown and file shared with an optional "shared with" note; cleared by Delete my data |
 | F15 | Play Integrity verdict | P2 | Needs Play Console setup and a server; skip unless everything else is done |
 
 ## 4. Success metrics (measured and reported in README and deck)

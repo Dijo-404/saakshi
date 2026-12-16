@@ -57,6 +57,8 @@ Payout Sim (separate tiny app): posts sample payout notifications from samples/n
 | D15 | **The rider app's core features need no internet.** Models are loaded from a folder the user picks, or from adb push | Strong privacy claim; works offline | The `dev` flavour with INTERNET for model download |
 | D16 | **Replay mode with demo tagging** | Judges can't ride; demo data must never pass as real | — |
 | D17 | **Kotlin packages and Gradle namespaces are `saakshi.shared`, `saakshi.rider`, `saakshi.check`, `saakshi.sim`.** applicationIds stay `in.saakshi.rider`, `in.saakshi.check`, `in.saakshi.payoutsim`; all flavours use the same applicationId (no suffix) | `in` is a hard Kotlin keyword; attestation pins `in.saakshi.rider` | — |
+| D37 | **F11 explanations are accepted only if every number in the LLM reply appears in the facts given**; otherwise a template explanation is shown | Hard rule 2: the LLM explains, never invents figures | Template explanation |
+| D38 | **Statement import uses PdfBox-Android** (Bouncy Castle excluded); parsed rows become PENDING entries, narration text is never stored | Text extraction from bank PDFs, offline | Manual add |
 
 ## 3. Components
 

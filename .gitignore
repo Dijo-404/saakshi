@@ -40,6 +40,7 @@ __pycache__/
 # Raw sensor logs (personal data)
 *.csv
 !ml/data/sample/*.csv
+!ml/tests/fixtures/*.csv
 !**/test-vectors/**
 
 # Secrets

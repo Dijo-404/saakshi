@@ -36,7 +36,7 @@
 Packages drop `in` because it is a Kotlin keyword (D17). Paths: `shared/<pkg>/X.kt` means `shared/src/main/kotlin/saakshi/shared/<pkg>/X.kt`; tests in `shared/src/test/kotlin/...`; JSON and certs in `shared/src/main/resources/<pkg>/`. Source file names are 1–2 words (`Scoring.kt`, `RegexParser.kt`); comments minimal.
 
 ## Build order (do in this order; each step ends with tests passing)
-1. Gradle skeleton: four modules, `dev`/`demo` flavours for the rider, a version catalogue, CI (`./gradlew test assembleDevDebug`)
+1. Gradle skeleton: four modules, `dev`/`demo` flavours for the rider, a version catalogue, CI (`.github/workflows/ci.yml`: tests, builds, lint, `scripts/manifest.sh`; ML tests)
 2. Logger debug screen + foreground service + CSV export (`docs/ml.md` §1). **Needed on day 1.**
 3. `shared`: canonical JSON → passport model → scoring → segmenter → regex parser, all with unit tests
 4. Keystore signer + QR generation + `.saakshi` export; `shared` Verifier + test vectors; Saakshi Check app

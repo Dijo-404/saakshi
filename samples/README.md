@@ -40,3 +40,6 @@ Kotlin converts `amount` to paise and accepts the reply only if it equals one of
 
 ## Accuracy target
 ≥ 95% exact match (kind and amount) across all 30, with 100% of the NONE traps correct. Regex-only (no LLM; anything not confident → NONE) must also reach ≥ 95% (29/30; only n07 needs the LLM). Report the regex coverage and the LLM latency in `ml/REPORT.md`.
+
+## Statement sample
+`statement.pdf` is a synthetic bank statement (fictional bank and platforms) written by `statement.py` (`ml/.venv/bin/python samples/statement.py`). `PdfTest` expects 14 platform entries from it.

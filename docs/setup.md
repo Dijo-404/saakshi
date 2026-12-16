@@ -9,7 +9,7 @@
 | Android Gradle Plugin | 9.5.3 | Built-in Kotlin (no separate Kotlin Android plugin) |
 | Kotlin / KSP | 2.5.0 / 2.3.15 | |
 | compileSdk / minSdk | 37.2 / 29 | Compose BOM 2026.12.00 needs compileSdk ≥ 37.1 |
-| Python | 3.12 | For `/ml`. `pip install -r ml/requirements.txt` |
+| Python | 3.12 | For `/ml`. `uv pip install -r ml/requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu` |
 | A real Android phone | Android 10+ | Sensors and Keystore don't behave realistically on emulators |
 
 ## 2. Main dependencies (pin versions in `libs.versions.toml`)
@@ -21,7 +21,7 @@
 - CameraX + ML Kit Barcode Scanning, the bundled `com.google.mlkit:barcode-scanning` (verifier); ZXing core (QR generation)
 - kotlinx-serialization, kotlinx-coroutines
 - JUnit 4, Robolectric, Compose UI tests
-- ML: torch, litert-torch, numpy, pandas, scikit-learn, lightgbm, matplotlib
+- ML: torch (CPU), litert-torch, ai-edge-litert, numpy, pandas, scikit-learn, lightgbm, matplotlib
 
 ## 3. Clone and build
 ```bash
@@ -94,11 +94,14 @@ Copy this section into the release notes.
 ## 8. ML environment
 ```bash
 cd ml
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-python prepare.py --raw data/raw --out data/windows.npz
-python baseline.py && python train_cnn.py && python export.py && python evaluate.py
+uv venv --python 3.12 .venv
+uv pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+.venv/bin/python pipeline.py --synthetic          # smoke test on SYNTHETIC data (~30 s)
+.venv/bin/python prepare.py --raw data/raw --report data/coverage.md   # daily coverage check
+.venv/bin/python pipeline.py                      # real data: prepare, baseline, train, export, evaluate, gates
+.venv/bin/python pipeline.py --install            # copy the shipped model into rider/src/main/assets/models/
 ```
+Stages are cached by input hash; `--force` reruns everything. `ml/README.md` has the details.
 
 ## 9. CI
 `.github/workflows/ci.yml` runs on every push and pull request:

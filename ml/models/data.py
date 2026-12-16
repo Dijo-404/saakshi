@@ -3,6 +3,8 @@ from pathlib import Path
 
 import numpy as np
 
+from core.split import split as core_split
+
 ML = Path(__file__).resolve().parent.parent
 LABELS = ["VEHICLE", "WALKING", "STATIONARY"]
 WINDOW_S = 62 / 25
@@ -40,18 +42,11 @@ def synthetic(d: dict[str, np.ndarray]) -> bool:
 
 
 def split(d: dict[str, np.ndarray], test_person: str, val_fraction: float, seed: int) -> dict[str, np.ndarray]:
-    persons = sorted(set(d["person"]))
-    if test_person not in persons:
-        raise ValueError(f"test person {test_person} not in data (persons: {persons})")
-    test = d["person"] == test_person
-    rest = sorted(set(d["session"][~test]))
+    rest = set(d["session"][d["person"] != test_person])
     if len(rest) < 2:
         raise ValueError(f"need >= 2 sessions outside {test_person} for train and val, found {len(rest)}")
-    rng = np.random.default_rng(seed)
-    n_val = max(1, round(val_fraction * len(rest)))
-    val_sessions = set(rng.permutation(rest)[:n_val])
-    val = ~test & np.isin(d["session"], list(val_sessions))
-    return {"train": np.flatnonzero(~test & ~val), "val": np.flatnonzero(val), "test": np.flatnonzero(test)}
+    part = core_split(d["session"], d["person"], test_person, val_fraction, seed)
+    return {k: np.flatnonzero(part == k) for k in ("train", "val", "test")}
 
 
 def latest_run(runs: Path) -> Path:
