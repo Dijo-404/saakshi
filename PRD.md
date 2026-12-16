@@ -2,69 +2,95 @@
 
 ## 1. Users
 
-| User | Need | Where they meet Saakshi |
-|---|---|---|
-| **Rider** (primary): two-wheeler delivery / ride-hailing worker, 20–38, Android, Tamil/Hindi/English | Prove income to get a loan, a bike EMI, a rental or insurance without a payslip | Rider app (Saakshi) |
-| **Verifier**: NBFC, micro-lender or insurer field officer / underwriter | Trust a borrower's income fast and cheaply; detect fraud | Verifier app (Saakshi Check), or later an API |
+| User | Situation | Need | Where they meet Saakshi |
+|---|---|---|---|
+| **Rider** (primary) | Two-wheeler delivery or ride-hailing worker, 20–38, an Android phone in a holder or pocket, speaks Tamil, Hindi or English, often low literacy in English | Prove income for a loan, a bike EMI, a rental or insurance without a salary slip | Saakshi (rider app) |
+| **Verifier** | Credit officer or underwriter at an NBFC, micro-lender or insurer | Trust a borrower's income quickly and cheaply, and spot fraud | Saakshi Check (verifier app); an API later |
 
-## 2. Goals
+### Rider journey
+1. Installs Saakshi and picks a language. Gives location, notification access and microphone permission, with a plain explanation for each.
+2. Taps **Start shift** each morning. The phone keeps a quiet record as he works.
+3. Payout alerts are read automatically; he confirms each one with a tap.
+4. After a few weeks, he taps **Income Passport** and shows the QR to a lender.
+5. Any time, he asks out loud how much he has earned.
 
-1. Produce a **tamper-evident, signed proof of work and income** entirely on the phone.
-2. Keep **raw data on-device**; share only a signed summary, with consent.
-3. Make the **phone central**: sensors, on-device AI, secure hardware and camera do the work.
-4. Be **demoable live in 60 seconds**, offline.
+### Verifier journey
+1. Opens Saakshi Check and scans the rider's QR.
+2. Sees a green *VALID* or a red *INVALID*, then the weekly income, hours, stability band, integrity flags, period and issue date.
+3. Optional: saves the result as a PDF for the loan file.
 
-### Non-goals (for the Cup)
+## 2. Goals and non-goals
 
-- Saakshi does not make lending decisions. The LLM never decides credit.
-- No real platform integrations or scraping of platform apps; it uses notifications or a statement import only.
-- No blockchain or tokens. It uses plain digital signatures.
+**Goals**
+1. A tamper-evident, signed record of work and income, produced entirely on the phone.
+2. Raw data stays on the phone. Only a signed summary is shared, by the rider's choice.
+3. The phone is central: sensors, on-device AI, the secure chip and the camera do the work.
+4. A live demo in under 60 seconds, in airplane mode.
+
+**Non-goals for the Cup**
+- No credit decisions. Saakshi reports; the lender decides.
+- The LLM never computes or decides money. It reads text and explains numbers.
+- No scraping of delivery apps or their private APIs. Notifications and user-imported statements only.
+- No blockchain or tokens.
 - No real money movement.
 
-## 3. Features and priority
+## 3. Features and priorities
+
+**P0 = must work in the Round 2 demo. P1 = should. P2 = if time allows.**
 
 | ID | Feature | Priority | Done when |
 |---|---|---|---|
-| F1 | **Shift witness**: IMU+GNSS activity classifier (riding / waiting / walking / still) with a live timeline | P0 | ≥85% accuracy on our held-out ride data; runs at ≤25 Hz, batched |
-| F2 | **Earnings capture**: notification listener → on-device LLM → structured `{platform, amount, type, time}`; a manual add and statement-PDF import fallback | P0 | Parses our 30 sample notifications correctly, offline |
-| F3 | **Integrity check**: mock-location detection, GNSS-vs-IMU consistency, Play Integrity verdict | P0 | Fake-GPS app → passport refuses to sign |
-| F4 | **Stability score**: deterministic weekly income, active hours, consistency band (A/B/C) | P0 | Unit-tested; every number traceable to events |
-| F5 | **Income Passport**: 90-day summary signed by an Android Keystore key → QR | P0 | The verifier validates the signature; a tampered QR fails |
-| F6 | **Verifier app**: scan QR, verify signature, show summary and integrity status | P0 | Works offline with a pinned public key |
-| F7 | **Voice query** in Tamil/Hindi/English via on-device STT + TTS | P1 | "How much did I earn this week?" answered offline |
-| F8 | **LLM explanation** of the score in the user's language (explains only, never decides) | P1 | Explanation cites the numbers from F4 |
-| F9 | **Telemetry HUD**: latency, tokens/s, CPU %, battery temperature; NPU-vs-CPU toggle | P1 | Visible in the demo; matches HackTracker |
-| F10 | Consent log and revoke (which passports were shared, when, with whom) | P2 | — |
+| F0 | **Sensor logger with labelling** (debug screen) | P0 | All three phones logging labelled sessions from 16 Dec (see `DATA_AND_ML.md`) |
+| F1 | **Shift witness**: on-device activity model (VEHICLE / WALKING / STATIONARY) plus shift logic (riding, drop-off, waiting, off-shift), with a live timeline | P0 | Macro F1 ≥ 0.85 on held-out sessions; runs as a foreground service |
+| F2 | **Earnings capture**: notification listener, then a regex fast path, then the on-device LLM for the rest; the user confirms each entry; manual add | P0 | ≥ 95% correct on `samples/notifications.json`, offline |
+| F3 | **Payout Sim** app that posts sample payout notifications | P0 | Judges can test F2 without a delivery job |
+| F4 | **Integrity checks**: mock-location flag, teleport check, speed-vs-motion mismatch | P0 | A fake-GPS app makes passport signing refuse, with a clear reason |
+| F5 | **Scoring engine** (deterministic, `SCORING.md`) | P0 | Unit tests pass; every number traces to source events |
+| F6 | **Income Passport**: Keystore-signed, QR (`PASSPORT_SPEC.md`) | P0 | The verifier says VALID; one changed byte says INVALID |
+| F7 | **Saakshi Check** verifier app | P0 | Works offline; pins the rider app's signing certificate |
+| F8 | **Replay mode**: runs a recorded ride CSV through the same pipeline; data marked DEMO | P0 | Judges see the whole flow without riding; DEMO shows on the passport and in the verifier |
+| F9 | **Voice questions** in Tamil, Hindi and English (offline speech-to-text, rule-based intent, Android text-to-speech) | P1 | "How much this week / today / this month / how many hours" answered correctly |
+| F10 | **Telemetry HUD** with an accelerator toggle (NPU/GPU vs CPU) | P1 | Shows latency, tokens/s, CPU %, battery temperature, thermal status |
+| F11 | **LLM explanation** of the passport in the rider's language | P1 | Cites only numbers passed in; never invents figures |
+| F12 | **Key attestation** check in the verifier (via the full passport file) | P1 | Verifier shows "Key in secure hardware: yes", with the app identity matched |
+| F13 | Statement PDF import | P2 | Parses a sample statement into ledger entries |
+| F14 | Consent log (who saw which passport, when) | P2 | — |
+| F15 | Play Integrity verdict | P2 | Needs Play Console setup and a server; skip unless everything else is done |
 
-## 4. Success metrics (demo)
+## 4. Success metrics (measured and reported in README and deck)
 
-- Activity classifier accuracy ≥85% (macro F1 reported).
-- Notification-parse accuracy ≥95% on the sample set.
-- Passport generation <2 s; verification <1 s.
-- Spoof detection: 100% of fake-GPS demo runs blocked.
-- Battery drain from background witnessing ≤3%/hour (measured).
+| Metric | Target |
+|---|---|
+| Activity model macro F1 (held-out sessions) | ≥ 0.85 |
+| Activity model latency per window (int8) | < 10 ms |
+| Notification parse accuracy (sample set) | ≥ 95% |
+| LLM decode speed (phone used) | report the measured number |
+| Passport generation time | < 2 s |
+| Verification time | < 1 s |
+| Spoof attempts blocked in testing | 100% of mock-location runs |
+| Battery drain during a logged shift | ≤ 3% per hour (measured over ≥ 1 h) |
 
 ## 5. Risks and mitigations
 
 | Risk | Mitigation |
 |---|---|
-| Platform terms on reading notifications | Process locally, store only amounts, offer statement-PDF import instead |
-| "Isn't this Anchor (2026 spoof-detector winner)?" | Spoof-checking is a guardrail, not the product. The product is income evidence and credit access |
-| AI safety: the LLM hallucinating income | The LLM only parses and explains; the scoring is deterministic; every number links to source events; the user confirms parsed entries |
-| Faking work by shaking the phone | Classifier trained on real ride patterns; GNSS speed and route consistency checks; anomaly flags appear on the passport |
-| Battery and heat (HackTracker) | Sensor batching, GNSS duty-cycling, LLM idle except on notification events, NPU offload |
-| Thin training data | Log 5+ days of real rides and walks across the team from day 1; augment; keep classes coarse |
-| Lender trust in self-generated data | Hardware-backed key attestation + Play Integrity + "integrity band" on the passport; pilot pricing per pull |
+| Reading other apps' notifications raises terms-of-service and privacy concerns | Rider grants access explicitly; only amounts and times are stored; text is discarded after parsing; statement import is the alternative |
+| "Isn't this Anchor?" (a 2026 spoof-detection winner) | Spoof detection is one guardrail. The product is income evidence and credit access |
+| LLM produces wrong amounts | Regex fast path first; strict JSON validation; the rider confirms every entry; scoring is deterministic |
+| Someone fakes work by shaking the phone | Model trained on real riding; motion must agree with GNSS speed; payouts with no witnessed work are flagged on the passport |
+| Anyone can sign fake JSON with their own key | The verifier pins our app's signing certificate via key attestation (F12). Without attestation, the verifier says so honestly |
+| Background killing on Chinese-OEM Android (incl. OriginOS) | Foreground service plus in-app guidance to allow background activity and autostart (`ANDROID.md`) |
+| Too little training data | Log from day 1 on three phones in three positions; keep classes coarse; augment with rotations |
+| Judges can't ride a bike to test | Replay mode plus Payout Sim (F8, F3) |
+| Battery and thermal (HackTracker at the Final) | Sensor batching, GNSS duty-cycling, LLM idle except on new notifications, accelerator use |
 
 ## 6. Business model
 
-- Free for riders.
-- Lenders and insurers pay **per verified passport pull** (target ₹25–50, an assumption to validate) versus field verification costs.
-- Later: B2B dashboard, insurer risk bands, Account Aggregator-style consent flows, and partnerships with rider unions and e-Shram facilitation centres for distribution.
+- **Riders:** free, forever. Their data, their phone.
+- **Lenders and insurers:** pay per verified check (target ₹25–50, an assumption to validate in pilot conversations). The comparison is field verification visits and the cost of bad loans.
+- **Later:** a lender dashboard and API; insurer risk bands; consent-based sharing that plugs into Account Aggregator-style flows; partnerships with rider unions and e-Shram facilitation centres for distribution.
+- **First 100 riders:** our own city through rider groups at dark stores and restaurant clusters, plus one NBFC or microfinance partner for a pilot.
 
-## 7. Key evidence (for the pitch)
+## 7. Evidence
 
-- Economic Survey 2025-26: ~120 lakh gig workers in FY25, up from 77 lakh in FY21.
-- IDinsight (2024, n=2,547 drivers): >70% had no formal or digital loan; 39% faced a shock averaging ₹61,456; 47% of those borrowed from moneylenders.
-- NITI Aayog (2022) policy brief: recommends cash-flow-based loans for platform workers.
-- CGAP, "Putting Gig Data to Work": 90% on-time repayment for KarmaLife's gig-worker loans (requires a platform partnership, which Saakshi does not).
+See `SOURCES.md` for links. Key numbers: about 1.2 crore gig workers (Economic Survey 2025-26); over 70% of surveyed delivery drivers without a formal or digital loan; 47% of shocked drivers borrowed from moneylenders (IDinsight 2024); NITI Aayog's recommendation of cash-flow-based lending; KarmaLife's roughly 90% on-time repayment (CGAP).

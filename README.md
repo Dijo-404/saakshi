@@ -1,59 +1,69 @@
-# Saakshi — your phone is your payslip
+# Saakshi: your phone is your payslip
 
-**iQOO Builders Cup 2026 · Track: FinTech and Commerce · Team Horizon**
-(Dijo S Benelen, Divesh Kumar S, Hemhalatha V R)
-
-> A delivery rider works 10 hours a day and has nothing to show a lender. Their phone saw every minute of it.
-> **Saakshi** (Hindi/Tamil: *witness*) turns the phone's own sensors into a signed, worker-owned **Income Passport** that any lender can verify in seconds — offline, on-device, and without the platform's cooperation.
+**iQOO Builders Cup 2026 · FinTech and Commerce · Team Horizon**
+Dijo S Benelen · Divesh Kumar S · Hemhalatha V R
 
 ---
 
-## The problem
+Picture Murugan, a delivery rider in Chennai. He works ten-hour days. When his bike breaks down, the bank asks for a salary slip he has never had. A moneylender gives him the cash in an hour, at a rate that will eat months of his earnings.
 
-- India had **~1.2 crore (120 lakh) gig and platform workers in FY25** (Economic Survey 2025-26), up ~55% from FY21.
-- They are **"thin-file" borrowers**: no payslip, irregular deposits, no employer verification.
-- In IDinsight's 2024 survey of 2,547 delivery drivers, **over 70% had never had a formal or digital loan**. 39% had faced a financial shock averaging **₹61,456 (about four months' earnings)**, and **47% of those turned to moneylenders**.
-- NITI Aayog recommends **cash-flow-based lending** for platform workers instead of collateral. The data for that exists, but it is locked inside each platform. Existing gig-lending (e.g. KarmaLife) only works through a B2B deal with the platform.
+Murugan is the norm. India has about 1.2 crore gig and platform workers. In IDinsight's 2024 survey of 2,547 delivery drivers, more than 70% had never borrowed from a bank or a lending app, and nearly half of those hit by a money emergency went to a moneylender.
 
-## What Saakshi does
+The proof that Murugan works is already in his pocket. His phone has felt every kilometre, every wait outside a restaurant and every payout alert. No one has turned that into something a lender will accept.
 
-| Step | What happens | Phone capability |
-|---|---|---|
-| 1. Witness the shift | An on-device classifier labels the day as **riding / waiting at pickup / walking drop-off / off-shift** | Accelerometer, gyroscope, GNSS, NPU |
-| 2. Capture earnings | Payout notifications (or a statement PDF) are parsed into a local earnings ledger by a small on-device LLM | Notification listener, on-device LLM |
-| 3. Prove it's real | GNSS-vs-motion consistency + Play Integrity catch mock-GPS apps and emulators | Sensors, Play Integrity |
-| 4. Score it | A **deterministic** income-stability engine (not the LLM) computes weekly income, active hours, and a stability band | Local compute |
-| 5. Sign it | A 90-day summary is signed with a hardware-backed **Android Keystore** key | Secure hardware |
-| 6. Share by consent | The rider shows a **QR Income Passport**; the lender's verifier app checks the signature and shows verified income | Camera (lender side) |
-| 7. Ask in your language | "Indha vaaram evvalavu sambadhichen?" / "Is hafte kitna kamaya?" answered by voice, offline | Mic, IndicConformer STT, TTS |
+**Saakshi** (Hindi and Tamil for *witness*) does.
 
-**Raw location and earnings never leave the phone.** Only the signed summary is shared, and only when the rider chooses.
+## How it works
 
-## Demo in 60 seconds
+Saakshi runs quietly on the rider's phone and builds an income record from three things only the phone has:
 
-1. A teammate walks a loop with the phone in a pocket; the live timeline shows *on-shift: moving → waiting → drop-off*.
-2. A sample payout notification arrives in airplane mode and is parsed into the ledger.
-3. Tap **Generate Income Passport** → QR → the lender app scans it and shows verified weekly income and stability band.
-4. Switch on a fake-GPS app → the passport **refuses to sign**: *integrity failed*.
+1. **Motion and GPS**: a small model on the phone recognises when he is riding, walking a drop-off or waiting for an order.
+2. **Payout alerts**: a small language model, also on the phone, reads payout notifications and turns them into an earnings ledger.
+3. **The phone's secure chip**: it signs the record, so nobody can edit it afterwards. That includes the rider.
 
-## Who pays
+When he needs a loan, he shows a QR code. The lender scans it and sees verified weekly income, the hours behind it, and how steady it has been. If someone tries to cheat with a fake-GPS app, Saakshi refuses to sign.
 
-Riders use it free. **NBFCs, micro-lenders and insurers pay per verified passport pull** (target ₹25–50, to be validated), replacing costly field verification. Roadmap: consent-based sharing via Account Aggregator-style flows.
+Only the signed summary ever leaves the phone, and only when the rider chooses. It all works offline. He can ask *"indha vaaram evvalavu sambadhichen?"* ("how much did I earn this week?") in Tamil or Hindi and hear the answer.
 
-## Why it's new
+## Why it matters now
 
-- **Worker-owned, platform-independent**: it works across platform switches and for platforms with no lending partner.
-- **Sensor evidence of labour**, not just platform statements.
-- None of the 2026 iQOO Hackathon winners built income or credit evidence. Fintech placed but never won, and Saakshi is not another scam detector.
+Lenders already know gig workers repay. KarmaLife reports about 90% on-time repayment on loans to platform workers. Today that only works through a deal with each platform. Saakshi belongs to the worker and moves with him when he switches apps.
 
-## Docs
+## Business
 
-- [`PRD.md`](PRD.md): product requirements, users, scope, risks
-- [`ARCHITECTURE.md`](ARCHITECTURE.md): on-device stack, data flow, passport format
-- [`BUILD_PLAN.md`](BUILD_PLAN.md): Round 2 build plan (16–20 Dec) and the Final plan
-- [`PITCH.md`](PITCH.md): Round 1 text, demo script, team video script
-- [`CLAUDE.md`](CLAUDE.md): instructions for Claude Code working in this repo
+- Free for riders.
+- NBFCs, micro-lenders and insurers pay **₹25–50 per verified check**. That is far cheaper than sending a field officer, and the price is our assumption to test with lenders.
+- Distribution through rider unions, e-Shram facilitation centres and lenders' own field teams.
+
+## What you can try (Round 2)
+
+| App | What it does |
+|---|---|
+| **Saakshi** (rider) | Shift timeline, earnings ledger, Income Passport QR, voice questions |
+| **Saakshi Check** (lender) | Scans a passport and shows verified income or *INVALID* |
+| **Payout Sim** (test tool) | Sends a sample payout notification so you can test without a delivery job |
+
+Download the APKs from the [Releases](../../releases) page. [`SETUP.md`](SETUP.md#7-judge-quick-test) has a five-minute test that needs no riding.
+
+## Repository guide
+
+| File | What's in it |
+|---|---|
+| [`PRD.md`](PRD.md) | Users, features, priorities, success metrics, risks |
+| [`ARCHITECTURE.md`](ARCHITECTURE.md) | Components, data flow, tech decisions |
+| [`ANDROID.md`](ANDROID.md) | Permissions, services, battery and OEM notes, security |
+| [`DATA_AND_ML.md`](DATA_AND_ML.md) | Sensor logging, labelling, training, export, evaluation |
+| [`SCORING.md`](SCORING.md) | Exact income and stability formulas |
+| [`PASSPORT_SPEC.md`](PASSPORT_SPEC.md) | Passport format, signing, QR encoding, verification |
+| [`SETUP.md`](SETUP.md) | Dev setup, builds, model files, releases, judge quick test |
+| [`BUILD_PLAN.md`](BUILD_PLAN.md) | Day-by-day plan and owners |
+| [`ROUND2.md`](ROUND2.md) | The five Round 2 links, specs and checklist |
+| [`PITCH.md`](PITCH.md) | Pitch deck outline, video scripts, judge Q&A |
+| [`CLAUDE.md`](CLAUDE.md) | Rules and priorities for Claude Code |
+| [`SOURCES.md`](SOURCES.md) | Links for every number we quote |
+| [`ATTRIBUTION.md`](ATTRIBUTION.md) | Open-source libraries and models we use |
+| [`samples/`](samples) | Sample payout notifications with expected parses |
 
 ## Status
 
-Round 1 (idea). Code is written during the Cup window as the rules require. Nothing pre-built is carried in.
+Round 1 idea shortlisted. The Round 2 prototype is being built from 16 to 20 Dec 2026. As the Cup rules require, all code is written during the Cup; we use only public libraries, credited in `ATTRIBUTION.md`.

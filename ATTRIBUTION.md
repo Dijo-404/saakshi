@@ -1,0 +1,22 @@
+# Attribution
+
+Open-source libraries and models used in Saakshi. Add a row in the same commit that adds a dependency. Check each licence before shipping beyond the Cup.
+
+| Component | Used for | Licence (verify on add) | Link |
+|---|---|---|---|
+| Android Jetpack (Compose, Room, CameraX, Lifecycle) | App framework | Apache 2.0 | https://developer.android.com/jetpack |
+| Kotlin, kotlinx-coroutines, kotlinx-serialization | Language and libraries | Apache 2.0 | https://kotlinlang.org |
+| SQLCipher for Android | Encrypted database | BSD-style (Community Edition) | https://www.zetetic.net/sqlcipher/ |
+| LiteRT (TensorFlow Lite) | Activity model inference | Apache 2.0 | https://ai.google.dev/edge/litert |
+| LiteRT-LM | On-device LLM runtime | Apache 2.0 | https://github.com/google-ai-edge/LiteRT-LM |
+| Gemma (small instruction-tuned model) | Payout text parsing | Gemma Terms of Use | https://ai.google.dev/gemma/terms |
+| sherpa-onnx | Offline speech-to-text | Apache 2.0 | https://github.com/k2-fsa/sherpa-onnx |
+| Whisper (tiny/small; Tamil and Hindi fine-tunes) | Speech recognition models | MIT (base); check each fine-tune's card | https://huggingface.co/ippocode/indic-asr-onnx |
+| AI4Bharat IndicConformer (if used) | Speech recognition (fallback) | Check the model card | https://huggingface.co/ai4bharat |
+| ML Kit Barcode Scanning | QR scanning in the verifier | ML Kit Terms | https://developers.google.com/ml-kit |
+| ZXing core | QR generation | Apache 2.0 | https://github.com/zxing/zxing |
+| PyTorch | Model training | BSD-3-Clause | https://pytorch.org |
+| AI Edge Torch | PyTorch → LiteRT export | Apache 2.0 | https://github.com/google-ai-edge/ai-edge-torch |
+| scikit-learn, LightGBM, NumPy, pandas, Matplotlib | Baseline, data prep, plots | BSD / MIT / PSF-style | — |
+
+All other code in this repository was written by Team Horizon during the iQOO Builders Cup 2026.

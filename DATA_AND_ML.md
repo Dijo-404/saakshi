@@ -1,0 +1,95 @@
+# Data and ML: the shift witness model
+
+Owner: Dijo. Goal: an int8 LiteRT model that labels 5-second windows as **VEHICLE, WALKING or STATIONARY** with macro F1 ≥ 0.85 on sessions it has never seen.
+
+## 1. Logger (build first, 16 Dec morning)
+
+A debug screen in the rider app (`dev` flavour), or a separate `tools/logger` app if that's faster.
+
+**Screen:**
+- Three large buttons: **VEHICLE · WALKING · STATIONARY**. The active one is highlighted. Tapping switches the label from that moment.
+- A position picker: **POCKET · HOLDER (handlebar) · BAG · HAND**.
+- Mode picker for VEHICLE: **BIKE · SCOOTER · AUTO/CAR · BUS**.
+- **Start / Stop** session, then **Export** (share sheet → Drive/WhatsApp to yourself).
+
+**Recording:** accelerometer and gyroscope at 50 Hz (20 000 µs), GPS every 5 s, a foreground service so the screen can be off.
+
+**File:** one CSV per session, named `{phoneId}_{yyyyMMdd_HHmmss}.csv`, plus a `.json` sidecar.
+
+```csv
+t_ms,ax,ay,az,gx,gy,gz,lat,lon,speed_mps,acc_m,is_mock,label,position,vehicle
+1734339600123,0.12,9.71,0.33,0.01,-0.02,0.00,,,,,,STATIONARY,POCKET,
+1734339600143,0.15,9.69,0.31,0.01,-0.01,0.00,13.0827,80.2707,0.0,6.5,0,STATIONARY,POCKET,
+```
+- GPS columns are filled only on rows where a fix arrived; elsewhere they're empty.
+- Sidecar: `{ "phoneId": "dijo-redmi", "model": "...", "android": 14, "person": "P1", "notes": "Anna Nagar ride" }`.
+- **Raw files never go into git** (see `.gitignore`). Put them in the team Drive folder `saakshi-data/raw/`.
+
+## 2. Labelling protocol
+
+1. Choose the label **before** the activity starts, tap it, then do the activity.
+2. At each change (parking, getting off, starting to walk), tap the new label as soon as it starts. Training ignores 3 s around each change, so a little lateness is fine.
+3. **STATIONARY** covers sitting, standing and waiting outside a shop, with the phone in the chosen position. Include fidgeting and checking the phone.
+4. **WALKING** includes stairs and walking into buildings (like a drop-off).
+5. **VEHICLE** includes traffic stops. Don't switch to STATIONARY at signals shorter than about 1 minute. Real riders stop constantly, and the shift logic handles it.
+6. One position per session. To change position, stop and start a new session.
+7. Write anything odd in the sidecar notes ("phone fell", "auto not bike").
+
+## 3. Data targets (by Fri 18 Dec, 12:00)
+
+| Class | Minimum total | Spread |
+|---|---|---|
+| VEHICLE | 6 h | ≥ 3 phones, POCKET and HOLDER both ≥ 1.5 h, ≥ 2 vehicle types |
+| WALKING | 2 h | ≥ 3 phones, ≥ 2 positions |
+| STATIONARY | 3 h | ≥ 3 phones, all positions |
+
+Everyday commuting counts. Log every ride to college and back.
+
+## 4. Preparation (`ml/prepare.py`)
+
+1. Load the CSVs; sort by `t_ms`; drop duplicate timestamps.
+2. Resample the accelerometer and gyroscope to **25 Hz** by linear interpolation on a uniform grid.
+3. Add channels `|a| = sqrt(ax²+ay²+az²)` and `|g|`.
+4. Drop 3 s on each side of every label change, and the first and last 5 s of a session.
+5. Windows: 125 samples (5 s), stride 62 (2.5 s). A window's label is the label of all its samples; skip mixed windows.
+6. Attach the **median GNSS speed** in each window (or NaN) for the GBT baseline and for evaluation only. The CNN uses IMU only, because GPS is duty-cycled in production.
+7. **Split by session, never by window**, to prevent leakage:
+   - `test`: all sessions from one person (leave-one-person-out), rotating P1/P2/P3 for the report
+   - `val`: 15% of the remaining sessions
+   - `train`: the rest
+
+## 5. Models
+
+### 5.1 Baseline: gradient-boosted trees (`ml/baseline.py`)
+Per window, for each of the 8 channels: mean, std, min, max, p10, p50, p90, zero-crossing rate; FFT energy in bands 0–1, 1–3, 3–6 and 6–12.5 Hz on |a| and |g|. Plus GNSS median speed when present. LightGBM or sklearn `HistGradientBoostingClassifier`. Report macro F1. This sets the bar the CNN must beat.
+
+### 5.2 Production: 1D-CNN (`ml/train_cnn.py`, PyTorch)
+```
+Input  [B, 8, 125]
+Conv1d(8→32, k=5) → BN → ReLU → MaxPool(2)
+Conv1d(32→64, k=5) → BN → ReLU → MaxPool(2)
+Conv1d(64→64, k=3) → BN → ReLU
+GlobalAvgPool → Dropout(0.3) → Linear(64→3)
+```
+- Per-channel standardisation; save the means and stds into `ml/export/norm.json` (the app applies the same).
+- **Augmentation:** a random 3D rotation applied to the (ax, ay, az) and (gx, gy, gz) triplets together (makes it orientation-invariant); Gaussian jitter σ = 0.05; magnitude scaling 0.9–1.1; time shift.
+- Class weights for imbalance. AdamW, lr 1e-3, cosine decay, 40 epochs, early stopping on val macro F1.
+
+### 5.3 Export (`ml/export.py`)
+- PyTorch → LiteRT with **AI Edge Torch** (`ai_edge_torch.convert`). Post-training **int8** quantisation with ~500 representative training windows.
+- Check that the int8 model's val macro F1 is within 0.02 of float32. If not, ship float16.
+- Output: `activity_v{N}.tflite`, `norm.json`, `labels.json` → `app-rider/src/main/assets/models/`. This model is small (< 200 KB) and ships inside the APK.
+
+## 6. Evaluation (`ml/evaluate.py`) → `ml/REPORT.md`
+- Macro F1, per-class precision and recall, a confusion matrix (PNG), for the GBT and the CNN (float and int8).
+- Leave-one-person-out results for each person, plus the mean.
+- On-device latency per window (from the HUD), per accelerator (NPU/GPU/CPU).
+- **End-to-end:** on one recorded test ride, compare the predicted shift timeline with the labels (minutes of RIDING / WAITING / DROP_OFF).
+
+## 7. Replay sample
+Pick one clean 15–20 min session (ride, walk, wait, ride), anonymise it (drop lat/lon, keep speed and is_mock), and save it as `ml/data/sample/demo-ride.csv`. Ship the same file in the Release for judges.
+
+## 8. LLM parser evaluation
+- `samples/notifications.json` has inputs and the expected JSON.
+- Run each through the regex path and the LLM path on-device (an instrumented test). Report: accuracy per path, % handled by regex, LLM median latency, tokens/s.
+- Prompt and schema are in `samples/README.md`.

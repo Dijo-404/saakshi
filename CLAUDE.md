@@ -1,41 +1,66 @@
 # CLAUDE.md: guidance for Claude Code in this repo
 
-## Project
-**Saakshi**: an Android app that turns a gig rider's phone sensors and payout notifications into a signed, worker-owned **Income Passport** that lenders verify by QR. Built for the iQOO Builders Cup 2026 (FinTech and Commerce). Read `README.md`, `PRD.md`, `ARCHITECTURE.md`, `BUILD_PLAN.md` first.
+## What we're building
+**Saakshi**: an Android app that turns a gig rider's phone sensors and payout notifications into a signed, worker-owned **Income Passport** that lenders verify by QR. iQOO Builders Cup 2026, FinTech and Commerce, Team Horizon. **Round 2 deadline: Sun 20 Dec 2026, 23:59 IST.**
+
+## Read before coding
+1. `PRD.md`: features and priorities (P0/P1/P2)
+2. `ARCHITECTURE.md`: components and **decisions D1–D16** (follow them; record any change there)
+3. `ANDROID.md`: permissions, services, Keystore, flavours
+4. `SCORING.md`: exact formulas and required unit tests
+5. `PASSPORT_SPEC.md`: payload, canonical JSON, signing, QR, verification
+6. `DATA_AND_ML.md`: logger format, training, export
+7. `samples/README.md`: parser contract and prompt
+8. `BUILD_PLAN.md` and `ROUND2.md`: who does what, by when
 
 ## Hard rules
-1. **On-device first.** The core loop (classification, parsing, scoring, signing, voice) must work in **airplane mode**. Cloud may only be an optional fallback, never required.
-2. **The LLM never decides money.** Scoring is deterministic Kotlin with unit tests. The LLM only (a) parses notification text into a strict JSON schema and (b) explains numbers it is given.
-3. **Raw data stays on the phone.** Only the signed passport summary is shared, and only via an explicit user action.
-4. **All code is written during the Cup window** (from 15 Dec 2026). Don't copy code from the team's older projects. Public libraries are fine, with attribution in `ATTRIBUTION.md`.
-5. **Battery and thermals matter** (HackTracker scores them): batch sensors (`maxReportLatencyUs`), duty-cycle GNSS, keep the LLM idle unless a notification arrives, prefer NPU/NNAPI delegates with a CPU fallback.
-6. No real personal data in the repo. Sample notifications and sensor logs must be ours and anonymised. Raw logs are gitignored.
+1. **Offline first.** The core loop works in airplane mode. The rider app's `demo` and `prod` flavours have **no INTERNET permission**.
+2. **The LLM never decides or computes money.** It only (a) parses notification text into the schema in `samples/README.md` and (b) explains numbers it is given. Scoring is deterministic Kotlin.
+3. **No floats in signed data.** Paise, minutes, epoch ms, per-mille.
+4. **Raw data stays on the phone.** Don't store raw coordinates, notification text or audio.
+5. **Demo data is always labelled.** Anything from Replay mode has `demo = true`, and the passport and verifier must show it.
+6. **All code is written now** (from 16 Dec 2026). No copying from the team's older projects. Public libraries only; add each one to `ATTRIBUTION.md` in the same commit.
+7. **Battery and thermals matter.** Batched sensors, duty-cycled GPS, the LLM loaded only when needed, an accelerator with CPU fallback.
+8. **No secrets in git.** The keystore, passwords and model files are kept out by `.gitignore`.
+9. **Real devices.** Sensor, Keystore and notification code must be tested on a phone, not only an emulator.
 
-## Stack
-- Kotlin, Jetpack Compose, minSdk 29. Two apps: `app-rider`, `app-verifier`; shared module `shared` (passport schema, canonical JSON, signature verification, test vectors).
-- Room (+ SQLCipher or EncryptedFile) for the event store.
-- LiteRT (TFLite) for the activity classifier, with an NNAPI/QNN delegate.
-- On-device LLM: Qualcomm Genie (Llama 3.2 1B) or LiteRT-LM (Gemma 3n E2B), as decided in the spike (record the decision in `ARCHITECTURE.md`).
-- STT: sherpa-onnx + AI4Bharat IndicConformer (ta, hi); TTS: Android TextToSpeech.
-- Crypto: Android Keystore EC P-256, ECDSA SHA-256, StrongBox when available, key attestation.
-- QR: ML Kit barcode scanning + ZXing for generation.
-- ML training in `/ml` (Python, PyTorch/scikit-learn) → int8 TFLite export.
+## Module map
+| Module | Package | Contains |
+|---|---|---|
+| `shared` | `in.saakshi.shared` | Pure Kotlin/JVM: canonical JSON, passport model, `Verifier`, `ScoringEngine`, `ShiftSegmenter`, `RegexParser`, voice intents. **No Android imports**, so it's unit-testable on the JVM |
+| `app-rider` | `in.saakshi.rider` | Compose UI, ShiftService, PayoutListener, ActivityClassifier (LiteRT), LLM parser (LiteRT-LM), VoiceAssistant (sherpa-onnx + TTS), KeystoreSigner, EventStore (Room + SQLCipher), ReplayEngine, TelemetryHUD |
+| `app-verifier` | `in.saakshi.check` | CameraX + ML Kit scan, file open, attestation check, result screen |
+| `tools/payout-sim` | `in.saakshi.payoutsim` | Posts notifications from `samples/notifications.json` (bundled as an asset) under fictional channel names |
+| `ml/` | Python | prepare, baseline, train_cnn, export, evaluate |
+
+## Build order (do in this order; each step ends with tests passing)
+1. Gradle skeleton: four modules, `dev`/`demo` flavours for the rider, a version catalogue, CI (`./gradlew test assembleDevDebug`)
+2. Logger debug screen + foreground service + CSV export (`DATA_AND_ML.md` §1). **Needed on day 1.**
+3. `shared`: canonical JSON → passport model → scoring → segmenter → regex parser, all with unit tests
+4. Keystore signer + QR generation + `.saakshi` export; `shared` Verifier + test vectors; Saakshi Check app
+5. ShiftService with the activity classifier (load the `.tflite` from assets; a stub model until Dijo's lands) + live timeline
+6. IntegrityMonitor + signing gate
+7. Payout Sim + PayoutListener + confirm flow
+8. ReplayEngine + demo tagging
+9. LLM parser (LiteRT-LM) for regex misses
+10. Voice: sherpa-onnx STT → intents → TTS
+11. Telemetry HUD + accelerator toggle
+12. P1/P2 items in `PRD.md` order, if time allows
 
 ## Conventions
-- Small, typed modules. No god classes.
-- Every scoring output keeps the IDs of the source events it came from.
-- Passport JSON is canonicalised (sorted keys, no whitespace) before signing; keep test vectors in `shared/test-vectors/`.
-- Write unit tests for: scoring, canonical JSON, sign/verify, the tamper check, mock-location detection logic.
-- Log inference latency, tokens/s, CPU %, battery temperature to an in-app telemetry HUD.
+- Kotlin, coroutines + Flow, Hilt or manual DI (keep it simple), Compose Material 3.
+- One feature per package: `shift/`, `earnings/`, `passport/`, `voice/`, `integrity/`, `replay/`, `telemetry/`, `settings/`.
+- All user-visible text in `strings.xml` with `values-ta` and `values-hi`.
+- Each scoring output keeps the IDs of the events it came from (for the "why" screen).
+- Log performance numbers to the HUD and to a CSV under the app files directory for `ml/REPORT.md`.
+- Small commits with clear messages; one feature per PR or branch when two people touch the same module.
 
-## Priorities (do in this order)
-1. P0: sensor logger + activity classifier + live timeline
-2. P0: event store + deterministic scoring
-3. P0: Keystore signing + passport QR + verifier app
-4. P0: integrity layer (mock GPS → refuse to sign)
-5. P0: notification → JSON parser (regex prefilter + on-device LLM), user confirm
-6. P1: voice query (Tamil/Hindi/English), LLM explanation, telemetry HUD and the NPU/CPU toggle
-7. P2: consent log, key attestation in the verifier, PDF statement import
-
-## Demo acceptance test
-Airplane mode on → walk with the phone in a pocket → timeline shows riding/walking/waiting → a sample payout notification is parsed → generate the passport → the second phone verifies it → edit one byte → INVALID → enable a fake-GPS app → passport refuses to sign.
+## Demo acceptance test (must pass before release)
+1. Airplane mode on.
+2. Replay `demo-ride.csv` at 10×: the timeline shows RIDING, DROP_OFF and WAITING segments.
+3. Payout Sim sends n01: a pending ₹1,240.50 PAYOUT appears; confirm it.
+4. Generate the passport: a QR with the DEMO label.
+5. Saakshi Check scans it: VALID with the DEMO DATA watermark.
+6. `shared/test-vectors/tampered-amount.qr.txt` → INVALID.
+7. With a mock-location app active, start a shift and wait 1 min → the passport refuses, with reason `MOCK_LOCATION_RECENT`.
+8. Voice (en): "How much did I earn this week?" → spoken answer matching the ledger.

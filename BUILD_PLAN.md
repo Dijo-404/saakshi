@@ -1,63 +1,72 @@
-# Saakshi: build plan
+# Build plan: Round 2 (16–20 Dec 2026) and the Final
 
-Team Horizon. Roles:
-- **Dijo**: ML (activity classifier, data pipeline, integrity checks, on-device inference/NPU)
-- **Divesh**: core app (scoring engine, ledger, Keystore signing, passport, verifier app)
-- **Hemhalatha**: voice (IndicConformer STT + TTS), UI/UX, demo video, pitch deck
+## Team and ownership
+| Person | Owns | Also helps with |
+|---|---|---|
+| **Dijo** (lead, ML) | Logger, dataset, activity model, ShiftService, integrity checks, the HUD, ML report; submits the portal links | Demo video recording |
+| **Divesh** (core) | Project setup, EventStore, ScoringEngine, Keystore signing, passport + QR, Saakshi Check, Payout Sim, the parser (regex + LLM), release builds | Deck numbers |
+| **Hemhalatha** (voice, UX, story) | Compose UI and design, voice assistant, Tamil/Hindi strings, team video, demo video edit, pitch deck | Labelled data collection |
 
-## Key dates (IST)
+**Everyone logs labelled sensor data every day until Fri noon** (`DATA_AND_ML.md`).
 
-| Date | Milestone |
+## Deadlines
+| When (IST) | What |
 |---|---|
-| Tue 15 Dec, 23:59 | Round 1 idea submitted |
-| Wed 16 Dec | Shortlist (~100 teams) |
-| 16–20 Dec | **Round 2 build**: prototype + repo + team video (confirm the exact submission time in the portal) |
-| Tue 22 Dec | Top 15 announced → RSVP 22–23 Dec |
-| Sat 26 – Sun 27 Dec | 30-hour Final in Bengaluru on the iQOO 16 |
+| Wed 16 Dec | Shortlisted ✓, build starts |
+| Sun 20 Dec, 20:00 | Internal deadline: everything uploaded and tested |
+| **Sun 20 Dec, 23:59** | **Portal: five links submitted (`ROUND2.md`)** |
+| Tue 22 Dec | Top 15 announced; RSVP 22–23 Dec |
+| Sat 26 – Sun 27 Dec | The Final, Bengaluru, 30 hours on the iQOO 16 |
 
-## Before the shortlist (now → 16 Dec)
+## Day by day
 
-- [ ] **Start logging data today**: a simple sensor-logger app (or an existing logger app for the first days) on every teammate's phone; label rides, walks, waiting, still. Target 5+ days.
-- [ ] **Spike**: one on-device LLM (Genie Llama 3.2 1B vs LiteRT-LM Gemma 3n) on our best Android phone; record tokens/s, latency and temperature.
-- [ ] **Spike**: sherpa-onnx IndicConformer Tamil + Hindi on the phone.
-- [ ] Collect 30 sample payout notification texts (written by us; no real personal data).
+### Wed 16 Dec (evening)
+- **Dijo:** logger screen working; installed on all three phones; first labelled sessions.
+- **Divesh:** Gradle multi-module skeleton (`app-rider`, `app-verifier`, `tools/payout-sim`, `shared`), flavours (`dev`/`demo`), Room schema, CI build on push.
+- **Hemhalatha:** screen designs (Home/timeline, Earnings, Passport, Voice, Settings, Check result); strings files for en/ta/hi.
 
-## Round 2 (16–20 Dec)
+### Thu 17 Dec
+- **Dijo:** `prepare.py` + GBT baseline on the first data; CNN v0 trained and exported; on-device inference in ShiftService; live timeline (rough).
+- **Divesh:** ScoringEngine and all the unit tests in `SCORING.md`; canonical JSON; Keystore key with attestation; sign and verify round-trip tests; test vectors.
+- **Hemhalatha:** Compose screens wired to fake data; sherpa-onnx STT spike in English and Tamil on a real phone.
 
-| Day | Dijo (ML) | Divesh (core) | Hemhalatha (voice/UI) |
-|---|---|---|---|
-| **16 Wed** | Logger app → labelled CSVs; feature baseline (GBT) | Android project skeleton (rider + verifier), Room DB schema, event model | Compose UI shell: timeline, ledger, passport screens |
-| **17 Thu** | 1D-CNN → TFLite int8; on-device inference + smoothing; live timeline | Scoring engine + unit tests; Keystore key + signing | STT spike → integrated voice query (English + Tamil) |
-| **18 Fri** | Integrity layer (mock location, GNSS-vs-IMU, Play Integrity) | Passport JSON + QR; verifier app scan + verify | Notification parser UI + confirm flow; Hindi voice |
-| **19 Sat** | Notification → LLM JSON parser on-device; NPU vs CPU toggle; telemetry HUD | End-to-end integration; tamper tests | Polish UI, Tamil/Hindi strings, record demo footage |
-| **20 Sun** | Accuracy report, battery/thermal measurements | Bug bash, APK builds, README update | **90 s team video**, submit |
+### Fri 18 Dec
+- **Dijo:** data collection closes at 12:00 → retrain → int8 → ship v1; ShiftSegmenter rules + tests; IntegrityMonitor (mock, teleport, mismatch); signing gate.
+- **Divesh:** passport QR + `.saakshi` file; Saakshi Check (scan, verify, render, attestation P1); Payout Sim; NotificationListener + regex parser passing `samples/`.
+- **Hemhalatha:** voice: STT → intents → TTS for ta/hi/en; Earnings confirm flow; onboarding with plain permission explanations; "Keep Saakshi running" screen.
 
-**Round 2 rubric**: technical merit 35 · innovation 20 · business viability 20 · phone readiness 15 · video 10.
+### Sat 19 Dec
+- **Dijo:** ReplayEngine + `demo-ride.csv`; Telemetry HUD + CPU toggle; battery test (≥ 60 min).
+- **Divesh:** LiteRT-LM parser for the non-regex cases; validation and retry; integration of everything; release signing set up.
+- **Hemhalatha:** UI polish; **first full demo run-through at 18:00 with everyone**; deck draft; team video shoot.
+- **Night:** fix only what broke in the run-through.
 
-### Round 2 definition of done
-- Rider APK + verifier APK install and run on any Android phone.
-- Live activity classification on a real walk.
-- Payout notification parsed offline.
-- Signed passport → verified on the second phone; tampered → INVALID.
-- Fake GPS → refuses to sign.
-- Voice query in Tamil or Hindi works offline.
-- Measured numbers in the README: classifier F1, LLM tokens/s, latency, battery %/hour, temperature.
+### Sun 20 Dec
+- **Morning:** `ml/REPORT.md` numbers; README numbers; release APKs; judge quick test on a fresh phone.
+- **Afternoon:** record the demo video (2–4 min); edit the team video (60–120 s); finish the deck.
+- **20:00:** everything uploaded; links tested in incognito.
+- **Before 23:59:** Dijo pastes the five links in the portal and screenshots the confirmation.
 
-## Team video (90 s)
-1. 0–15 s: Rider story: 10 hours a day, the ₹61,456 shock, the moneylender.
-2. 15–60 s: Live demo in airplane mode: walk → timeline → notification → passport → lender scan → fake GPS blocked.
-3. 60–75 s: Numbers: on-device latency, tokens/s, battery.
-4. 75–90 s: Who pays: lenders per verified pull; free for riders.
+## Cut list (if behind, drop in this order)
+1. Statement PDF import (P2)
+2. Consent log (P2)
+3. LLM explanation of the passport (P1)
+4. Key attestation in the verifier (P1); keep the yellow "key not verified" state
+5. Hindi voice (keep Tamil + English)
+6. LLM parser (keep the regex path; say so honestly)
 
-## Final (26–27 Dec, iQOO 16, 30 hours)
-- Hour 0–3: port to the iQOO 16; benchmark NPU vs CPU; fix delegates.
-- Hour 3–15: stretch features: LLM explanation in Tamil/Hindi, key attestation in the verifier, consent log.
-- Hour 15–24: HackTracker hygiene (batching, idle LLM, no thermal spikes); stability.
-- Hour 24–30: rehearse the pitch **on the phone**; a recorded fallback video; freeze.
+**Never cut:** the classifier + timeline, signing + verifier, the spoof block, Replay, Payout Sim.
 
-**Final rubric**: working on the iQOO 16 30 · AI + phone 20 · innovation/track fit 15 · business 15 · HackTracker 10 · pitch 10.
+## Final (26–27 Dec, iQOO 16)
+| Hours | Focus |
+|---|---|
+| 0–3 | Install on the iQOO 16; benchmark NPU vs GPU vs CPU for the classifier and LLM; fix delegates |
+| 3–12 | The best stretch feature: key attestation if not done; a Qualcomm Genie LLM path on the iQOO NPU; the LLM explanation |
+| 12–20 | HackTracker hygiene: battery, temperature, frame rate; idle LLM; batched sensors |
+| 20–26 | Real-world test ride with the iQOO 16; fix issues |
+| 26–30 | Rehearse the 3-min pitch on the phone ×3; record a fallback video; freeze |
 
-## Rules to respect
-- All code written during the Cup window; reuse only public libraries (with attribution) and our skills, **not old repos** (no Paisa Pandi/BotFolio code paste).
-- Don't sign into personal accounts on the loaner iQOO 16; don't post about the pre-launch device (NDA).
-- Don't tamper with HackTracker.
+## Rules (from the Cup terms)
+- All code is written during the Cup window. Use public libraries only, listed in `ATTRIBUTION.md`. **No code from earlier projects** (Paisa Pandi, BotFolio, Knock).
+- Don't sign into personal accounts on the loaner iQOO 16. Don't post about the pre-launch phone.
+- Don't interfere with HackTracker.

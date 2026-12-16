@@ -1,111 +1,122 @@
 # Saakshi: architecture
 
-## Overview
+## 1. System overview
 
 ```
-┌──────────────────────── Rider phone (Android, all on-device) ────────────────────────┐
-│                                                                                     │
-│  Sensors (IMU 25 Hz, GNSS duty-cycled) ──► Activity classifier (1D-CNN, LiteRT/NPU) ─┐│
-│                                                                                     ││
-│  NotificationListenerService ──► Earnings parser (Llama 3.2 1B / Gemma 3n, local) ──┤│
-│  Statement PDF import ──────────► (same parser)                                     ││
-│                                                                                     ▼│
-│  Integrity layer: mock-location flag, GNSS-vs-IMU speed check, Play Integrity ──► Event store (Room/SQLite, encrypted)
-│                                                                                     ││
-│                                              Deterministic scoring engine (Kotlin) ◄┘│
-│                                                         │                            │
-│                                  Passport builder ──► Android Keystore sign (EC P-256, StrongBox if available)
-│                                                         │                            │
-│  Voice: IndicConformer STT (sherpa-onnx) ─► intent ─► answer from DB ─► Android TTS   │
-│                                                         ▼                            │
-│                                                    QR code                           │
-└─────────────────────────────────────────────────────────┼────────────────────────────┘
-                                                          ▼
-                       Verifier app: scan QR ─► verify signature + attestation ─► show summary
+┌─────────────────────────── Saakshi rider app (all on-device) ───────────────────────────┐
+│                                                                                         │
+│  ShiftService (foreground, type=location)                                               │
+│   ├─ SensorManager: accel + gyro @ 25 Hz, batched (maxReportLatency 10 s)               │
+│   ├─ LocationManager GPS: every 10 s while VEHICLE, 60 s otherwise                      │
+│   ├─ ActivityClassifier (LiteRT, int8, NPU/GPU → CPU fallback): 5 s windows             │
+│   ├─ ShiftSegmenter: VEHICLE/WALKING/STATIONARY → RIDING/DROP_OFF/WAITING/OFF_SHIFT     │
+│   └─ IntegrityMonitor: isMock, teleport, speed-vs-motion                                │
+│                                                                                         │
+│  PayoutListener (NotificationListenerService)                                           │
+│   └─ PayoutParser: regex fast path → LiteRT-LM (Gemma, JSON) → validate → pending entry │
+│                                                                                         │
+│  EventStore (Room + SQLCipher): segments, fixes summary, payouts, integrity events      │
+│                                                                                         │
+│  ScoringEngine (pure Kotlin, deterministic) ──► PassportBuilder ──► KeystoreSigner      │
+│                                                                    (EC P-256, StrongBox │
+│                                                                     if present,         │
+│                                                                     attestation chain)  │
+│                                                         │                               │
+│  VoiceAssistant: sherpa-onnx STT (ta/hi/en) → IntentRules → EventStore → Android TTS     │
+│  TelemetryHUD: latency, tokens/s, CPU %, battery temp, thermal status                   │
+│  ReplayEngine: CSV → same pipeline, all records tagged demo=true                        │
+└───────────────────────────────────────────────┼─────────────────────────────────────────┘
+                                                ▼  QR (compact) or .saakshi file (full)
+┌──────────────────────── Saakshi Check (verifier app, offline) ─────────────────────────┐
+│  CameraX + ML Kit barcode → decode → canonicalise → ECDSA verify                         │
+│  → (full file) verify attestation chain to Google roots + app package + cert digest     │
+│  → render VALID / INVALID, income, hours, band, integrity, DEMO watermark               │
+└─────────────────────────────────────────────────────────────────────────────────────────┘
+
+Payout Sim (separate tiny app): posts sample payout notifications from samples/notifications.json
 ```
 
-## Components
+## 2. Decisions (made; change only with a reason recorded here)
 
-### 1. Shift witness (Dijo, ML)
-- **Input**: accelerometer + gyroscope at 25 Hz (batched via `SensorManager` with `maxReportLatencyUs`), GNSS speed/bearing every 10–30 s.
-- **Windows**: 5 s windows, 50% overlap; features: magnitude stats, FFT band energy, jerk, GNSS speed.
-- **Model**: small 1D-CNN (or GRU) → classes `RIDING`, `WAITING`, `WALKING`, `STILL`. Train in PyTorch → export TFLite (int8) → run via LiteRT with the NNAPI/QNN delegate when available, CPU fallback.
-- **Baseline first**: gradient-boosted trees on hand features (fast to ship), then the CNN.
-- **Smoothing**: HMM / majority filter over windows → shift segments.
-- **Data**: our own logged rides and walks (CSV: `t, ax, ay, az, gx, gy, gz, lat, lon, speed, label`). Logger app built on day 1.
+| # | Decision | Why | Fallback |
+|---|---|---|---|
+| D1 | **Kotlin + Jetpack Compose**, minSdk 29 (Android 10), target latest | Fastest native path; Keystore, sensors and services need native APIs | — |
+| D2 | **Three modules/apps:** `app-rider`, `app-verifier`, `tools/payout-sim`, plus a `shared` library | The verifier must be independent; Payout Sim gives real cross-app notifications | — |
+| D3 | **Activity model: our own 1D-CNN, int8 LiteRT** | It's the on-device AI story and we control the classes | A gradient-boosted-trees baseline on handcrafted features (for comparison and as an emergency fallback) |
+| D4 | **Model classes = VEHICLE, WALKING, STATIONARY**; WAITING vs OFF_SHIFT is decided by shift logic, not the model | Waiting and resting look identical to sensors; the context separates them | — |
+| D5 | **LLM runtime: LiteRT-LM (Kotlin API) with a small Gemma model** (Gemma 3 1B IT int4 `.litertlm`, or the smallest Gemma 3n if 1B underperforms) | Stable Kotlin API, Google-supported, GPU/NPU backends | Qualcomm Genie (Llama 3.2 1B) as a Final-day stretch on the iQOO 16; regex-only parsing if the LLM fails |
+| D6 | **Regex fast path before the LLM** | Most payout texts follow patterns; it saves battery and latency | — |
+| D7 | **Speech-to-text: sherpa-onnx (Kotlin)** with Whisper-small Tamil and Hindi int8 packs; English with Whisper-tiny | Ready sherpa-onnx packs with Kotlin config | IndicConformer per-language int8 packs (smaller); typed input if voice fails |
+| D8 | **Voice intent: rule-based keyword matching** (ta/hi/en) | Deterministic, instant, no LLM needed for 5 intents | LLM intent as a P2 |
+| D9 | **Text-to-speech: Android TextToSpeech** (ta-IN, hi-IN, en-IN), with offline voices downloaded in advance | Zero extra size | Show text if no voice is installed |
+| D10 | **Storage: Room + SQLCipher**; money as integer paise, time as epoch ms, durations as integer minutes | No float rounding in signed data | — |
+| D11 | **Signing: Android Keystore EC P-256, ECDSA SHA-256, StrongBox if available, with an attestation challenge** | Hardware-backed and non-exportable; attestation proves the key lives in secure hardware inside our app | TEE-backed key when no StrongBox |
+| D12 | **QR carries the compact passport; the full passport with the attestation chain goes as a `.saakshi` file** (share sheet / Nearby Share) | The certificate chain doesn't fit a scannable QR | — |
+| D13 | **Play Integrity is P2** | Needs Play Console linking and a server to decode verdicts | Our own integrity checks (D14) |
+| D14 | **Integrity = isMock + teleport + speed-vs-motion + unwitnessed-earnings flag** | Works on any sideloaded APK, offline | — |
+| D15 | **The rider app's core features need no internet.** Models are loaded from a folder the user picks, or from adb push | Strong privacy claim; works offline | A debug flavour with INTERNET for model download |
+| D16 | **Replay mode with demo tagging** | Judges can't ride; demo data must never pass as real | — |
 
-### 2. Earnings capture
-- `NotificationListenerService` filters known payout-style notifications (configurable package list, no hard-coded platform scraping).
-- On-device LLM with a **strict JSON schema** prompt → `{platform, amount_inr, kind: payout|incentive|tip|deduction, timestamp}`.
-- Regex pre-filter for amounts; the LLM only for ambiguous text. The user confirms each new entry (one tap).
-- Fallback: manual add, or PDF statement import (text extraction + same parser).
-- Runtime options: Qualcomm Genie / QNN (Llama 3.2 1B w4a16, ~50+ tok/s on 8 Elite class), or LiteRT-LM (Gemma 3n E2B). Pick one in the day-1 spike.
+## 3. Components
 
-### 3. Integrity layer
-- `Location.isMock()` (API 31+) / `isFromMockProvider()`.
-- GNSS speed vs IMU activity: e.g. 30 km/h GNSS speed with a `STILL` IMU → flag.
-- Teleport check: implausible jumps between fixes.
-- Play Integrity API verdict (device + app integrity); the verdict is recorded into the passport.
-- Any hard fail → passport generation is blocked and the UI shows the reason.
+### 3.1 ShiftService
+- Foreground service, `foregroundServiceType="location"`, started by **Start shift** (while the app is visible, so background-location permission is not needed).
+- Sensors: `TYPE_ACCELEROMETER` and `TYPE_GYROSCOPE` at 40 000 µs (25 Hz), `maxReportLatencyUs = 10_000_000` so the CPU wakes every 10 s, not 25 times a second.
+- GPS: `LocationManager.GPS_PROVIDER`; request every 10 s while the last label was VEHICLE, otherwise every 60 s. Keep only speed, accuracy, isMock, timestamp and a coarse grid cell (about 1 km) in the store; raw coordinates live in memory only for the teleport check.
+- A persistent notification shows "Shift on · 3 h 12 m".
 
-### 4. Scoring engine (Divesh)
-- Pure Kotlin, deterministic, unit-tested. No LLM.
-- Outputs per week: `active_hours`, `riding_hours`, `earnings_total`, `earnings_per_active_hour`, `days_worked`.
-- 90-day: median weekly income, coefficient of variation → **stability band** A (CV<0.25) / B (<0.5) / C.
-- Every output keeps references to the event IDs it was computed from.
+### 3.2 ActivityClassifier
+- Input: 5 s window (125 samples × 8 channels: ax, ay, az, gx, gy, gz, |a|, |g|), stride 2.5 s.
+- Output: softmax over VEHICLE, WALKING, STATIONARY.
+- Runtime: LiteRT `CompiledModel` with accelerator preference NPU → GPU → CPU; record which one ran.
+- Smoothing: majority vote over the last 5 windows, plus a minimum segment length of 30 s.
+- Details: `DATA_AND_ML.md`.
 
-### 5. Income Passport
-```json
-{
-  "v": 1,
-  "subject": "pseudonymous-id (hash of keystore public key)",
-  "period": {"from": "2026-09-18", "to": "2026-12-17"},
-  "weekly_income_median_inr": 5400,
-  "active_hours_per_week_median": 52,
-  "days_worked": 74,
-  "stability_band": "B",
-  "integrity": {"mock_location_events": 0, "play_integrity": "MEETS_DEVICE_INTEGRITY"},
-  "issued_at": "2026-12-17T10:30:00+05:30",
-  "pubkey": "<base64 EC P-256>",
-  "attestation_chain": "<optional, key attestation>",
-  "sig": "<base64 ECDSA over canonical JSON>"
-}
-```
-- Canonical JSON → ECDSA P-256 via Android Keystore (non-exportable key, StrongBox where present).
-- QR: compressed (deflate + base45) to fit; if too big, the QR carries a short summary and the full JSON is shared via the Android share sheet.
+### 3.3 ShiftSegmenter (rules, unit-tested)
+- **RIDING** = a VEHICLE segment with median GNSS speed ≥ 8 km/h when a fix is available.
+- **DROP_OFF** = a WALKING segment that starts within 3 min after RIDING.
+- **WAITING** = STATIONARY between two RIDING segments, with gaps ≤ 45 min on both sides.
+- **OFF_SHIFT** = everything else, and any STATIONARY segment > 45 min.
+- A **shift** runs from the first RIDING to the last RIDING of the day, with no gap > 45 min.
 
-### 6. Verifier app
-- Scan QR (CameraX + ML Kit barcode) → decode → verify signature → (optional) verify key attestation chain → render summary + integrity badges.
-- Works offline. A tampered byte → "INVALID".
+### 3.4 PayoutListener and PayoutParser
+- `NotificationListenerService` listens to packages in a user-editable allowlist (Settings > Earnings sources). The default list holds only Payout Sim's package. Riders add their delivery apps by picking from installed apps.
+- Pipeline: `title + text` → **regex fast path** (amount patterns like `₹ 1,234.50`, `Rs.1234`, `INR 1234`; keywords: credited, payout, earnings, incentive, tip, deducted, penalty) → if confident, build the entry → else **LLM** with a strict prompt and JSON schema (`samples/README.md`) → validate (amount > 0, ≤ ₹50,000; kind in the enum) → **pending** until the rider taps confirm.
+- Notification text is never stored; only the parsed fields and the source package are.
 
-### 7. Voice
-- STT: AI4Bharat IndicConformer via sherpa-onnx (int8, ~190 MB per language); English via Whisper tiny/base.
-- Intent: small rule-based / LLM intent → query the DB → answer via Android TTS (ta-IN, hi-IN, en-IN).
+### 3.5 IntegrityMonitor
+- `Location.isMock()` (API 31+) or `isFromMockProvider()` on every fix → `MOCK_FIX` event.
+- Teleport: implied speed between consecutive fixes > 150 km/h → `TELEPORT` event.
+- Speed-vs-motion: GNSS speed ≥ 15 km/h for ≥ 2 min while the model says STATIONARY or WALKING, or VEHICLE for ≥ 5 min with GNSS speed < 2 km/h and good accuracy → `MOTION_MISMATCH` minutes.
+- **Hard fail:** any `MOCK_FIX` in the last 24 h. The passport won't sign; the UI says "A fake-location app was active. Turn it off and wait 24 hours." Other events are counted and printed on the passport.
 
-### 8. Telemetry HUD
-- Overlay showing inference latency, tokens/s, CPU %, battery temperature (`BatteryManager`), memory.
-- NPU vs CPU toggle for the classifier and LLM.
+### 3.6 ScoringEngine → `SCORING.md`
+### 3.7 PassportBuilder and KeystoreSigner → `PASSPORT_SPEC.md`
 
-## Tech choices
+### 3.8 VoiceAssistant
+- Push-to-talk button: 16 kHz mono PCM → sherpa-onnx `OfflineRecognizer` (language chosen in settings) → text.
+- Intents (keyword sets in ta/hi/en, in `shared/voice/intents.json`): `EARNINGS_TODAY`, `EARNINGS_WEEK`, `EARNINGS_MONTH`, `HOURS_WEEK`, `PASSPORT_STATUS`.
+- Answer from the EventStore → template sentence in the same language → TTS.
 
-| Area | Choice |
-|---|---|
-| App | Kotlin, Jetpack Compose, minSdk 29, targetSdk latest |
-| Storage | Room + SQLCipher (or EncryptedFile) |
-| ML training | Python, PyTorch, scikit-learn → TFLite int8 |
-| On-device ML | LiteRT (TFLite) + NNAPI/QNN delegate; Qualcomm AI Hub assets |
-| LLM | Qualcomm Genie (Llama 3.2 1B) or LiteRT-LM (Gemma 3n E2B), decided in the spike |
-| STT | sherpa-onnx + IndicConformer; Whisper for English |
-| Crypto | Android Keystore, ECDSA P-256, key attestation |
-| QR | ZXing / ML Kit |
+### 3.9 TelemetryHUD
+- Latency per inference (System.nanoTime), tokens/s for LLM calls, process CPU % (`/proc/self/stat` deltas), battery temperature (`ACTION_BATTERY_CHANGED`, `EXTRA_TEMPERATURE`), thermal status (`PowerManager.getCurrentThermalStatus`, `getThermalHeadroom`), and the accelerator in use.
+- A toggle forces CPU for a side-by-side comparison.
 
-## Repo layout (planned)
+### 3.10 ReplayEngine
+- Reads a CSV in the logger format (`DATA_AND_ML.md`), feeds the samples at 1×–20× speed through the same classifier, segmenter and integrity code.
+- Every record created during replay has `demo = true`. A passport containing any demo record carries `"demo": true`, and the verifier shows a large **DEMO DATA** watermark.
+
+## 4. Repository layout
 
 ```
-/app-rider        Android app (Saakshi)
-/app-verifier     Android app (Saakshi Check)
-/ml               data logger exports, training notebooks, export scripts
-/ml/data          (gitignored raw logs) + small sample set
-/shared           passport schema, canonical JSON, test vectors
-/docs             these docs
+/app-rider            Saakshi rider app
+/app-verifier         Saakshi Check
+/tools/payout-sim     Payout Sim
+/shared               passport schema, canonical JSON, crypto verify, scoring, segmenter, intents
+/shared/test-vectors  signed sample passports (valid + tampered)
+/ml                   notebooks and scripts: prepare, train, evaluate, export
+/ml/data/raw          (gitignored) raw logs
+/ml/data/sample       small anonymised sample for tests and replay
+/samples              payout notification samples
+/docs or root *.md    these documents
 ```

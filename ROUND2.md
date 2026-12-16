@@ -1,0 +1,68 @@
+# Round 2: deliverables and checklist
+
+**Deadline: Sun 20 Dec 2026, 23:59 IST.** The team lead (Dijo) submits **five links** from the portal.
+**Internal deadline: Sun 20 Dec, 20:00 IST.** Everything uploaded and links tested in an incognito window.
+
+## Scoring (Round 2)
+
+| Criterion | Points | What earns them for Saakshi |
+|---|---:|---|
+| Technical merit and feasibility | 35 | On-device classifier with a measured F1, an on-device LLM parser, real Keystore signatures, a verifier that rejects tampering, spoof blocking. All shown working, offline |
+| Innovation | 20 | Worker-owned income proof built from sensor evidence. No platform cooperation needed |
+| Business viability | 20 | A clear payer (lenders, per verified check), the price logic, a path to the first 100 riders and the first lender pilot |
+| Phone readiness | 15 | Installs on any Android 10+ phone, a battery/thermal report, works in airplane mode, sensible permissions |
+| Presentation (team video) | 10 | 60–120 s, a human story, the live demo, one number, who pays |
+
+## The five links
+
+### 1. Prototype: GitHub Release
+- **Link:** `https://github.com/Dijo-404/saakshi/releases/tag/round2`
+- **Contents:**
+  - `saakshi-rider-round2.apk`
+  - `saakshi-check-round2.apk`
+  - `payout-sim-round2.apk`
+  - `models-README.txt` (where to get model files and how to load them, or a Drive link to a model bundle zip)
+  - `demo-ride.csv` (a recorded ride for Replay mode)
+- **Release notes** must include: what works, how to install, the five-minute judge test (copy it from `SETUP.md`), and known limits.
+- The APKs are signed with our **release key**, because the verifier pins its certificate digest (see `PASSPORT_SPEC.md`).
+- Test on at least two phones that are not the dev phone.
+
+### 2. Demo video: 2–4 min, unlisted YouTube or Drive ("Anyone with the link")
+Screen recording plus a phone camera shot. No slides. Shows the product working end to end:
+1. Airplane mode on (show the status bar).
+2. Start a shift and walk or ride. The timeline shows VEHICLE, then WALKING (drop-off), then WAITING.
+3. Payout Sim sends a payout notification. It appears in the ledger, and the rider confirms it.
+4. Ask in Tamil: "indha vaaram evvalavu sambadhichen?" The app answers aloud.
+5. Generate the Income Passport. Saakshi Check, on a second phone, scans it and shows *VALID* with income and band.
+6. Change one character in an exported passport file. The verifier says *INVALID*.
+7. Turn on a fake-GPS app. The passport refuses to sign and shows the reason.
+8. Show the telemetry HUD: latency, tokens/s, battery temperature, NPU/GPU vs CPU.
+
+### 3. Team video: 60–120 s, unlisted YouTube or Drive
+Script in `PITCH.md`. All three members on camera. Murugan's story, 20 s of the demo, one measured number, who pays, the ask.
+
+### 4. Code repository
+- **Link:** `https://github.com/Dijo-404/saakshi` (public)
+- The README is in the pitch voice and has a judge quick test. `ATTRIBUTION.md` and `SOURCES.md` are complete.
+- No secrets, no keystore files, no raw personal sensor logs (see `.gitignore`).
+- The commit history shows work from 16 to 20 Dec, with no bulk dump of old code.
+
+### 5. Pitch deck: Google Slides or PDF ("Anyone with the link")
+10 slides. Outline in `PITCH.md`. Measured numbers go on slide 7.
+
+## Daily status checklist
+
+- [ ] **16 Dec**: repo skeleton, sensor logger running on all three phones, labelling started
+- [ ] **17 Dec**: classifier v0 on-device; scoring engine with unit tests; Keystore signing works
+- [ ] **18 Dec**: passport QR plus verifier VALID/INVALID; mock-GPS block; Payout Sim plus parser v0
+- [ ] **19 Dec**: LLM parser on-device; voice query; HUD; Replay mode; first full demo run; deck draft
+- [ ] **20 Dec**: measurements, release APKs, demo video, team video, deck final, **submit by 20:00**
+
+## Final submission check (do this together, 20 Dec)
+
+- [ ] Every link opens in an incognito window without signing in
+- [ ] The APKs install on a fresh phone; the judge quick test passes in under 5 minutes
+- [ ] The demo video shows airplane mode and the INVALID and spoof-blocked cases
+- [ ] The team video is between 60 and 120 s
+- [ ] The deck's numbers match the README's measured numbers
+- [ ] Portal: all five links pasted and saved; screenshot of the confirmation
