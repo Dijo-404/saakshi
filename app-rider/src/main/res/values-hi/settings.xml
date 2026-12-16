@@ -1,0 +1,16 @@
+<resources>
+    <string name="settings_language">भाषा</string>
+    <string name="settings_demo">डेमो</string>
+    <string name="settings_demo_note">यहाँ बना सब कुछ डेमो के रूप में चिह्नित होता है और कभी असली कमाई नहीं गिना जाता।</string>
+    <string name="settings_replay">सैंपल राइड दोबारा चलाएँ</string>
+    <string name="settings_replay_progress">20× पर चल रहा है: %1$d%%</string>
+    <string name="settings_history">सैंपल इतिहास लोड करें</string>
+    <string name="settings_history_done">सैंपल इतिहास लोड हो गया।</string>
+    <string name="settings_logger">सेंसर लॉगर</string>
+    <string name="settings_keep">साक्षी को चालू रखें</string>
+    <string name="settings_delete">मेरा डेटा मिटाएँ</string>
+    <string name="settings_delete_confirm">इससे इस फ़ोन की हर शिफ़्ट, कमाई, पासपोर्ट और आपकी साइनिंग कुंजी मिट जाएगी। पहले शेयर किए गए पासपोर्ट अब आपसे नहीं जोड़े जा सकेंगे। यह वापस नहीं हो सकता।</string>
+    <string name="settings_delete_yes">मिटाएँ</string>
+    <string name="settings_deleted">आपका डेटा मिटा दिया गया।</string>
+    <string name="settings_cancel">रद्द करें</string>
+</resources>

@@ -1,0 +1,32 @@
+<resources>
+    <string name="earnings_access_title">Payout notifications</string>
+    <string name="earnings_access_why">Saakshi reads payout notifications only from the apps you choose below. It keeps the amount and type, never the message, and nothing leaves your phone.</string>
+    <string name="earnings_access_on">Notification access is on.</string>
+    <string name="earnings_access_off">Notification access is off.</string>
+    <string name="earnings_allow_access">Allow notification access</string>
+    <string name="earnings_restricted_hint">Switch greyed out? Open App info, tap ⋮, choose Allow restricted settings, then try again.</string>
+    <string name="earnings_app_info">Open App info</string>
+    <string name="earnings_sources">Earnings sources</string>
+    <string name="earnings_no_sources">No apps chosen yet.</string>
+    <string name="earnings_add_source">Add app</string>
+    <string name="earnings_remove">Remove</string>
+    <string name="earnings_pick_app">Choose an app</string>
+    <string name="earnings_pending">Waiting for you</string>
+    <string name="earnings_none_pending">Nothing to confirm.</string>
+    <string name="earnings_confirm">Confirm</string>
+    <string name="earnings_reject">Reject</string>
+    <string name="earnings_ledger">Confirmed earnings</string>
+    <string name="earnings_ledger_empty">No confirmed earnings yet.</string>
+    <string name="earnings_week_of">Week of %1$s</string>
+    <string name="earnings_add_manual">Add by hand</string>
+    <string name="earnings_amount">Amount in rupees</string>
+    <string name="earnings_amount_invalid">Enter an amount up to ₹50,000, like 250 or 1240.50</string>
+    <string name="earnings_save">Save</string>
+    <string name="earnings_cancel">Cancel</string>
+    <string name="earnings_manual">Added by you</string>
+    <string name="earnings_demo">DEMO</string>
+    <string name="earnings_kind_payout">Payout</string>
+    <string name="earnings_kind_incentive">Incentive</string>
+    <string name="earnings_kind_tip">Tip</string>
+    <string name="earnings_kind_deduction">Deduction</string>
+</resources>

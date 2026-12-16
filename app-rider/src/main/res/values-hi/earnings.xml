@@ -1,0 +1,32 @@
+<resources>
+    <string name="earnings_access_title">कमाई की सूचनाएँ</string>
+    <string name="earnings_access_why">साक्षी सिर्फ़ नीचे चुने गए ऐप की कमाई की सूचनाएँ पढ़ता है। यह सिर्फ़ रकम और प्रकार रखता है, संदेश नहीं, और कुछ भी आपके फ़ोन से बाहर नहीं जाता।</string>
+    <string name="earnings_access_on">सूचना अनुमति चालू है।</string>
+    <string name="earnings_access_off">सूचना अनुमति बंद है।</string>
+    <string name="earnings_allow_access">सूचना अनुमति दें</string>
+    <string name="earnings_restricted_hint">स्विच धुंधला है? ऐप जानकारी खोलें, ⋮ दबाएँ, प्रतिबंधित सेटिंग की अनुमति दें चुनें, फिर दोबारा कोशिश करें।</string>
+    <string name="earnings_app_info">ऐप जानकारी खोलें</string>
+    <string name="earnings_sources">कमाई के स्रोत</string>
+    <string name="earnings_no_sources">अभी कोई ऐप नहीं चुना गया।</string>
+    <string name="earnings_add_source">ऐप जोड़ें</string>
+    <string name="earnings_remove">हटाएँ</string>
+    <string name="earnings_pick_app">एक ऐप चुनें</string>
+    <string name="earnings_pending">आपकी पुष्टि बाकी</string>
+    <string name="earnings_none_pending">पुष्टि के लिए कुछ नहीं।</string>
+    <string name="earnings_confirm">पुष्टि करें</string>
+    <string name="earnings_reject">अस्वीकार करें</string>
+    <string name="earnings_ledger">पुष्टि की गई कमाई</string>
+    <string name="earnings_ledger_empty">अभी कोई पुष्टि की गई कमाई नहीं।</string>
+    <string name="earnings_week_of">%1$s वाला हफ़्ता</string>
+    <string name="earnings_add_manual">खुद जोड़ें</string>
+    <string name="earnings_amount">रकम (रुपये में)</string>
+    <string name="earnings_amount_invalid">₹50,000 तक की रकम डालें, जैसे 250 या 1240.50</string>
+    <string name="earnings_save">सेव करें</string>
+    <string name="earnings_cancel">रद्द करें</string>
+    <string name="earnings_manual">आपने जोड़ा</string>
+    <string name="earnings_demo">डेमो</string>
+    <string name="earnings_kind_payout">भुगतान</string>
+    <string name="earnings_kind_incentive">प्रोत्साहन</string>
+    <string name="earnings_kind_tip">टिप</string>
+    <string name="earnings_kind_deduction">कटौती</string>
+</resources>

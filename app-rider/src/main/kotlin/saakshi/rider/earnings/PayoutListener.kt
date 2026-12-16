@@ -1,5 +1,50 @@
 package saakshi.rider.earnings
 
+import android.app.Notification
 import android.service.notification.NotificationListenerService
+import android.service.notification.StatusBarNotification
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import saakshi.rider.data.PayoutRow
+import saakshi.rider.graph
+import saakshi.shared.earnings.RegexParser
+import saakshi.shared.model.SIM_PACKAGE
 
-class PayoutListener : NotificationListenerService()
+class PayoutListener : NotificationListenerService() {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val llm: Llm = NoLlm
+
+    override fun onNotificationPosted(sbn: StatusBarNotification) {
+        val pkg = sbn.packageName
+        if (pkg !in graph.prefs.sources) return
+        val extras = sbn.notification.extras
+        val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
+        val text = (extras.getCharSequence(Notification.EXTRA_BIG_TEXT) ?: extras.getCharSequence(Notification.EXTRA_TEXT))
+            ?.toString().orEmpty()
+        val time = sbn.postTime
+        scope.launch {
+            val regex = RegexParser.parse(title, text)
+            val parsed = if (regex.confident) regex else llm.parse(title, text) ?: return@launch
+            val kind = parsed.kind
+            if (!parsed.confident || kind == null) return@launch
+            graph.store.addPayout(
+                PayoutRow(
+                    time = time,
+                    amountPaise = parsed.amountPaise,
+                    kind = kind.name,
+                    sourcePkg = pkg,
+                    demo = pkg == SIM_PACKAGE,
+                    dedupe = dedupe(pkg, time, title, text),
+                ),
+            )
+        }
+    }
+
+    override fun onDestroy() {
+        scope.cancel()
+        super.onDestroy()
+    }
+}

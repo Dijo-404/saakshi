@@ -1,15 +1,46 @@
 package saakshi.rider.passport
 
+import android.os.SystemClock
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import saakshi.rider.BuildConfig
 import saakshi.rider.Graph
 import saakshi.rider.data.PassportRow
+import saakshi.shared.passport.AppInfo
+import saakshi.shared.passport.Codec
+import saakshi.shared.passport.Crypto
+import saakshi.shared.passport.Passport
 import saakshi.shared.passport.Payload
+import saakshi.shared.scoring.Gate
 import saakshi.shared.scoring.Refusal
+import saakshi.shared.scoring.Scoring
+import java.security.SecureRandom
 
 sealed interface Issue {
     data class Refused(val reasons: List<Refusal>) : Issue
-    data class Issued(val row: PassportRow, val payload: Payload) : Issue
+    data class Issued(val row: PassportRow, val payload: Payload, val ms: Long) : Issue
 }
 
 class Issuer(private val graph: Graph) {
-    suspend fun issue(): Issue = TODO()
+    suspend fun issue(): Issue = withContext(Dispatchers.IO) {
+        val started = SystemClock.elapsedRealtime()
+        val now = System.currentTimeMillis()
+        val inputs = graph.store.inputs()
+        val score = Scoring.score(inputs.segments, inputs.payouts, inputs.integrity, asOf = now)
+        val reasons = Gate.check(score, inputs.integrity, inputs.pending, now)
+        if (reasons.isNotEmpty()) return@withContext Issue.Refused(reasons)
+
+        val signer = graph.signer
+        val payload = Passport.payload(
+            score,
+            Crypto.subject(signer.publicKey),
+            Passport.newId(SecureRandom()),
+            now,
+            AppInfo(graph.app.packageName, BuildConfig.VERSION_NAME),
+        )
+        val envelope = Passport.seal(payload, signer, withChain = true)
+        val row = PassportRow(payload.id, now, payload.demo, qr = Codec.qr(envelope), file = Codec.file(envelope))
+        graph.store.addPassport(row)
+        Issue.Issued(row, payload, SystemClock.elapsedRealtime() - started)
+    }
 }

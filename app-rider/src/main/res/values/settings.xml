@@ -1,0 +1,19 @@
+<resources>
+    <string name="settings_language">Language</string>
+    <string name="settings_lang_en" translatable="false">English</string>
+    <string name="settings_lang_ta" translatable="false">தமிழ்</string>
+    <string name="settings_lang_hi" translatable="false">हिन्दी</string>
+    <string name="settings_demo">Demo</string>
+    <string name="settings_demo_note">Everything made here is marked DEMO and never counts as real earnings.</string>
+    <string name="settings_replay">Replay sample ride</string>
+    <string name="settings_replay_progress">Replaying at 20×: %1$d%%</string>
+    <string name="settings_history">Load sample history</string>
+    <string name="settings_history_done">Sample history loaded.</string>
+    <string name="settings_logger">Sensor logger</string>
+    <string name="settings_keep">Keep Saakshi running</string>
+    <string name="settings_delete">Delete my data</string>
+    <string name="settings_delete_confirm">This deletes every shift, earning and passport on this phone, and your signing key. Passports you already shared can no longer be matched to you. This cannot be undone.</string>
+    <string name="settings_delete_yes">Delete</string>
+    <string name="settings_deleted">Your data was deleted.</string>
+    <string name="settings_cancel">Cancel</string>
+</resources>

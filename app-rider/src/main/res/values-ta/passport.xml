@@ -1,0 +1,20 @@
+<resources>
+    <string name="passport_generate">வருமான பாஸ்போர்ட் உருவாக்கு</string>
+    <string name="passport_intro">உங்கள் கடந்த 12 வார வேலையும் வருமானமும் இந்த போனில் கையொப்பமிட்டு சுருக்கப்படும். கடன் கொடுப்பவர் QR-ஐ ஸ்கேன் செய்து சரிபார்ப்பார்.</string>
+    <string name="passport_failed">பாஸ்போர்ட்டை உருவாக்க முடியவில்லை. மீண்டும் முயலவும்.</string>
+    <string name="passport_refused">பாஸ்போர்ட் கையொப்பமிடப்படவில்லை</string>
+    <string name="passport_refused_mock">போலி இருப்பிட ஆப் இயங்கியது. அதை அணைத்து 24 மணி நேரம் காத்திருக்கவும்.</string>
+    <string name="passport_refused_history">இன்னும் வேலை வரலாறு இல்லை. முதலில் ஒரு ஷிஃப்டைப் பதிவுசெய்து வருமானத்தை உறுதிசெய்யவும்.</string>
+    <string name="passport_refused_pending">சில வருமானங்கள் 7 நாட்களுக்கு மேல் காத்திருக்கின்றன. வருமானம் பக்கத்தைத் திறந்து ஒவ்வொன்றையும் ✓ உறுதிசெய் அல்லது ✗ நிராகரி.</string>
+    <string name="passport_demo">டெமோ தரவு: உண்மையான வருமானம் அல்ல</string>
+    <string name="passport_qr">வருமான பாஸ்போர்ட் QR குறியீடு</string>
+    <string name="passport_too_long">இந்த பாஸ்போர்ட் QR-க்கு மிகப் பெரியது. முழு பாஸ்போர்ட் கோப்பைப் பகிரவும்.</string>
+    <string name="passport_weeks">உள்ளடக்கிய வாரங்கள்</string>
+    <string name="passport_weekly_income">வழக்கமான வார வருமானம்</string>
+    <string name="passport_weekly_hours">வாரத்திற்கு வழக்கமான வேலை மணிநேரம்</string>
+    <string name="passport_per_hour">வேலை மணிநேரத்திற்கான வருமானம்</string>
+    <string name="passport_days">வேலை செய்த நாட்கள்</string>
+    <string name="passport_band">நிலைத்தன்மை தரம்</string>
+    <string name="passport_generated_in">%1$d ms-இல் உருவானது</string>
+    <string name="passport_share">முழு பாஸ்போர்ட்டைப் பகிர்</string>
+</resources>
