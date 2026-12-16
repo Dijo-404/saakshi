@@ -37,4 +37,13 @@
     <string name="earnings_eval_combined">Regex + LLM: %1$d/%2$d सही</string>
     <string name="earnings_eval_no_llm">LLM लोड नहीं है। models/llm में एक .litertlm फ़ाइल रखें।</string>
     <string name="earnings_eval_saved">%1$s में सहेजा गया</string>
+    <string name="earnings_import">स्टेटमेंट आयात करें (PDF)</string>
+    <string name="earnings_import_reading">स्टेटमेंट पढ़ रहे हैं…</string>
+    <string name="earnings_import_title">स्टेटमेंट में मिला</string>
+    <string name="earnings_import_hint">केवल प्लेटफ़ॉर्म भुगतान, प्रोत्साहन, टिप और कटौतियाँ दिखाई गई हैं। ये आपकी पुष्टि के लिए बाकी में जोड़ी जाएँगी, और विवरण का टेक्स्ट सेव नहीं होगा।</string>
+    <string name="earnings_import_none">इस स्टेटमेंट में कोई प्लेटफ़ॉर्म भुगतान नहीं मिला।</string>
+    <string name="earnings_import_add">बाकी में जोड़ें</string>
+    <string name="earnings_import_failed">यह PDF पढ़ा नहीं जा सका। पासवर्ड वाले स्टेटमेंट अभी समर्थित नहीं हैं।</string>
+    <string name="earnings_statement">बैंक स्टेटमेंट</string>
+    <string name="earnings_close">बंद करें</string>
 </resources>

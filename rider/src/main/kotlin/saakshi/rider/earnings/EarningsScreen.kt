@@ -4,6 +4,8 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -13,11 +15,14 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -51,10 +56,13 @@ import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import saakshi.rider.BuildConfig
 import saakshi.rider.Graph
 import saakshi.rider.R
 import saakshi.rider.data.PayoutRow
+import saakshi.shared.earnings.Statement
+import saakshi.shared.earnings.StatementEntry
 import saakshi.shared.model.PayoutKind
 import saakshi.shared.time.Ist
 import java.time.Instant
@@ -63,6 +71,7 @@ import java.util.UUID
 
 private val TIME = DateTimeFormatter.ofPattern("d MMM, HH:mm").withZone(Ist.ZONE)
 private val DAY = DateTimeFormatter.ofPattern("d MMM")
+private val DATE = DateTimeFormatter.ofPattern("d MMM yyyy").withZone(Ist.ZONE)
 
 @StringRes
 private fun kindLabel(kind: PayoutKind) = when (kind) {
@@ -80,6 +89,19 @@ fun EarningsScreen(graph: Graph) {
     val pending = rows.filter { it.status == PayoutRow.PENDING }
     val ledger = remember(rows) { weeks(rows.filter { it.status == PayoutRow.CONFIRMED }) }
     var adding by remember { mutableStateOf(false) }
+    var reading by remember { mutableStateOf(false) }
+    var failed by remember { mutableStateOf(false) }
+    var found by remember { mutableStateOf<List<StatementEntry>?>(null) }
+    val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        reading = true
+        scope.launch {
+            runCatching { withContext(Dispatchers.Default) { Statement.parse(pdfText(context, uri)) } }
+                .onSuccess { found = it }
+                .onFailure { failed = true }
+            reading = false
+        }
+    }
     fun setStatus(row: PayoutRow, status: String) {
         scope.launch(Dispatchers.IO) { graph.store.setStatus(row.id, status) }
     }
@@ -92,6 +114,11 @@ fun EarningsScreen(graph: Graph) {
         item { Access() }
         item { Sources(graph.prefs) }
         if (BuildConfig.LOGGER) item { EvalCard(graph.llm) }
+        item {
+            OutlinedButton({ pick.launch(arrayOf("application/pdf")) }, Modifier.fillMaxWidth(), enabled = !reading) {
+                Text(stringResource(if (reading) R.string.earnings_import_reading else R.string.earnings_import))
+            }
+        }
         item { Text(stringResource(R.string.earnings_pending), style = MaterialTheme.typography.titleLarge) }
         if (pending.isEmpty()) item { Text(stringResource(R.string.earnings_none_pending)) }
         items(pending, key = { it.id }) { row ->
@@ -126,6 +153,21 @@ fun EarningsScreen(graph: Graph) {
             }
             items(week.rows, key = { it.id }) { Entry(it) }
         }
+    }
+
+    found?.let { entries ->
+        Found(entries, onDismiss = { found = null }) {
+            found = null
+            scope.launch(Dispatchers.IO) { graph.store.addPayouts(pendingRows(entries)) }
+        }
+    }
+
+    if (failed) {
+        AlertDialog(
+            onDismissRequest = { failed = false },
+            confirmButton = { TextButton({ failed = false }) { Text(stringResource(R.string.earnings_close)) } },
+            text = { Text(stringResource(R.string.earnings_import_failed)) },
+        )
     }
 
     if (adding) {
@@ -186,7 +228,11 @@ private fun Access() {
 @Composable
 private fun Entry(row: PayoutRow, actions: @Composable () -> Unit = {}) {
     val pm = LocalContext.current.packageManager
-    val source = if (row.manual) stringResource(R.string.earnings_manual) else remember(row.sourcePkg) { label(pm, row.sourcePkg) }
+    val source = when {
+        row.manual -> stringResource(R.string.earnings_manual)
+        row.sourcePkg == STATEMENT_SOURCE -> stringResource(R.string.earnings_statement)
+        else -> remember(row.sourcePkg) { label(pm, row.sourcePkg) }
+    }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -198,6 +244,35 @@ private fun Entry(row: PayoutRow, actions: @Composable () -> Unit = {}) {
         Text(rupees(signed(row)), style = MaterialTheme.typography.titleMedium)
         actions()
     }
+}
+
+@Composable
+private fun Found(entries: List<StatementEntry>, onDismiss: () -> Unit, onAdd: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            if (entries.isNotEmpty()) TextButton(onAdd) { Text(stringResource(R.string.earnings_import_add)) }
+        },
+        dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.earnings_cancel)) } },
+        title = { Text(stringResource(R.string.earnings_import_title)) },
+        text = {
+            Column(
+                Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(stringResource(if (entries.isEmpty()) R.string.earnings_import_none else R.string.earnings_import_hint))
+                entries.forEach { e ->
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(kindLabel(e.kind)), fontWeight = FontWeight.Bold)
+                            Text("${DATE.format(Instant.ofEpochMilli(e.time))} · ${e.description}", style = MaterialTheme.typography.bodySmall)
+                        }
+                        Text(rupees(if (e.kind == PayoutKind.DEDUCTION) -e.amountPaise else e.amountPaise))
+                    }
+                }
+            }
+        },
+    )
 }
 
 @Composable
