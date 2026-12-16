@@ -1,0 +1,25 @@
+<resources>
+    <string name="voice_hold">Hold to ask</string>
+    <string name="voice_listening">Listening… let go when done</string>
+    <string name="voice_thinking">Working it out…</string>
+    <string name="voice_mic_why">Saakshi hears you only while you hold the button. Your voice stays in memory on this phone and is never saved. Tap the button to allow the microphone.</string>
+    <string name="voice_model_missing">The speech model for this language is not on this phone yet (%1$s). Load it from Settings → Models, or copy it with adb into Android/data/in.saakshi.rider/files/models/stt/%1$s/. You can still type your question below.</string>
+    <string name="voice_type_hint">Or type your question</string>
+    <string name="voice_ask">Ask</string>
+    <string name="voice_failed">Could not hear that. Try again, or type your question.</string>
+    <string name="voice_you_asked">You asked: %1$s</string>
+    <string name="voice_understood">Understood as: %1$s</string>
+    <string name="voice_no_tts">No offline voice for this language. Install it in Android Settings → Text-to-speech output, then ask again.</string>
+    <string name="voice_intent_today">Earnings today</string>
+    <string name="voice_intent_week">Earnings this week</string>
+    <string name="voice_intent_month">Earnings this month</string>
+    <string name="voice_intent_hours">Hours this week</string>
+    <string name="voice_intent_passport">Passport status</string>
+    <string name="voice_help">I can tell you what you earned today, this week or this month, how many hours you worked this week, and whether your passport is ready. Try: How much did I earn this week?</string>
+    <string name="voice_earned_today">Today you earned %1$s.</string>
+    <string name="voice_earned_week">This week you earned %1$s.</string>
+    <string name="voice_earned_month">This month you earned %1$s.</string>
+    <string name="voice_worked_week">This week you worked %1$d h %2$d min.</string>
+    <string name="voice_passport_ready">Yes. You can make your passport now.</string>
+    <string name="voice_passport_not_ready">Not yet. %1$s</string>
+</resources>
