@@ -1,0 +1,25 @@
+<resources>
+    <string name="voice_hold">दबाकर रखें और पूछें</string>
+    <string name="voice_listening">सुन रहा है… पूरा होने पर छोड़ें</string>
+    <string name="voice_thinking">हिसाब लगा रहा है…</string>
+    <string name="voice_mic_why">साक्षी सिर्फ़ तभी सुनता है जब आप बटन दबाकर रखते हैं। आपकी आवाज़ इसी फ़ोन की मेमोरी में रहती है और कभी सेव नहीं होती। माइक की अनुमति देने के लिए बटन पर टैप करें।</string>
+    <string name="voice_model_missing">इस भाषा का स्पीच मॉडल अभी इस फ़ोन पर नहीं है (%1$s)। सेटिंग्स → मॉडल से लोड करें, या adb से Android/data/in.saakshi.rider/files/models/stt/%1$s/ में कॉपी करें। आप नीचे अपना सवाल टाइप कर सकते हैं।</string>
+    <string name="voice_type_hint">या अपना सवाल टाइप करें</string>
+    <string name="voice_ask">पूछें</string>
+    <string name="voice_failed">ठीक से सुनाई नहीं दिया। फिर से कोशिश करें, या सवाल टाइप करें।</string>
+    <string name="voice_you_asked">आपने पूछा: %1$s</string>
+    <string name="voice_understood">समझा गया: %1$s</string>
+    <string name="voice_no_tts">इस भाषा की ऑफ़लाइन आवाज़ नहीं है। Android सेटिंग्स → टेक्स्ट-टू-स्पीच में इंस्टॉल करें, फिर दोबारा पूछें।</string>
+    <string name="voice_intent_today">आज की कमाई</string>
+    <string name="voice_intent_week">इस हफ़्ते की कमाई</string>
+    <string name="voice_intent_month">इस महीने की कमाई</string>
+    <string name="voice_intent_hours">इस हफ़्ते के घंटे</string>
+    <string name="voice_intent_passport">पासपोर्ट की स्थिति</string>
+    <string name="voice_help">मैं बता सकता हूँ कि आपने आज, इस हफ़्ते या इस महीने कितना कमाया, इस हफ़्ते कितने घंटे काम किया, और आपका पासपोर्ट तैयार है या नहीं। ऐसे पूछें: इस हफ़्ते मैंने कितना कमाया?</string>
+    <string name="voice_earned_today">आज आपने %1$s कमाए।</string>
+    <string name="voice_earned_week">इस हफ़्ते आपने %1$s कमाए।</string>
+    <string name="voice_earned_month">इस महीने आपने %1$s कमाए।</string>
+    <string name="voice_worked_week">इस हफ़्ते आपने %1$d घंटे %2$d मिनट काम किया।</string>
+    <string name="voice_passport_ready">हाँ। आप अभी अपना पासपोर्ट बना सकते हैं।</string>
+    <string name="voice_passport_not_ready">अभी नहीं। %1$s</string>
+</resources>
