@@ -15,7 +15,6 @@ import saakshi.shared.model.SIM_PACKAGE
 
 class PayoutListener : NotificationListenerService() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    private val llm: Llm = NoLlm
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         val pkg = sbn.packageName
@@ -29,7 +28,7 @@ class PayoutListener : NotificationListenerService() {
         val shown = sbn.notification.`when`
         scope.launch {
             val regex = RegexParser.parse(title, text)
-            val parsed = if (regex.confident) regex else llm.parse(title, text) ?: return@launch
+            val parsed = if (regex.confident) regex else graph.llm.parse(title, text) ?: return@launch
             val kind = parsed.kind
             if (!parsed.confident || kind == null) return@launch
             graph.store.addPayout(

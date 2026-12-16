@@ -20,11 +20,13 @@ import saakshi.rider.earnings.EarningsScreen
 import saakshi.rider.passport.PassportScreen
 import saakshi.rider.settings.SettingsScreen
 import saakshi.rider.shift.ShiftScreen
+import saakshi.rider.voice.VoiceScreen
 
 enum class Tab(@param:StringRes val label: Int) {
     SHIFT(R.string.tab_shift),
     EARNINGS(R.string.tab_earnings),
     PASSPORT(R.string.tab_passport),
+    ASK(R.string.tab_ask),
     SETTINGS(R.string.tab_settings),
 }
 
@@ -50,6 +52,7 @@ fun Root(graph: Graph) {
                 Tab.SHIFT -> ShiftScreen(graph)
                 Tab.EARNINGS -> EarningsScreen(graph)
                 Tab.PASSPORT -> PassportScreen(graph)
+                Tab.ASK -> VoiceScreen(graph)
                 Tab.SETTINGS -> SettingsScreen(graph)
             }
         }

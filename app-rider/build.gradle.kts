@@ -1,3 +1,6 @@
+import java.net.URI
+import java.security.MessageDigest
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -22,16 +25,19 @@ android {
     productFlavors {
         create("dev") {
             dimension = "mode"
+            ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
             buildConfigField("boolean", "LOGGER", "true")
             buildConfigField("boolean", "TOOLS", "true")
         }
         create("demo") {
             dimension = "mode"
+            ndk { abiFilters += "arm64-v8a" }
             buildConfigField("boolean", "LOGGER", "false")
             buildConfigField("boolean", "TOOLS", "true")
         }
         create("prod") {
             dimension = "mode"
+            ndk { abiFilters += "arm64-v8a" }
             buildConfigField("boolean", "LOGGER", "false")
             buildConfigField("boolean", "TOOLS", "false")
         }
@@ -61,6 +67,21 @@ android {
     sourceSets["main"].assets.directories += rootProject.file("ml/data/sample").path
 }
 
+val sherpa = rootProject.layout.projectDirectory.file(".gradle/sherpa/sherpa-onnx-2.0.4.aar").asFile
+val fetchSherpa by tasks.registering {
+    val out = sherpa
+    outputs.file(out)
+    doLast {
+        val url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.4/sherpa-onnx-2.0.4.aar"
+        val bytes = URI(url).toURL().openStream().use { it.readBytes() }
+        val sha = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+        check(sha == "1a0408dd0b315e20c2f7a340476c56e5581e923f44e0dc38e9f7750640905efc") { "sherpa-onnx AAR checksum mismatch" }
+        out.parentFile.mkdirs()
+        out.writeBytes(bytes)
+    }
+    onlyIf { !out.exists() }
+}
+
 dependencies {
     implementation(project(":shared"))
     implementation(platform(libs.compose.bom))
@@ -80,5 +101,7 @@ dependencies {
     implementation(libs.sqlcipher)
     implementation(libs.zxing)
     implementation(libs.litert)
+    implementation(libs.litertlm)
+    implementation(files(sherpa).builtBy(fetchSherpa))
     testImplementation(libs.junit)
 }
