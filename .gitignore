@@ -1,0 +1,43 @@
+# Android / Gradle
+.gradle/
+build/
+**/build/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+*.iml
+.idea/
+.DS_Store
+
+# Signing (never commit)
+*.jks
+*.keystore
+keystore.properties
+signing.properties
+
+# Model files (large; shared via Drive, see SETUP.md)
+*.litertlm
+*.task
+*.onnx
+*.bin
+models/llm/
+models/stt/
+
+# ML data and outputs
+ml/data/raw/
+ml/data/*.npz
+ml/runs/
+ml/.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Raw sensor logs (personal data)
+*.csv
+!ml/data/sample/*.csv
+!**/test-vectors/**
+
+# Secrets
+.env
+*.env
