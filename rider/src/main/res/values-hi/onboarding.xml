@@ -1,0 +1,26 @@
+<resources>
+    <string name="onboarding_progress">चरण %1$d / %2$d</string>
+    <string name="onboarding_next">आगे</string>
+    <string name="onboarding_skip">अभी नहीं</string>
+    <string name="onboarding_allowed">अनुमति मिल गई</string>
+    <string name="onboarding_language_title">अपनी भाषा चुनें</string>
+    <string name="onboarding_location_title">लोकेशन</string>
+    <string name="onboarding_location_why">साक्षी लोकेशन का इस्तेमाल सिर्फ़ तब करता है जब आपकी शिफ़्ट चालू हो। यह आपकी स्पीड जाँचता है और यह भी कि लोकेशन असली है। आपकी सही जगहें कभी सेव नहीं होतीं।</string>
+    <string name="onboarding_location_allow">लोकेशन की अनुमति दें</string>
+    <string name="onboarding_notify_title">सूचनाएँ</string>
+    <string name="onboarding_notify_why">शिफ़्ट चालू होने पर साक्षी एक सूचना दिखाता है। इससे पता चलता है कि शिफ़्ट रिकॉर्ड हो रही है।</string>
+    <string name="onboarding_notify_allow">सूचनाओं की अनुमति दें</string>
+    <string name="onboarding_access_title">पेमेंट की सूचनाएँ</string>
+    <string name="onboarding_access_why">हम सिर्फ़ आपके चुने हुए ऐप से रकम पढ़ते हैं। टेक्स्ट कभी सेव नहीं होता।</string>
+    <string name="onboarding_access_allow">सेटिंग्स खोलें</string>
+    <string name="onboarding_access_steps">सूची में Saakshi ढूँढें और उसे चालू करें। फिर यहाँ वापस आएँ।</string>
+    <string name="onboarding_access_restricted">स्विच धूसर है? ऐप जानकारी खोलें, ऊपर ⋮ दबाएँ, फिर प्रतिबंधित सेटिंग्स की अनुमति दें दबाएँ। फिर दोबारा कोशिश करें।</string>
+    <string name="onboarding_app_info">ऐप जानकारी खोलें</string>
+    <string name="onboarding_mic_title">आवाज़ से पूछें</string>
+    <string name="onboarding_mic_why">\"इस हफ़्ते मैंने कितना कमाया?\" जैसे सवाल बोलकर पूछें। आपकी आवाज़ कभी सेव नहीं होती। आप इसे छोड़ सकते हैं।</string>
+    <string name="onboarding_mic_allow">माइक्रोफ़ोन की अनुमति दें</string>
+    <string name="onboarding_keep_title">साक्षी को चालू रखें</string>
+    <string name="onboarding_keep_why">कुछ फ़ोन बैटरी बचाने के लिए ऐप बंद कर देते हैं। तब आपकी शिफ़्ट रिकॉर्ड नहीं होती। कुछ सेटिंग्स से यह ठीक हो जाता है।</string>
+    <string name="onboarding_keep_open">कैसे करें, दिखाएँ</string>
+    <string name="onboarding_finish">साक्षी शुरू करें</string>
+</resources>

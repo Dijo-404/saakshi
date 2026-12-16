@@ -1,0 +1,26 @@
+<resources>
+    <string name="onboarding_progress">Step %1$d of %2$d</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_skip">Not now</string>
+    <string name="onboarding_allowed">Allowed</string>
+    <string name="onboarding_language_title">Choose your language</string>
+    <string name="onboarding_location_title">Location</string>
+    <string name="onboarding_location_why">Saakshi uses location only while your shift is on. It checks your speed and that the location is real. Your exact places are never saved.</string>
+    <string name="onboarding_location_allow">Allow location</string>
+    <string name="onboarding_notify_title">Notifications</string>
+    <string name="onboarding_notify_why">While your shift is on, Saakshi shows one notification. It tells you the shift is being recorded.</string>
+    <string name="onboarding_notify_allow">Allow notifications</string>
+    <string name="onboarding_access_title">Payout alerts</string>
+    <string name="onboarding_access_why">We read only amounts from the apps you choose. Text is never saved.</string>
+    <string name="onboarding_access_allow">Open settings</string>
+    <string name="onboarding_access_steps">Find Saakshi in the list and turn it on. Then come back here.</string>
+    <string name="onboarding_access_restricted">Switch is grey? Open App info, tap ⋮ at the top, then tap Allow restricted settings. Then try again.</string>
+    <string name="onboarding_app_info">Open App info</string>
+    <string name="onboarding_mic_title">Ask by voice</string>
+    <string name="onboarding_mic_why">Ask questions out loud, like \"How much did I earn this week?\" Your voice is never saved. You can skip this.</string>
+    <string name="onboarding_mic_allow">Allow microphone</string>
+    <string name="onboarding_keep_title">Keep Saakshi running</string>
+    <string name="onboarding_keep_why">Some phones stop apps to save battery. Then your shift is not recorded. A few settings fix this.</string>
+    <string name="onboarding_keep_open">Show me how</string>
+    <string name="onboarding_finish">Start using Saakshi</string>
+</resources>
