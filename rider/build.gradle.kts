@@ -104,5 +104,8 @@ dependencies {
     implementation(libs.litert)
     implementation(libs.litertlm)
     implementation(files(sherpa).builtBy(fetchSherpa))
+    // Bouncy Castle is only for certificate-encrypted PDFs, which statement import does not open.
+    implementation(libs.pdfbox.android) { exclude(group = "org.bouncycastle") }
     testImplementation(libs.junit)
+    testImplementation(libs.pdfbox)
 }
