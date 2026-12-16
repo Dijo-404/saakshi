@@ -224,18 +224,22 @@ private suspend fun respond(graph: Graph, context: Context, intent: Intent?, lan
     return sentence(res, answer)
 }
 
-private fun sentence(res: Resources, answer: Answer): String = when (answer) {
-    is Answer.Earned -> res.getString(
-        when (answer.intent) {
-            Intent.EARNINGS_TODAY -> R.string.voice_earned_today
-            Intent.EARNINGS_MONTH -> R.string.voice_earned_month
-            else -> R.string.voice_earned_week
-        },
-        rupees(answer.paise),
-    )
-    is Answer.Worked -> res.getString(R.string.voice_worked_week, answer.minutes / 60, answer.minutes % 60)
-    is Answer.Passport -> answer.refusal?.let { res.getString(R.string.voice_passport_not_ready, res.getString(refusalText(it))) }
-        ?: res.getString(R.string.voice_passport_ready)
+private fun sentence(res: Resources, answer: Answer): String {
+    val demo = (answer as? Answer.Earned)?.demo == true || (answer as? Answer.Worked)?.demo == true
+    val text = when (answer) {
+        is Answer.Earned -> res.getString(
+            when (answer.intent) {
+                Intent.EARNINGS_TODAY -> R.string.voice_earned_today
+                Intent.EARNINGS_MONTH -> R.string.voice_earned_month
+                else -> R.string.voice_earned_week
+            },
+            rupees(answer.paise),
+        )
+        is Answer.Worked -> res.getString(R.string.voice_worked_week, answer.minutes / 60, answer.minutes % 60)
+        is Answer.Passport -> answer.refusal?.let { res.getString(R.string.voice_passport_not_ready, res.getString(refusalText(it))) }
+            ?: res.getString(R.string.voice_passport_ready)
+    }
+    return if (demo) text + " " + res.getString(R.string.voice_demo_suffix) else text
 }
 
 private fun refusalText(reason: Refusal) = when (reason) {

@@ -45,15 +45,15 @@ class AnswersTest {
 
     @Test
     fun todayStartsAtIstMidnightAndSubtractsDeductions() =
-        assertEquals(Answer.Earned(Intent.EARNINGS_TODAY, 124_050 + 10_000 - 2_000), earned(Intent.EARNINGS_TODAY))
+        assertEquals(Answer.Earned(Intent.EARNINGS_TODAY, 124_050 + 10_000 - 2_000, demo = true), earned(Intent.EARNINGS_TODAY))
 
     @Test
     fun weekStartsMondayIst() =
-        assertEquals(Answer.Earned(Intent.EARNINGS_WEEK, 132_050 + 50_000 + 30_000), earned(Intent.EARNINGS_WEEK))
+        assertEquals(Answer.Earned(Intent.EARNINGS_WEEK, 132_050 + 50_000 + 30_000, demo = true), earned(Intent.EARNINGS_WEEK))
 
     @Test
     fun monthStartsOnTheFirstIst() =
-        assertEquals(Answer.Earned(Intent.EARNINGS_MONTH, 212_050 + 70_000 + 5_000), earned(Intent.EARNINGS_MONTH))
+        assertEquals(Answer.Earned(Intent.EARNINGS_MONTH, 212_050 + 70_000 + 5_000, demo = true), earned(Intent.EARNINGS_MONTH))
 
     @Test
     fun hoursCountActiveKindsClippedToWeekAndNow() {
@@ -65,7 +65,7 @@ class AnswersTest {
             Segment(5, ist(12, 16, 9, 30), ist(12, 16, 11), SegmentKind.RIDING),
             Segment(6, ist(12, 12, 9), ist(12, 12, 18), SegmentKind.RIDING),
         )
-        assertEquals(Answer.Worked(60L + 30 + 15 + 30), Answers.answer(Intent.HOURS_WEEK, inputs(segments = segments), now))
+        assertEquals(Answer.Worked(60L + 30 + 15 + 30, demo = true), Answers.answer(Intent.HOURS_WEEK, inputs(segments = segments), now))
     }
 
     @Test
@@ -86,5 +86,11 @@ class AnswersTest {
             Answer.Passport(Refusal.MOCK_LOCATION_RECENT),
             Answers.answer(Intent.PASSPORT_STATUS, inputs(segments, payouts, mock), now),
         )
+    }
+
+    @Test
+    fun demoPayoutsAreFlagged() {
+        val demo = Answers.answer(Intent.EARNINGS_TODAY, inputs(payouts = listOf(pay(99, now - 60_000, 5_000, demo = true))), now)
+        assertEquals(Answer.Earned(Intent.EARNINGS_TODAY, 5_000, demo = true), demo)
     }
 }

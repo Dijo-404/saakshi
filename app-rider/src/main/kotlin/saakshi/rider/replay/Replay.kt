@@ -1,5 +1,7 @@
 package saakshi.rider.replay
 
+import saakshi.rider.telemetry.Stats
+import saakshi.rider.BuildConfig
 import android.os.SystemClock
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -32,9 +34,11 @@ class Replay(private val graph: Graph) {
         if (job?.isActive == true) return
         job = scope.launch {
             _state.value = ReplayState(running = true)
+            val stats = if (BuildConfig.TOOLS) launch { Stats.sample(graph.app) } else null
             try {
                 run(speed.coerceIn(1, 20))
             } finally {
+                stats?.cancel()
                 _state.value = _state.value.copy(running = false)
             }
         }

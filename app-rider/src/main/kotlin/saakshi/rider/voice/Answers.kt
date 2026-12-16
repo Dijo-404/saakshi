@@ -10,8 +10,8 @@ import saakshi.shared.time.Ist
 import saakshi.shared.voice.Intent
 
 sealed interface Answer {
-    data class Earned(val intent: Intent, val paise: Long) : Answer
-    data class Worked(val minutes: Long) : Answer
+    data class Earned(val intent: Intent, val paise: Long, val demo: Boolean = false) : Answer
+    data class Worked(val minutes: Long, val demo: Boolean = false) : Answer
     data class Passport(val refusal: Refusal?) : Answer
 }
 
@@ -31,12 +31,12 @@ object Answers {
         }
         val start = Ist.startOf(from)
         if (intent == Intent.HOURS_WEEK) {
-            val ms = inputs.segments.filter { it.kind in ACTIVE }
-                .sumOf { maxOf(0, minOf(it.end, now) - maxOf(it.start, start)) }
-            return Answer.Worked(ms / 60_000)
+            val active = inputs.segments.filter { it.kind in ACTIVE && it.end > start && it.start < now }
+            val ms = active.sumOf { maxOf(0, minOf(it.end, now) - maxOf(it.start, start)) }
+            return Answer.Worked(ms / 60_000, active.any { it.demo })
         }
-        val paise = inputs.payouts.filter { it.time in start..now }
-            .sumOf { if (it.kind == PayoutKind.DEDUCTION) -it.amountPaise else it.amountPaise }
-        return Answer.Earned(intent, paise)
+        val inRange = inputs.payouts.filter { it.time in start..now }
+        val paise = inRange.sumOf { if (it.kind == PayoutKind.DEDUCTION) -it.amountPaise else it.amountPaise }
+        return Answer.Earned(intent, paise, inRange.any { it.demo })
     }
 }

@@ -22,4 +22,5 @@
     <string name="voice_worked_week">This week you worked %1$d h %2$d min.</string>
     <string name="voice_passport_ready">Yes. You can make your passport now.</string>
     <string name="voice_passport_not_ready">Not yet. %1$s</string>
+    <string name="voice_demo_suffix">(Includes demo data.)</string>
 </resources>

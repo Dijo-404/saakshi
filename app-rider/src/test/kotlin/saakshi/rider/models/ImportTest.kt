@@ -28,5 +28,6 @@ class ImportTest {
         assertTrue(Target.STT_EN.complete(listOf("a-encoder.onnx", "a-decoder.onnx", "a-tokens.txt")))
         assertFalse(Target.STT_EN.complete(listOf("a-encoder.onnx", "a-tokens.txt")))
         assertFalse(Target.LLM.complete(emptyList()))
+        assertFalse(Target.STT_TA.complete(listOf("encoder.onnx", "decoder.onnx", "joiner.onnx", "tokens.txt")))
     }
 }

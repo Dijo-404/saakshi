@@ -22,4 +22,5 @@
     <string name="voice_worked_week">इस हफ़्ते आपने %1$d घंटे %2$d मिनट काम किया।</string>
     <string name="voice_passport_ready">हाँ। आप अभी अपना पासपोर्ट बना सकते हैं।</string>
     <string name="voice_passport_not_ready">अभी नहीं। %1$s</string>
+    <string name="voice_demo_suffix">(इसमें डेमो डेटा है।)</string>
 </resources>

@@ -20,12 +20,12 @@ enum class Target(val kind: String, @param:StringRes val label: Int) {
 
     fun wants(name: String): Boolean = '/' !in name && !name.startsWith(".") && when (this) {
         LLM -> name.endsWith(".litertlm")
-        else -> name.endsWith("tokens.txt") || (name.endsWith(".onnx") && ("encoder" in name || "decoder" in name))
+        else -> name.endsWith("tokens.txt") || (name.endsWith(".onnx") && ("encoder" in name || "decoder" in name || "joiner" in name))
     }
 
     fun complete(names: List<String>): Boolean = when (this) {
         LLM -> names.isNotEmpty()
-        else -> listOf("encoder", "decoder", "tokens").all { part -> names.any { part in it } }
+        else -> names.none { "joiner" in it } && listOf("encoder", "decoder", "tokens").all { part -> names.any { part in it } }
     }
 }
 
@@ -66,6 +66,7 @@ object Import {
                         if (n < 0) break
                         out.write(buf, 0, n)
                         done += n
+                        if (tmp.usableSpace < MARGIN) throw IOException("disk full")
                         progress(done)
                     }
                 } }

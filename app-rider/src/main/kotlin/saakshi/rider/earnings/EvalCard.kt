@@ -33,12 +33,13 @@ private suspend fun evaluate(context: Context, llm: Llm): Pair<Score, File> = wi
         val regex = RegexParser.parse(s.title, s.text)
         if (!llmReady) return@map Outcome(s, regex)
         val start = System.nanoTime()
+        val wall = System.currentTimeMillis()
         val parsed = llm.parse(s.title, s.text)
         if (parsed == null) {
             llmReady = false
             return@map Outcome(s, regex)
         }
-        Outcome(s, regex, parsed, (System.nanoTime() - start) / 1_000_000, Telemetry.latest.value["llm"]?.tokensPerSec)
+        Outcome(s, regex, parsed, (System.nanoTime() - start) / 1_000_000, Telemetry.latest.value["llm"]?.takeIf { it.time >= wall }?.tokensPerSec)
     }
     val file = File(context.filesDir, "eval/parser.csv").apply { parentFile?.mkdirs() }
     file.writeText(csv(outcomes))

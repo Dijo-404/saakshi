@@ -20,11 +20,8 @@ class Graph(val app: Context) {
     val signer: KeySigner by lazy { KeySigner(app, prefs) }
     val issuer: Issuer by lazy { Issuer(this) }
     init { Telemetry.attach(app) }
-    private var loaded: Pair<Boolean, Classifier>? = null
+    private val loaded = HashMap<Boolean, Classifier>()
     val classifier: Classifier
-        @Synchronized get() {
-            val cpu = Telemetry.forceCpu.value
-            return loaded?.takeIf { it.first == cpu }?.second ?: Classifiers.load(app, cpu).also { loaded = cpu to it }
-        }
+        @Synchronized get() = Telemetry.forceCpu.value.let { cpu -> loaded.getOrPut(cpu) { Classifiers.load(app, cpu) } }
     val replay: Replay by lazy { Replay(this) }
 }

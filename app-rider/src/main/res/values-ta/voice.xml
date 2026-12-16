@@ -22,4 +22,5 @@
     <string name="voice_worked_week">இந்த வாரம் நீங்கள் %1$d மணி %2$d நிமிடம் வேலை செய்தீர்கள்.</string>
     <string name="voice_passport_ready">ஆம். இப்போதே உங்கள் பாஸ்போர்ட்டை உருவாக்கலாம்.</string>
     <string name="voice_passport_not_ready">இன்னும் இல்லை. %1$s</string>
+    <string name="voice_demo_suffix">(டெமோ தரவு உள்ளது.)</string>
 </resources>

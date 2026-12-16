@@ -1,5 +1,7 @@
 package saakshi.rider.shift
 
+import saakshi.rider.telemetry.Stats
+import saakshi.rider.BuildConfig
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -100,6 +102,7 @@ class ShiftService : LifecycleService(), SensorEventListener {
             val p = withContext(work) { Pipeline(graph, demo = false) }
             pipeline = p
             launch { p.motion.collect { _motion.value = it; requestGps(it) } }
+            if (BuildConfig.TOOLS) launch { Stats.sample(this@ShiftService) }
             launch {
                 while (true) {
                     getSystemService(NotificationManager::class.java).notify(NOTIFICATION, notification())

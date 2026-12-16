@@ -16,6 +16,7 @@ import saakshi.shared.shift.Sample
 import saakshi.shared.shift.Segmenter
 import saakshi.shared.shift.Smoother
 import saakshi.shared.shift.Span
+import saakshi.shared.shift.Window
 import saakshi.shared.shift.Windower
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -27,7 +28,12 @@ interface Sink {
 
 /** Not thread-safe: drive it from one coroutine at a time. */
 class Pipeline(private val classifier: Classifier, private val sink: Sink, private val demo: Boolean) {
-    constructor(graph: Graph, demo: Boolean) : this(graph.classifier, StoreSink(graph), demo)
+    constructor(graph: Graph, demo: Boolean) : this(Live(graph), StoreSink(graph), demo)
+
+    private class Live(private val graph: Graph) : Classifier {
+        override val name get() = graph.classifier.name
+        override fun classify(window: Window) = graph.classifier.classify(window)
+    }
 
     private val resampler = Resampler(25)
     private var windower = Windower()
