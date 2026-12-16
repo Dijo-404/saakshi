@@ -36,5 +36,5 @@ class Prefs(context: Context) {
             return id
         }
 
-    fun wipe() = sp.edit().clear().apply()
+    fun wipe() = sp.edit().clear().putBoolean("onboarded", true).apply()
 }

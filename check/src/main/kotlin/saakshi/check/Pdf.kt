@@ -23,8 +23,11 @@ fun writePdf(report: Report, out: OutputStream) {
     val doc = PdfDocument()
     try {
         val page = doc.startPage(PdfDocument.PageInfo.Builder(WIDTH, HEIGHT, 1).create())
-        draw(page.canvas, report)
-        doc.finishPage(page)
+        try {
+            draw(page.canvas, report)
+        } finally {
+            doc.finishPage(page)
+        }
         doc.writeTo(out)
     } finally {
         doc.close()

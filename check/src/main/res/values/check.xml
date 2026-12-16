@@ -53,6 +53,6 @@
     <string name="pdf_saved">PDF saved</string>
     <string name="pdf_failed">Could not save the PDF</string>
     <string name="pdf_title">Income Passport verification report</string>
-    <string name="pdf_verified_on">Verified on %1$s by Saakshi Check %2$s, offline</string>
+    <string name="pdf_verified_on">Checked on %1$s by Saakshi Check %2$s, offline</string>
     <string name="pdf_footer">Saakshi reports the signed record; the lender decides.</string>
 </resources>

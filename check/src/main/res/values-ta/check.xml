@@ -24,7 +24,7 @@
     <string name="reason_security_level">இந்தச் சாவி போனின் பாதுகாப்பான வன்பொருளில் வைக்கப்படவில்லை.</string>
     <string name="reason_challenge">சாவியின் சான்றளிப்பு சவால் தவறானது.</string>
     <string name="stale">30 நாட்களுக்கு முன் வழங்கப்பட்டது</string>
-    <string name="verified_in">%1$d மி.வி.யில் சரிபார்க்கப்பட்டது</string>
+    <string name="verified_in">%1$d மி.வி.யில் சோதிக்கப்பட்டது</string>
     <string name="check_another">இன்னொன்றைச் சரிபார்</string>
     <string name="demo_data">டெமோ தரவு</string>
     <string name="weekly_income">வாராந்திர வருமானம் (இடைநிலை)</string>

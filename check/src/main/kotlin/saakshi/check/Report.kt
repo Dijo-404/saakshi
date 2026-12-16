@@ -47,10 +47,10 @@ fun summary(p: Payload, str: (Int, Array<out Any>) -> String): List<Line> {
         row(R.string.motion_mismatch, i.motionMismatchMin.toString()),
         row(R.string.unwitnessed, sum.unwitnessedWeeks.toString()),
         Line(Kind.RULE),
-        row(R.string.period, "${p.period.from} – ${p.period.to}"),
+        row(R.string.period, "${p.period.from.take(32)} – ${p.period.to.take(32)}"),
         row(R.string.weeks, sum.weeksCovered.toString()),
         row(R.string.issued, istDate(p.issuedAt)),
-        row(R.string.passport_id, p.id),
+        row(R.string.passport_id, p.id.take(64)),
     )
 }
 

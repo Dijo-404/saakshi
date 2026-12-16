@@ -117,7 +117,7 @@ private fun SavePdf(outcome: Outcome) {
         val report = report(outcome, BuildConfig.VERSION_NAME) { id, args -> res.getString(id, *args) }
         scope.launch {
             val saved = withContext(Dispatchers.IO) {
-                runCatching { context.contentResolver.openOutputStream(uri)!!.use { writePdf(report, it) } }.isSuccess
+                runCatching { context.contentResolver.openOutputStream(uri, "wt")!!.use { writePdf(report, it) } }.isSuccess
             }
             Toast.makeText(context, if (saved) R.string.pdf_saved else R.string.pdf_failed, Toast.LENGTH_SHORT).show()
         }
