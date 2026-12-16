@@ -45,4 +45,8 @@
     <string name="weeks">शामिल हफ़्ते</string>
     <string name="issued">जारी तिथि</string>
     <string name="passport_id">पासपोर्ट ID</string>
+    <string name="unverified">हस्ताक्षर सही · कुंजी सत्यापित नहीं</string>
+    <string name="unverified_key">असत्यापित कुंजी: नीचे के आँकड़े हस्ताक्षरित हैं, पर हस्ताक्षर करने वाली कुंजी असली ऐप की है, यह अभी साबित नहीं हुआ।</string>
+    <string name="reason_boot_state">फ़ोन का बूटलोडर अनलॉक है या उसका सिस्टम सॉफ़्टवेयर सत्यापित नहीं है।</string>
+    <string name="dev_unpinned">डेव बिल्ड: ऐप प्रमाणपत्र पिन नहीं है</string>
 </resources>

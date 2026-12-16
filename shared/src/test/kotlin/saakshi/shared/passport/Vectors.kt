@@ -8,8 +8,8 @@ import java.io.File
 fun main() {
     val a = Fixtures.keyA
     val b = Fixtures.keyB
-    val root = Certs.cert(b.public, b.private, "Saakshi Test Root")
-    val leaf = Certs.cert(a.public, b.private, "Saakshi Test Leaf", Certs.keyDescription())
+    val root = Certs.cert(b.public, b.private, "Saakshi Test Root", Certs.ca())
+    val leaf = Certs.cert(a.public, b.private, "Saakshi Test Leaf", listOf(Certs.attestation(Certs.keyDescription())))
     val signer = SoftSigner(a, listOf(leaf, root))
 
     val valid = Passport.seal(Fixtures.payload(), signer, withChain = false)

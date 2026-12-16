@@ -49,6 +49,7 @@ fun Result(outcome: Outcome?, onDone: () -> Unit) {
             val verdict = outcome.verdict
             Banner(verdict.status, verdict.reason)
             if (verdict.stale) Text(stringResource(R.string.stale), color = Red, fontWeight = FontWeight.Bold)
+            if (verdict.status == Status.UNVERIFIED) Text(stringResource(R.string.unverified_key), fontWeight = FontWeight.Bold)
             if (verdict.status != Status.INVALID) verdict.payload?.let { Summary(it) }
             Text(stringResource(R.string.verified_in, outcome.ms), style = MaterialTheme.typography.bodySmall)
             Button(onDone, Modifier.fillMaxWidth()) { Text(stringResource(R.string.check_another)) }
@@ -67,10 +68,10 @@ fun Result(outcome: Outcome?, onDone: () -> Unit) {
 
 @Composable
 private fun Banner(status: Status, reason: Reason?) {
-    val color = when (status) {
-        Status.VALID -> Green
-        Status.UNVERIFIED -> Yellow
-        Status.INVALID -> Red
+    val (color, headline) = when (status) {
+        Status.VALID -> Green to R.string.valid
+        Status.UNVERIFIED -> Yellow to R.string.unverified
+        Status.INVALID -> Red to R.string.invalid
     }
     val detail = when {
         status == Status.VALID -> R.string.valid_detail
@@ -81,9 +82,10 @@ private fun Banner(status: Status, reason: Reason?) {
     Surface(color = color, contentColor = Color.White, shape = MaterialTheme.shapes.large) {
         Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
-                stringResource(if (status == Status.INVALID) R.string.invalid else R.string.valid),
-                fontSize = 44.sp,
+                stringResource(headline),
+                fontSize = if (status == Status.UNVERIFIED) 28.sp else 44.sp,
                 fontWeight = FontWeight.Black,
+                textAlign = TextAlign.Center,
             )
             Text(stringResource(detail), textAlign = TextAlign.Center)
         }
@@ -136,6 +138,7 @@ private fun reasonText(reason: Reason) = when (reason) {
     Reason.KEY_MISMATCH -> R.string.reason_key_mismatch
     Reason.APP -> R.string.reason_app
     Reason.SECURITY_LEVEL -> R.string.reason_security_level
+    Reason.BOOT_STATE -> R.string.reason_boot_state
     Reason.CHALLENGE -> R.string.reason_challenge
     Reason.NOT_ATTESTED -> R.string.reason_not_attested
     Reason.CERT_NOT_PINNED -> R.string.reason_cert_not_pinned

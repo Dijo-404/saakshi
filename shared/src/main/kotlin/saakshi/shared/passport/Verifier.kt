@@ -5,6 +5,7 @@ import java.security.GeneralSecurityException
 import java.security.PublicKey
 import java.security.cert.CertificateFactory
 import java.security.cert.X509Certificate
+import java.util.Date
 
 enum class Status { VALID, UNVERIFIED, INVALID }
 
@@ -17,6 +18,7 @@ enum class Reason {
     KEY_MISMATCH,
     APP,
     SECURITY_LEVEL,
+    BOOT_STATE,
     CHALLENGE,
     NOT_ATTESTED,
     CERT_NOT_PINNED,
@@ -38,7 +40,7 @@ class Verifier(
     private val certDigests: List<ByteArray>,
     private val known: (String) -> Boolean,
 ) {
-    private val pinned = roots.mapNotNull { runCatching { it.publicKey.encoded }.getOrNull() }
+    private val anchors = roots.mapNotNull { root -> runCatching { root.publicKey.encoded to root }.getOrNull() }
 
     fun verify(text: String, now: Long): Verdict {
         val envelope = try {
@@ -64,23 +66,25 @@ class Verifier(
         }
         if (payload.subject != Crypto.subject(k)) return base.copy(reason = Reason.SUBJECT)
         val chained = envelope.chain.isNotEmpty()
-        if (chained) attest(envelope.chain, k)?.let { return base.copy(reason = it) }
+        if (chained) attest(envelope.chain, k, now)?.let { return base.copy(reason = it) }
         return when {
             chained && certDigests.isNotEmpty() -> base.copy(status = Status.VALID, attestedNow = true)
-            known(payload.subject) -> base.copy(status = Status.VALID)
             chained -> base.copy(status = Status.UNVERIFIED, reason = Reason.CERT_NOT_PINNED)
+            known(payload.subject) -> base.copy(status = Status.VALID)
             else -> base.copy(status = Status.UNVERIFIED, reason = Reason.NOT_ATTESTED)
         }
     }
 
-    private fun attest(chain: List<String>, k: ByteArray): Reason? {
+    private fun attest(chain: List<String>, k: ByteArray, now: Long): Reason? {
         val certs = try {
             chain.map { cert(B64.dec(it)) }
         } catch (e: Exception) {
             return Reason.CHAIN
         }
-        if (certs.zipWithNext().any { (cert, issuer) -> !signedBy(cert, issuer.publicKey) }) return Reason.CHAIN
-        if (pinned.none { it.contentEquals(certs.last().publicKey.encoded) }) return Reason.CHAIN
+        if (certs.size < 2 || certs.zipWithNext().any { (cert, issuer) -> !signedBy(cert, issuer.publicKey) }) return Reason.CHAIN
+        val anchor = anchors.firstOrNull { it.first.contentEquals(certs.last().publicKey.encoded) }?.second ?: return Reason.CHAIN
+        // Devices may carry an expired copy of a re-issued Google root, so the root is judged by our pinned copy.
+        if ((certs.subList(1, certs.size - 1) + anchor).any { !issuer(it, now) }) return Reason.CHAIN
         val leaf = certs.first()
         if (!leaf.publicKey.encoded.contentEquals(k)) return Reason.KEY_MISMATCH
         val extension = leaf.getExtensionValue(Attestation.OID) ?: return Reason.NOT_ATTESTED
@@ -90,7 +94,8 @@ class Verifier(
             return Reason.CHAIN
         }
         return when {
-            description.securityLevel != Attestation.TEE && description.securityLevel != Attestation.STRONGBOX -> Reason.SECURITY_LEVEL
+            !hardware(description.securityLevel) || !hardware(description.keySecurityLevel) -> Reason.SECURITY_LEVEL
+            !description.locked || description.bootState != Attestation.VERIFIED -> Reason.BOOT_STATE
             description.challenge.size != 32 -> Reason.CHALLENGE
             pkg !in description.packages -> Reason.APP
             certDigests.isNotEmpty() && description.digests.none { d -> certDigests.any { it.contentEquals(d) } } -> Reason.APP
@@ -110,6 +115,15 @@ class Verifier(
 
         private fun cert(bytes: ByteArray): X509Certificate =
             CertificateFactory.getInstance("X.509").generateCertificate(ByteArrayInputStream(bytes)) as X509Certificate
+
+        private fun hardware(level: Int) = level == Attestation.TEE || level == Attestation.STRONGBOX
+
+        // The leaf is exempt: attestation leaves often carry odd validity dates.
+        private fun issuer(cert: X509Certificate, now: Long): Boolean =
+            cert.basicConstraints >= 0 &&
+                cert.keyUsage.let { it == null || it.getOrElse(5) { false } } &&
+                cert.getExtensionValue(Attestation.OID) == null &&
+                runCatching { cert.checkValidity(Date(now)) }.isSuccess
 
         private fun signedBy(cert: X509Certificate, key: PublicKey): Boolean = try {
             cert.verify(key)
