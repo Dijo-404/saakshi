@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
 import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -99,14 +100,15 @@ private fun Shift(graph: Graph, onKeep: () -> Unit) {
 
     val notify = rememberLauncherForActivityResult(RequestPermission()) { ShiftService.start(context) }
     var denied by remember { mutableStateOf(false) }
-    val locate = rememberLauncherForActivityResult(RequestPermission()) { ok ->
+    val locate = rememberLauncherForActivityResult(RequestMultiplePermissions()) { result ->
+        val ok = result.values.any { it }
         denied = !ok
         if (ok && needsNotify(context)) notify.launch(Manifest.permission.POST_NOTIFICATIONS)
         else if (ok) ShiftService.start(context)
     }
     val begin = {
         when {
-            !granted(context, Manifest.permission.ACCESS_FINE_LOCATION) -> locate.launch(Manifest.permission.ACCESS_FINE_LOCATION)
+            !located(context) -> locate.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
             needsNotify(context) -> notify.launch(Manifest.permission.POST_NOTIFICATIONS)
             else -> ShiftService.start(context)
         }
@@ -138,7 +140,7 @@ private fun Shift(graph: Graph, onKeep: () -> Unit) {
                 }
                 else -> {
                     Button(begin, Modifier.fillMaxWidth()) { Text(stringResource(R.string.shift_start)) }
-                    if (!granted(context, Manifest.permission.ACCESS_FINE_LOCATION)) Text(stringResource(R.string.shift_why_location))
+                    if (!located(context)) Text(stringResource(R.string.shift_why_location))
                     if (needsNotify(context)) Text(stringResource(R.string.shift_why_notify))
                     if (denied) Text(stringResource(R.string.shift_denied), color = MaterialTheme.colorScheme.error)
                 }
@@ -214,6 +216,9 @@ private fun motionLabel(m: Motion) = when (m) {
 
 private fun granted(context: Context, permission: String) =
     ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
+
+private fun located(context: Context) =
+    granted(context, Manifest.permission.ACCESS_FINE_LOCATION) || granted(context, Manifest.permission.ACCESS_COARSE_LOCATION)
 
 private fun needsNotify(context: Context) =
     Build.VERSION.SDK_INT >= 33 && !granted(context, Manifest.permission.POST_NOTIFICATIONS)

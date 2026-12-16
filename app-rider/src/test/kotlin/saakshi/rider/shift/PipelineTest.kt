@@ -8,6 +8,7 @@ import saakshi.rider.data.IntegrityRow
 import saakshi.rider.data.SegmentRow
 import saakshi.shared.replay.LogCsv
 import saakshi.shared.shift.Heuristic
+import saakshi.shared.shift.Sample
 import java.io.File
 
 class PipelineTest {
@@ -45,5 +46,18 @@ class PipelineTest {
         val ride = sink.rows.first()
         assertTrue(ride.fixes > 0 && ride.speedKmh!! >= 8)
         assertTrue(sink.integrity.none { it.type == "MOCK_FIX" })
+    }
+
+    @Test
+    fun sensorGapIsNotBridged() = runBlocking {
+        val sink = FakeSink()
+        val pipeline = Pipeline(Heuristic(), sink, demo = false)
+        val gapEnd = 60_000L + 30 * 60_000L
+        val times = (0 until 1_500).map { it * 40L } + (0 until 250).map { gapEnd + it * 40L }
+        times.forEach { pipeline.sample(Sample(it, 0f, 9.8f, 0f, 0f, 0f, 0f)) }
+        pipeline.close(times.last())
+
+        assertTrue(sink.rows.isNotEmpty())
+        assertTrue(sink.rows.none { it.start < gapEnd && it.end > 60_000L })
     }
 }

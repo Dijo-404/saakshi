@@ -53,8 +53,10 @@ Or, in the app: **Settings → Models → Load from folder** (Storage Access Fra
   SAAKSHI_KEYSTORE_PASSWORD=...
   SAAKSHI_KEY_ALIAS=saakshi
   SAAKSHI_KEY_PASSWORD=...
+  # comma-separated hex SHA-256 of the rider release cert (keytool -list -v -keystore saakshi-release.jks)
+  SAAKSHI_RIDER_CERT_SHA256=...
   ```
-- Put the release certificate's SHA-256 (`keytool -list -v -keystore saakshi-release.jks`) into the verifier as `BuildConfig.RIDER_CERT_SHA256`.
+- A release build of the verifier fails unless `SAAKSHI_RIDER_CERT_SHA256` is set; Gradle turns it into `BuildConfig.RIDER_CERT_SHA256`. Don't edit `BuildConfig` by hand.
 
 ## 6. Making the Round 2 release
 ```bash
@@ -74,7 +76,7 @@ Copy this section into the release notes.
 3. **Replay a ride:** Settings → Demo → **Replay sample ride** → 20× speed. Watch the shift timeline fill with riding, drop-off and waiting. (Everything made this way is marked DEMO.)
 4. **Payout:** Earnings → **Allow notification access** → enable Saakshi. Open **Payout Sim** → tap **Send sample payout**. Back in Saakshi, the payout appears; tap ✓ to confirm. If the notification-access switch is greyed out (Android 13+ sideload): Settings → Apps → Saakshi → ⋮ → **Allow restricted settings**, then try again.
 5. **Passport:** tap **Income Passport** → a QR appears with a DEMO label.
-6. **Verify:** on the second phone, open **Saakshi Check** → scan. You'll see VALID with a DEMO DATA watermark. (One phone only: Share → save the file → Saakshi Check → **Open file**. Pasting the QR text also works.)
+6. **Verify:** in Saakshi, Share the passport file (`.saakshi`) to the phone with **Saakshi Check** (or save it on the same phone) → Saakshi Check → **Open file**. You'll see VALID (green) with a DEMO DATA watermark. Then **scan** the QR: it is green too. Saakshi Check turns green only after it has checked the full file once; a QR scan before that shows yellow "SIGNATURE OK · KEY NOT VERIFIED" with the DEMO DATA watermark. (Pasting the QR text works like a scan.)
 7. **Voice (optional, needs the model files):** tap the mic and ask "How much did I earn this week?"
 8. **Spoof test (optional, run last):** install any fake-GPS app, enable it in Developer options → Mock location app, start a shift for a minute, then tap Income Passport. Saakshi refuses to sign. Afterwards, reset with Settings → **Delete my data**.
 

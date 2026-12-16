@@ -15,5 +15,6 @@
     <string name="settings_delete_confirm">This deletes every shift, earning and passport on this phone, and your signing key. Passports you already shared can no longer be matched to you. This cannot be undone.</string>
     <string name="settings_delete_yes">Delete</string>
     <string name="settings_deleted">Your data was deleted.</string>
+    <string name="settings_delete_busy">Stop the shift, replay or logger before deleting your data.</string>
     <string name="settings_cancel">Cancel</string>
 </resources>

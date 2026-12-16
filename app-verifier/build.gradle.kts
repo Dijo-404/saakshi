@@ -28,6 +28,22 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+
+    providers.gradleProperty("SAAKSHI_KEYSTORE").orNull?.let { store ->
+        buildTypes["release"].signingConfig = signingConfigs.create("release") {
+            storeFile = rootProject.file(store)
+            storePassword = providers.gradleProperty("SAAKSHI_KEYSTORE_PASSWORD").get()
+            keyAlias = providers.gradleProperty("SAAKSHI_KEY_ALIAS").get()
+            keyPassword = providers.gradleProperty("SAAKSHI_KEY_PASSWORD").get()
+        }
+    }
+}
+
+tasks.matching { it.name == "packageRelease" || it.name == "packageReleaseBundle" }.configureEach {
+    val pin = providers.gradleProperty("SAAKSHI_RIDER_CERT_SHA256").getOrElse("")
+    doFirst {
+        if (pin.isEmpty()) throw GradleException("Release verifier needs SAAKSHI_RIDER_CERT_SHA256 (comma-separated hex SHA-256 of the rider release cert) in gradle.properties")
+    }
 }
 
 dependencies {

@@ -24,6 +24,15 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    providers.gradleProperty("SAAKSHI_KEYSTORE").orNull?.let { store ->
+        buildTypes["release"].signingConfig = signingConfigs.create("release") {
+            storeFile = rootProject.file(store)
+            storePassword = providers.gradleProperty("SAAKSHI_KEYSTORE_PASSWORD").get()
+            keyAlias = providers.gradleProperty("SAAKSHI_KEY_ALIAS").get()
+            keyPassword = providers.gradleProperty("SAAKSHI_KEY_PASSWORD").get()
+        }
+    }
+
     sourceSets["main"].assets.directories += rootProject.file("samples").path
 }
 

@@ -62,7 +62,7 @@ Packages drop `in` because it is a Kotlin keyword (D17). Paths: `shared/<pkg>/X.
 2. Replay `demo-ride.csv` at 20×: the timeline shows RIDING, DROP_OFF and WAITING segments.
 3. Payout Sim sends n01: a pending ₹1,240.50 PAYOUT appears; confirm it.
 4. Generate the passport: a QR with the DEMO label.
-5. Saakshi Check scans it: VALID with the DEMO DATA watermark.
+5. Saakshi Check opens the `.saakshi` file first: VALID (green) with the DEMO DATA watermark. Then it scans the QR: green too. In release builds (with the pin), the verifier turns green only after it has checked the full `.saakshi` file once; a first QR-only scan shows yellow "SIGNATURE OK · KEY NOT VERIFIED" with the DEMO DATA watermark.
 6. `shared/test-vectors/tampered-amount.qr.txt` → INVALID.
 7. Voice (en): "How much did I earn this week?" → spoken answer matching the ledger.
 8. With a mock-location app active, start a shift and wait 1 min → the passport refuses, with reason `MOCK_LOCATION_RECENT`. Run this step last; reset afterwards with Settings → Delete my data.

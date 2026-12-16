@@ -4,6 +4,7 @@ import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
+import java.security.GeneralSecurityException
 import java.security.KeyStore
 import java.security.SecureRandom
 import javax.crypto.Cipher
@@ -20,7 +21,13 @@ object DbKey {
         val stored = prefs.getString("wrapped", null)
         if (stored != null) {
             val blob = Base64.decode(stored, Base64.NO_WRAP)
-            return cipher(Cipher.DECRYPT_MODE, blob.copyOfRange(0, 12)).doFinal(blob, 12, blob.size - 12)
+            try {
+                return cipher(Cipher.DECRYPT_MODE, blob.copyOfRange(0, 12)).doFinal(blob, 12, blob.size - 12)
+            } catch (e: GeneralSecurityException) {
+                // The wrapping key is gone (restore, transfer, reset), so the old database can never be opened.
+                context.deleteDatabase(Db.NAME)
+                prefs.edit().clear().commit()
+            }
         }
         val raw = ByteArray(32).also { SecureRandom().nextBytes(it) }
         val enc = cipher(Cipher.ENCRYPT_MODE, null)

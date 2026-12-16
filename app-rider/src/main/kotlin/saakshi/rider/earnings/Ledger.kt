@@ -8,8 +8,8 @@ import java.time.LocalDate
 
 data class Week(val monday: LocalDate, val totalPaise: Long, val rows: List<PayoutRow>)
 
-fun dedupe(pkg: String, postTime: Long, title: String, text: String): String =
-    "$pkg|$postTime|" + Crypto.sha256((title + text).toByteArray()).joinToString("") { "%02x".format(it) }
+fun dedupe(pkg: String, key: String, whenMs: Long, title: String, text: String): String =
+    "$pkg|$key|$whenMs|" + Crypto.sha256((title + text).toByteArray()).joinToString("") { "%02x".format(it) }
 
 fun signed(row: PayoutRow): Long = if (row.kind == PayoutKind.DEDUCTION.name) -row.amountPaise else row.amountPaise
 

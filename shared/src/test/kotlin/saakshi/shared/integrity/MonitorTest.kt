@@ -16,14 +16,20 @@ class MonitorTest {
     @Test
     fun mockFixOncePerEpisode() {
         val monitor = Monitor(demo = true)
-        val events = monitor.feed(listOf(0L, 30_000, 60_000, 120_000, 181_000, 200_000).map { fix(it, mock = true) }, null)
+        val events = monitor.feed(listOf(0L, 30_000, 60_000, 120_000, 241_000, 260_000).map { fix(it, mock = true) }, null)
         assertEquals(
             listOf(
                 IntegrityEvent(0, 0, IntegrityType.MOCK_FIX, demo = true),
-                IntegrityEvent(0, 181_000, IntegrityType.MOCK_FIX, demo = true),
+                IntegrityEvent(0, 241_000, IntegrityType.MOCK_FIX, demo = true),
             ),
             events,
         )
+    }
+
+    @Test
+    fun slowGpsMockFixesAreOneEpisode() {
+        val events = Monitor().feed(listOf(0L, 61_000, 122_000).map { fix(it, mock = true) }, null)
+        assertEquals(listOf(IntegrityEvent(0, 0, IntegrityType.MOCK_FIX)), events)
     }
 
     @Test
@@ -74,5 +80,12 @@ class MonitorTest {
         val monitor = Monitor()
         monitor.feed((0..36).map { fix(it * 10_000L, kmh = 1f, acc = 30f) }, Motion.VEHICLE)
         assertEquals(emptyList<IntegrityEvent>(), monitor.flush(375_000))
+    }
+
+    @Test
+    fun fixGapDoesNotStretchMismatch() {
+        val monitor = Monitor()
+        assertEquals(emptyList<IntegrityEvent>(), monitor.onFix(fix(0, kmh = 1f), Motion.VEHICLE))
+        assertEquals(emptyList<IntegrityEvent>(), monitor.flush(40 * 60_000L))
     }
 }

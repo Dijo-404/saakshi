@@ -89,9 +89,9 @@ Payout Sim (separate tiny app): posts sample payout notifications from samples/n
 - Notification text is never stored; only the parsed fields and the source package are.
 
 ### 3.5 IntegrityMonitor
-- `Location.isMock()` (API 31+) or `isFromMockProvider()` on every fix → `MOCK_FIX` event, once per episode (a gap > 60 s between mock fixes starts a new one).
+- `Location.isMock()` (API 31+) or `isFromMockProvider()` on every fix → `MOCK_FIX` event, once per episode (a gap > 120 s, twice the slow GPS interval, between mock fixes starts a new one).
 - Teleport: only when both fixes have accuracy ≤ 50 m, distance > acc1 + acc2 + 100 m and implied speed > 150 km/h → `TELEPORT` event. Skip the first fix after a gap > 5 min.
-- Speed-vs-motion: GNSS speed ≥ 15 km/h for ≥ 2 min while the model says STATIONARY or WALKING, or VEHICLE for ≥ 5 min with GNSS speed < 2 km/h and good accuracy (≤ 20 m) → `MOTION_MISMATCH`. Minutes = floor of the whole mismatch duration; event time = its start.
+- Speed-vs-motion: GNSS speed ≥ 15 km/h for ≥ 2 min while the model says STATIONARY or WALKING, or VEHICLE for ≥ 5 min with GNSS speed < 2 km/h and good accuracy (≤ 20 m) → `MOTION_MISMATCH`. Minutes = floor of the whole mismatch duration, which ends at most 60 s after its last mismatching fix; event time = its start.
 - Every integrity event carries a `demo` flag (true during Replay).
 - **Hard fail:** any non-demo `MOCK_FIX` in (asOf − 24 h, asOf]. The passport won't sign; the UI says "A fake-location app was active. Turn it off and wait 24 hours." Other events are counted and printed on the passport. Demo events never block; they are counted on demo passports.
 

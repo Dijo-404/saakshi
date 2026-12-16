@@ -74,7 +74,7 @@ These Android skins kill background services aggressively. Add a **"Keep Saakshi
 - Payout Sim posts with its own package name, so the listener sees a real cross-app notification.
 - The listener filters by the package allowlist before doing anything.
 - Use `sbn.notification.extras.getCharSequence(Notification.EXTRA_TITLE)` and `EXTRA_TEXT` / `EXTRA_BIG_TEXT`.
-- Dedupe on `(package, postTime, text hash)` so updated or repeated notifications don't double-count.
+- Dedupe on `(package, sbn.key, notification.when, title+text hash)`, not `postTime`: an update or repost gets a new `postTime` and would double-count.
 
 ## 6. Keystore
 

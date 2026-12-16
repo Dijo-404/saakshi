@@ -46,6 +46,10 @@ import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
 import saakshi.rider.Graph
 import saakshi.rider.R
@@ -71,12 +75,12 @@ private fun kindLabel(kind: PayoutKind) = when (kind) {
 fun EarningsScreen(graph: Graph) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val rows by remember { graph.store.payouts() }.collectAsStateWithLifecycle(emptyList())
+    val rows by remember { flow { emitAll(graph.store.payouts()) }.flowOn(Dispatchers.IO) }.collectAsStateWithLifecycle(emptyList())
     val pending = rows.filter { it.status == PayoutRow.PENDING }
     val ledger = remember(rows) { weeks(rows.filter { it.status == PayoutRow.CONFIRMED }) }
     var adding by remember { mutableStateOf(false) }
     fun setStatus(row: PayoutRow, status: String) {
-        scope.launch { graph.store.setStatus(row.id, status) }
+        scope.launch(Dispatchers.IO) { graph.store.setStatus(row.id, status) }
     }
 
     LazyColumn(
@@ -126,7 +130,7 @@ fun EarningsScreen(graph: Graph) {
         Manual(onDismiss = { adding = false }) { amount, kind ->
             adding = false
             val now = System.currentTimeMillis()
-            scope.launch {
+            scope.launch(Dispatchers.IO) {
                 graph.store.addPayout(
                     PayoutRow(
                         time = now,

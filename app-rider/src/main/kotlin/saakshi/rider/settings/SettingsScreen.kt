@@ -41,8 +41,10 @@ import kotlinx.coroutines.withContext
 import saakshi.rider.BuildConfig
 import saakshi.rider.Graph
 import saakshi.rider.R
+import saakshi.rider.logger.LogService
 import saakshi.rider.logger.LoggerScreen
 import saakshi.rider.shift.KeepScreen
+import saakshi.rider.shift.ShiftService
 
 private enum class Sub { LOGGER, KEEP }
 
@@ -146,14 +148,20 @@ private fun Delete(graph: Graph) {
     val scope = rememberCoroutineScope()
     var asking by remember { mutableStateOf(false) }
     var done by remember { mutableStateOf(false) }
+    val shift by ShiftService.running.collectAsStateWithLifecycle()
+    val replay by graph.replay.state.collectAsStateWithLifecycle()
+    val logging by LogService.running.collectAsStateWithLifecycle()
+    val busy = shift || replay.running || logging
 
     Button(
         { asking = true },
         Modifier.fillMaxWidth(),
+        enabled = !busy,
         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
     ) { Text(stringResource(R.string.settings_delete)) }
+    if (busy) Text(stringResource(R.string.settings_delete_busy), style = MaterialTheme.typography.bodySmall)
     if (done) Text(stringResource(R.string.settings_deleted))
-    if (asking) {
+    if (asking && !busy) {
         AlertDialog(
             onDismissRequest = { asking = false },
             title = { Text(stringResource(R.string.settings_delete)) },

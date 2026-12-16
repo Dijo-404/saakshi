@@ -30,19 +30,26 @@ class Pipeline(private val classifier: Classifier, private val sink: Sink, priva
     constructor(graph: Graph, demo: Boolean) : this(graph.classifier, StoreSink(graph), demo)
 
     private val resampler = Resampler(25)
-    private val windower = Windower()
+    private var windower = Windower()
     private val smoother = Smoother()
     private val monitor = Monitor(demo)
     private val spans = ArrayList<Span>()
     private val fixes = ArrayList<Fix>()
     private val events = ArrayList<IntegrityRow>()
     private var lastFix: Fix? = null
+    private var lastSample: Long? = null
 
     private val _motion = MutableStateFlow<Motion?>(null)
     val motion: StateFlow<Motion?> = _motion.asStateFlow()
 
     fun sample(sample: Sample) {
         for (s in resampler.push(sample)) {
+            if (lastSample.let { it != null && s.t - it > GAP_MS }) {
+                close(smoother.flush())
+                windower = Windower()
+                _motion.value = null
+            }
+            lastSample = s.t
             val window = windower.push(s, lastFix?.takeIf { abs(s.t - it.t) <= FIX_AGE_MS }?.speedMps) ?: continue
             close(smoother.push(window, classifier.classify(window)))
             _motion.value = smoother.open()?.motion
@@ -108,5 +115,6 @@ class Pipeline(private val classifier: Classifier, private val sink: Sink, priva
 
     private companion object {
         const val FIX_AGE_MS = 30_000L
+        const val GAP_MS = 1_000L
     }
 }

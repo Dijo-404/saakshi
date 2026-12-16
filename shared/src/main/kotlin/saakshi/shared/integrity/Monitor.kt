@@ -16,11 +16,12 @@ class Monitor(val demo: Boolean = false) {
     private var lastPlaced: Fix? = null
     private var mismatch: Mismatch? = null
     private var mismatchStart = 0L
+    private var lastMismatchFix = 0L
 
     fun onFix(fix: Fix, motion: Motion?): List<IntegrityEvent> {
         val out = mutableListOf<IntegrityEvent>()
         if (fix.mock) {
-            if (lastMock.let { it == null || fix.t - it > 60_000 }) out += event(fix.t, IntegrityType.MOCK_FIX)
+            if (lastMock.let { it == null || fix.t - it > MOCK_GAP_MS }) out += event(fix.t, IntegrityType.MOCK_FIX)
             lastMock = fix.t
         }
         if (fix.lat != null && fix.lon != null) {
@@ -33,6 +34,7 @@ class Monitor(val demo: Boolean = false) {
             mismatch = now
             mismatchStart = fix.t
         }
+        if (now != null) lastMismatchFix = fix.t
         return out
     }
 
@@ -40,7 +42,8 @@ class Monitor(val demo: Boolean = false) {
 
     private fun close(end: Long): IntegrityEvent? {
         val kind = mismatch ?: return null
-        val ms = end - mismatchStart
+        // A fix gap is not evidence that the mismatch went on.
+        val ms = minOf(end, lastMismatchFix + FIX_GAP_MS) - mismatchStart
         return if (ms >= kind.minMs) event(mismatchStart, IntegrityType.MOTION_MISMATCH, (ms / 60_000).toInt()) else null
     }
 
@@ -71,4 +74,9 @@ class Monitor(val demo: Boolean = false) {
 
     private fun event(time: Long, type: IntegrityType, minutes: Int = 0) =
         IntegrityEvent(id = 0, time = time, type = type, minutes = minutes, demo = demo)
+
+    private companion object {
+        const val MOCK_GAP_MS = 120_000L
+        const val FIX_GAP_MS = 60_000L
+    }
 }

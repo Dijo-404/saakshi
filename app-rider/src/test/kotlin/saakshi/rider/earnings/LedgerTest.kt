@@ -11,11 +11,14 @@ import java.time.LocalDate
 class LedgerTest {
     @Test
     fun dedupeIsStableAndHidesText() {
-        val key = dedupe("com.quickbite.partner", 1_000L, "Payout", "₹1,240.50 credited")
-        assertEquals(key, dedupe("com.quickbite.partner", 1_000L, "Payout", "₹1,240.50 credited"))
-        assertTrue(key.matches(Regex("com\\.quickbite\\.partner\\|1000\\|[0-9a-f]{64}")))
-        assertNotEquals(key, dedupe("com.quickbite.partner", 1_001L, "Payout", "₹1,240.50 credited"))
-        assertNotEquals(key, dedupe("com.quickbite.partner", 1_000L, "Payout", "₹1,240.60 credited"))
+        val pkg = "com.quickbite.partner"
+        val sbn = "0|com.quickbite.partner|7|null|10123"
+        val key = dedupe(pkg, sbn, 1_000L, "Payout", "₹1,240.50 credited")
+        assertEquals(key, dedupe(pkg, sbn, 1_000L, "Payout", "₹1,240.50 credited"))
+        assertTrue(key.matches(Regex("com\\.quickbite\\.partner\\|0\\|com\\.quickbite\\.partner\\|7\\|null\\|10123\\|1000\\|[0-9a-f]{64}")))
+        assertNotEquals(key, dedupe(pkg, "0|com.quickbite.partner|8|null|10123", 1_000L, "Payout", "₹1,240.50 credited"))
+        assertNotEquals(key, dedupe(pkg, sbn, 1_001L, "Payout", "₹1,240.50 credited"))
+        assertNotEquals(key, dedupe(pkg, sbn, 1_000L, "Payout", "₹1,240.60 credited"))
     }
 
     @Test

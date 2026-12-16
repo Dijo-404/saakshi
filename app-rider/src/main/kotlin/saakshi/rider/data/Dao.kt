@@ -18,7 +18,7 @@ interface EventDao {
     @Insert
     suspend fun insertSegments(rows: List<SegmentRow>)
 
-    @Query("DELETE FROM segments WHERE start >= :from AND demo = :demo")
+    @Query("DELETE FROM segments WHERE `end` > :from AND demo = :demo")
     suspend fun deleteSegmentsFrom(from: Long, demo: Boolean)
 
     @Transaction

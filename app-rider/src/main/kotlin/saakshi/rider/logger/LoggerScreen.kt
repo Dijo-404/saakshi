@@ -50,7 +50,11 @@ fun LoggerScreen(graph: Graph, onBack: () -> Unit) {
     var person by rememberSaveable { mutableStateOf("P1") }
     var notes by rememberSaveable { mutableStateOf("") }
     val session = Session(phoneId.trim(), person.trim(), notes.trim())
-    val ask = rememberLauncherForActivityResult(RequestMultiplePermissions()) { LogService.start(context, session) }
+    val ask = rememberLauncherForActivityResult(RequestMultiplePermissions()) { result ->
+        if (result[Manifest.permission.ACCESS_FINE_LOCATION] == true || result[Manifest.permission.ACCESS_COARSE_LOCATION] == true) {
+            LogService.start(context, session)
+        }
+    }
 
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
@@ -97,6 +101,7 @@ fun LoggerScreen(graph: Graph, onBack: () -> Unit) {
 
 private fun permissions() = buildList {
     add(Manifest.permission.ACCESS_FINE_LOCATION)
+    add(Manifest.permission.ACCESS_COARSE_LOCATION)
     if (Build.VERSION.SDK_INT >= 33) add(Manifest.permission.POST_NOTIFICATIONS)
 }.toTypedArray()
 

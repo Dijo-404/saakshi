@@ -25,6 +25,8 @@ class PayoutListener : NotificationListenerService() {
         val text = (extras.getCharSequence(Notification.EXTRA_BIG_TEXT) ?: extras.getCharSequence(Notification.EXTRA_TEXT))
             ?.toString().orEmpty()
         val time = sbn.postTime
+        val key = sbn.key
+        val shown = sbn.notification.`when`
         scope.launch {
             val regex = RegexParser.parse(title, text)
             val parsed = if (regex.confident) regex else llm.parse(title, text) ?: return@launch
@@ -37,7 +39,7 @@ class PayoutListener : NotificationListenerService() {
                     kind = kind.name,
                     sourcePkg = pkg,
                     demo = pkg == SIM_PACKAGE,
-                    dedupe = dedupe(pkg, time, title, text),
+                    dedupe = dedupe(pkg, key, shown, title, text),
                 ),
             )
         }

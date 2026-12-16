@@ -1,5 +1,6 @@
 package saakshi.rider.shift
 
+import android.annotation.SuppressLint
 import android.content.res.AssetManager
 import com.google.ai.edge.litert.Accelerator
 import com.google.ai.edge.litert.CompiledModel
@@ -47,6 +48,8 @@ class Cnn private constructor(
             )
         }
 
+        // Without disabling fallback an NPU/GPU request can silently run on CPU and mislabel the accelerator.
+        @SuppressLint("RestrictedApi")
         private fun compile(assets: AssetManager, path: String): Pair<CompiledModel, Accelerator> {
             var error: Exception? = null
             for (acc in listOf(Accelerator.NPU, Accelerator.GPU, Accelerator.CPU)) {

@@ -12,5 +12,6 @@
     <string name="settings_delete_confirm">इससे इस फ़ोन की हर शिफ़्ट, कमाई, पासपोर्ट और आपकी साइनिंग कुंजी मिट जाएगी। पहले शेयर किए गए पासपोर्ट अब आपसे नहीं जोड़े जा सकेंगे। यह वापस नहीं हो सकता।</string>
     <string name="settings_delete_yes">मिटाएँ</string>
     <string name="settings_deleted">आपका डेटा मिटा दिया गया।</string>
+    <string name="settings_delete_busy">डेटा मिटाने से पहले शिफ्ट, रीप्ले या लॉगर बंद करें।</string>
     <string name="settings_cancel">रद्द करें</string>
 </resources>
