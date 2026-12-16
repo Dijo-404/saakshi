@@ -16,5 +16,9 @@ fun rupees(paise: Long): String {
     return sign + "₹" + grouped + if (fraction == 0L) "" else "." + fraction.toString().padStart(2, '0')
 }
 
-fun istDate(epochMs: Long): String =
-    DateTimeFormatter.ofPattern("d MMM yyyy").withZone(ZoneId.of("Asia/Kolkata")).format(Instant.ofEpochMilli(epochMs))
+fun istDate(epochMs: Long): String = ist("d MMM yyyy", epochMs)
+
+fun istTime(epochMs: Long): String = ist("d MMM yyyy, HH:mm 'IST'", epochMs)
+
+fun ist(pattern: String, epochMs: Long): String =
+    DateTimeFormatter.ofPattern(pattern).withZone(ZoneId.of("Asia/Kolkata")).format(Instant.ofEpochMilli(epochMs))
