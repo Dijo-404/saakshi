@@ -1,0 +1,38 @@
+package saakshi.rider.data
+
+import androidx.room.RoomOpenDelegate
+import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.SQLiteStatement
+import androidx.sqlite.db.SupportSQLiteDatabase
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.lang.reflect.Proxy
+
+class MigrationTest {
+    private inline fun <reified T> recorder(crossinline on: (String, Array<Any?>?) -> Any?): T =
+        Proxy.newProxyInstance(T::class.java.classLoader, arrayOf(T::class.java)) { _, method, args -> on(method.name, args) } as T
+
+    private fun roomSchema(): List<String> {
+        val sql = mutableListOf<String>()
+        val statement = recorder<SQLiteStatement> { name, _ -> if (name == "step") false else null }
+        val connection = recorder<SQLiteConnection> { name, args ->
+            if (name == "prepare") statement.also { sql += args!![0] as String } else null
+        }
+        val create = Db_Impl::class.java.getDeclaredMethod("createOpenDelegate").apply { isAccessible = true }
+        (create.invoke(Db_Impl()) as RoomOpenDelegate).createAllTables(connection)
+        return sql
+    }
+
+    @Test
+    fun migrationCreatesConsentsExactlyAsRoomExpects() {
+        val executed = mutableListOf<String>()
+        val db = recorder<SupportSQLiteDatabase> { name, args -> if (name == "execSQL") executed += args!![0] as String; null }
+        MIGRATE_1_2.migrate(db)
+
+        assertEquals(listOf(CONSENTS_SQL), executed)
+        assertTrue(CONSENTS_SQL in roomSchema())
+        assertEquals(1, MIGRATE_1_2.startVersion)
+        assertEquals(2, MIGRATE_1_2.endVersion)
+    }
+}

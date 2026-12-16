@@ -43,28 +43,30 @@ class Gemma(private val context: Context) : Llm {
     private var cpuOnly = false
     private var lastUse = 0L
 
-    override suspend fun parse(title: String, text: String): Parsed? = lock.withLock {
+    override suspend fun parse(title: String, text: String): Parsed? =
+        infer(prompt(title, text), MAX_TOKENS)?.fold({ RegexParser.acceptLlm(it, title, text) }, { Parsed(null, 0, false) })
+
+    override suspend fun generate(prompt: String, maxTokens: Int): String? = infer(prompt, maxTokens)?.getOrNull()
+
+    private suspend fun infer(prompt: String, maxTokens: Int): Result<String>? = lock.withLock {
         withContext(Dispatchers.IO) {
             if (engine != null && cpuOnly != Telemetry.forceCpu.value) unload()
             val engine = engine ?: load() ?: return@withContext null
             val start = System.nanoTime()
-            val reply = runCatching { generate(engine, prompt(title, text)) }
+            val reply = runCatching { chat(engine, prompt, maxTokens) }
                 .onFailure { Log.w(TAG, "inference failed", it) }
-                .getOrNull()
             val ms = (System.nanoTime() - start) / 1_000_000
             lastUse = SystemClock.elapsedRealtime()
             scope.launch {
                 delay(IDLE_MS)
                 lock.withLock { if (idle(lastUse, SystemClock.elapsedRealtime())) unload() }
             }
-            if (reply == null) return@withContext Parsed(null, 0, false)
-            Telemetry.record(Reading("llm", ms, accel.name, tokensPerSec(reply, ms)))
-            RegexParser.acceptLlm(reply, title, text)
+            reply.onSuccess { Telemetry.record(Reading("llm", ms, accel.name, tokensPerSec(it, ms))) }
         }
     }
 
-    private fun generate(engine: Engine, prompt: String): String =
-        engine.createConversation(ConversationConfig(samplerConfig = GREEDY, maxOutputToken = MAX_TOKENS)).use { chat ->
+    private fun chat(engine: Engine, prompt: String, maxTokens: Int): String =
+        engine.createConversation(ConversationConfig(samplerConfig = GREEDY, maxOutputToken = maxTokens)).use { chat ->
             chat.sendMessage(prompt).contents.contents.filterIsInstance<Content.Text>().joinToString("") { it.text }
         }
 

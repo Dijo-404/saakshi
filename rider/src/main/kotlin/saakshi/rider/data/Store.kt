@@ -44,6 +44,10 @@ class Store(private val db: Db) {
 
     suspend fun addPassport(row: PassportRow) = dao.insertPassport(row)
 
+    fun consents(): Flow<List<ConsentRow>> = dao.consents()
+
+    suspend fun addConsent(row: ConsentRow) = dao.insertConsent(row)
+
     suspend fun inputs(): Inputs = Inputs(
         segments = dao.allSegments().map {
             Segment(it.id, it.start, it.end, SegmentKind.valueOf(it.kind), it.demo)

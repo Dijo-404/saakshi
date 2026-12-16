@@ -56,4 +56,10 @@ interface EventDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertPassport(row: PassportRow)
+
+    @Query("SELECT * FROM consents ORDER BY time DESC")
+    fun consents(): Flow<List<ConsentRow>>
+
+    @Insert
+    suspend fun insertConsent(row: ConsentRow)
 }
