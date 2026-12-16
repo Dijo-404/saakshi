@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Saakshi</string>
+    <string name="tab_shift">Shift</string>
+    <string name="tab_earnings">Earnings</string>
+    <string name="tab_passport">Passport</string>
+    <string name="tab_settings">Settings</string>
+</resources>

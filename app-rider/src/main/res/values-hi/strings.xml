@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">साक्षी</string>
+    <string name="tab_shift">शिफ़्ट</string>
+    <string name="tab_earnings">कमाई</string>
+    <string name="tab_passport">पासपोर्ट</string>
+    <string name="tab_settings">सेटिंग्स</string>
+</resources>

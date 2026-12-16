@@ -1,0 +1,57 @@
+package saakshi.rider.ui
+
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import saakshi.rider.Graph
+import saakshi.rider.R
+import saakshi.rider.earnings.EarningsScreen
+import saakshi.rider.passport.PassportScreen
+import saakshi.rider.settings.SettingsScreen
+import saakshi.rider.shift.ShiftScreen
+
+enum class Tab(@param:StringRes val label: Int) {
+    SHIFT(R.string.tab_shift),
+    EARNINGS(R.string.tab_earnings),
+    PASSPORT(R.string.tab_passport),
+    SETTINGS(R.string.tab_settings),
+}
+
+@Composable
+fun Root(graph: Graph) {
+    var tab by rememberSaveable { mutableStateOf(Tab.SHIFT) }
+    Scaffold(
+        bottomBar = {
+            NavigationBar {
+                Tab.entries.forEach {
+                    NavigationBarItem(
+                        selected = it == tab,
+                        onClick = { tab = it },
+                        icon = {},
+                        label = { Text(stringResource(it.label)) },
+                    )
+                }
+            }
+        },
+    ) { pad ->
+        Box(Modifier.padding(pad)) {
+            when (tab) {
+                Tab.SHIFT -> ShiftScreen(graph)
+                Tab.EARNINGS -> EarningsScreen(graph)
+                Tab.PASSPORT -> PassportScreen(graph)
+                Tab.SETTINGS -> SettingsScreen(graph)
+            }
+        }
+    }
+}

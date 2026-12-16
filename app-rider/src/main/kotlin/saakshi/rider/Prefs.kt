@@ -1,0 +1,36 @@
+package saakshi.rider
+
+import android.content.Context
+import android.util.Base64
+import saakshi.shared.model.SIM_PACKAGE
+import java.security.SecureRandom
+
+class Prefs(context: Context) {
+    private val sp = context.getSharedPreferences("saakshi", Context.MODE_PRIVATE)
+
+    var language: String
+        get() = sp.getString("language", "") ?: ""
+        set(v) = sp.edit().putString("language", v).apply()
+
+    var sources: Set<String>
+        get() = sp.getStringSet("sources", null) ?: if (BuildConfig.TOOLS) setOf(SIM_PACKAGE) else emptySet()
+        set(v) = sp.edit().putStringSet("sources", v).apply()
+
+    var shiftStart: Long
+        get() = sp.getLong("shiftStart", 0)
+        set(v) = sp.edit().putLong("shiftStart", v).apply()
+
+    var lastBeat: Long
+        get() = sp.getLong("lastBeat", 0)
+        set(v) = sp.edit().putLong("lastBeat", v).apply()
+
+    val installId: ByteArray
+        get() {
+            sp.getString("installId", null)?.let { return Base64.decode(it, Base64.NO_WRAP) }
+            val id = ByteArray(16).also { SecureRandom().nextBytes(it) }
+            sp.edit().putString("installId", Base64.encodeToString(id, Base64.NO_WRAP)).apply()
+            return id
+        }
+
+    fun wipe() = sp.edit().clear().apply()
+}

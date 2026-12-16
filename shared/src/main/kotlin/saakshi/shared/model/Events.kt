@@ -1,0 +1,37 @@
+package saakshi.shared.model
+
+enum class SegmentKind { RIDING, DROP_OFF, WAITING, OFF_SHIFT }
+
+data class Segment(
+    val id: Long,
+    val start: Long,
+    val end: Long,
+    val kind: SegmentKind,
+    val demo: Boolean = false,
+)
+
+enum class PayoutKind { PAYOUT, INCENTIVE, TIP, DEDUCTION }
+
+data class Payout(
+    val id: Long,
+    val time: Long,
+    val amountPaise: Long,
+    val kind: PayoutKind,
+    val sourcePkg: String,
+    val demo: Boolean = false,
+)
+
+data class Pending(val id: Long, val time: Long)
+
+enum class IntegrityType { MOCK_FIX, TELEPORT, MOTION_MISMATCH }
+
+data class IntegrityEvent(
+    val id: Long,
+    val time: Long,
+    val type: IntegrityType,
+    val minutes: Int = 0,
+    val demo: Boolean = false,
+)
+
+const val SIM_PACKAGE = "in.saakshi.payoutsim"
+const val RIDER_PACKAGE = "in.saakshi.rider"

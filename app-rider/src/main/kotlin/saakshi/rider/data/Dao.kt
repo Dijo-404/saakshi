@@ -1,0 +1,59 @@
+package saakshi.rider.data
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.room.Transaction
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface EventDao {
+    @Query("SELECT * FROM segments WHERE `end` > :from AND start < :to ORDER BY start")
+    fun segments(from: Long, to: Long): Flow<List<SegmentRow>>
+
+    @Query("SELECT * FROM segments WHERE provisional = 0 ORDER BY start")
+    suspend fun allSegments(): List<SegmentRow>
+
+    @Insert
+    suspend fun insertSegments(rows: List<SegmentRow>)
+
+    @Query("DELETE FROM segments WHERE start >= :from AND demo = :demo")
+    suspend fun deleteSegmentsFrom(from: Long, demo: Boolean)
+
+    @Transaction
+    suspend fun replaceSegments(from: Long, demo: Boolean, rows: List<SegmentRow>) {
+        deleteSegmentsFrom(from, demo)
+        insertSegments(rows)
+    }
+
+    @Query("SELECT * FROM payouts ORDER BY time DESC")
+    fun payouts(): Flow<List<PayoutRow>>
+
+    @Query("SELECT * FROM payouts WHERE status = :status ORDER BY time")
+    suspend fun payoutsWith(status: String): List<PayoutRow>
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertPayout(row: PayoutRow): Long
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertPayouts(rows: List<PayoutRow>)
+
+    @Query("UPDATE payouts SET status = :status WHERE id = :id")
+    suspend fun setStatus(id: Long, status: String)
+
+    @Query("SELECT * FROM integrity ORDER BY time")
+    suspend fun allIntegrity(): List<IntegrityRow>
+
+    @Query("SELECT * FROM integrity WHERE time >= :from ORDER BY time DESC")
+    fun integrity(from: Long): Flow<List<IntegrityRow>>
+
+    @Insert
+    suspend fun insertIntegrity(rows: List<IntegrityRow>)
+
+    @Query("SELECT * FROM passports ORDER BY issuedAt DESC")
+    fun passports(): Flow<List<PassportRow>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertPassport(row: PassportRow)
+}

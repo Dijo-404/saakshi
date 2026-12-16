@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">சாக்ஷி</string>
+    <string name="tab_shift">ஷிப்ட்</string>
+    <string name="tab_earnings">வருமானம்</string>
+    <string name="tab_passport">பாஸ்போர்ட்</string>
+    <string name="tab_settings">அமைப்புகள்</string>
+</resources>
