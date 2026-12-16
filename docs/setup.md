@@ -9,7 +9,7 @@
 | Android Gradle Plugin | 9.5.3 | Built-in Kotlin (no separate Kotlin Android plugin) |
 | Kotlin / KSP | 2.5.0 / 2.3.15 | |
 | compileSdk / minSdk | 37.2 / 29 | Compose BOM 2026.12.00 needs compileSdk ≥ 37.1 |
-| Python | 3.11 | For `/ml`. `pip install -r ml/requirements.txt` |
+| Python | 3.12 | For `/ml`. `pip install -r ml/requirements.txt` |
 | A real Android phone | Android 10+ | Sensors and Keystore don't behave realistically on emulators |
 
 ## 2. Main dependencies (pin versions in `libs.versions.toml`)
@@ -21,7 +21,7 @@
 - CameraX + ML Kit Barcode Scanning, the bundled `com.google.mlkit:barcode-scanning` (verifier); ZXing core (QR generation)
 - kotlinx-serialization, kotlinx-coroutines
 - JUnit 4, Robolectric, Compose UI tests
-- ML: torch, ai-edge-torch, numpy, pandas, scikit-learn, lightgbm, matplotlib
+- ML: torch, litert-torch, numpy, pandas, scikit-learn, lightgbm, matplotlib
 
 ## 3. Clone and build
 ```bash
@@ -35,37 +35,46 @@ adb install -r rider/build/outputs/apk/dev/debug/rider-dev-debug.apk
 | File | Size (approx.) | Where it goes |
 |---|---|---|
 | `activity_v*.tflite` + `norm.json` + `labels.json` | < 1 MB | **Committed** in `rider/src/main/assets/models/` (ships in the APK) |
-| LLM `.litertlm` (small Gemma, int4) | ~0.5–1.5 GB | Phone: `/sdcard/Android/data/in.saakshi.rider/files/models/llm/` |
-| STT packs (Whisper-small ta, hi; Whisper-tiny en) | ~100–360 MB each | Phone: `.../files/models/stt/{ta,hi,en}/` |
+| LLM `.litertlm` (Gemma 3 1B IT, int4) | ~0.6 GB | Phone: `/sdcard/Android/data/in.saakshi.rider/files/models/llm/` |
+| STT packs (Whisper-small ta, hi; Whisper-tiny en) | ~100–360 MB each | Phone: `.../files/models/stt/{en,ta,hi}/` |
 
-Until the activity model exists, the app runs a heuristic classifier (variance of |a| plus GNSS speed) and the HUD says so. The LLM and STT files are not in git. Copy them with adb:
-```bash
-adb shell mkdir -p /sdcard/Android/data/in.saakshi.rider/files/models/llm
-adb push gemma.litertlm /sdcard/Android/data/in.saakshi.rider/files/models/llm/
-```
-Or, in the app: **Settings → Models → Load from folder** (Storage Access Framework picker). The team keeps a zip of the exact model files in Drive at `saakshi-data/models/`, linked from the release notes.
+Until the activity model exists, the app runs a heuristic classifier (variance of |a| plus GNSS speed) and the HUD says so. The LLM and STT files are not in git. [`models.txt`](models.txt) says where to download them and how to load them, with **Settings → Models → Load from folder** or `adb push`; it ships in the release as `models-README.txt`. The team keeps a zip of the exact model files in Drive at `saakshi-data/models/`, linked from the release notes.
 
 ## 5. Signing keys
 - **Debug:** the default debug keystore.
-- **Release:** `saakshi-release.jks`. Keep it in a private place, never in git. Path and passwords go in `~/.gradle/gradle.properties`:
+- **Release:** `saakshi-release.jks`, kept outside the repo and never in git. Create it once:
+  ```bash
+  scripts/keystore.sh
   ```
-  SAAKSHI_KEYSTORE=/path/saakshi-release.jks
+  It asks for a password, writes `~/.saakshi/saakshi-release.jks` (override with `SAAKSHI_KEYSTORE=/path`), and prints the certificate SHA-256 and the lines to add to `~/.gradle/gradle.properties`:
+  ```
+  SAAKSHI_KEYSTORE=/home/you/.saakshi/saakshi-release.jks
   SAAKSHI_KEYSTORE_PASSWORD=...
   SAAKSHI_KEY_ALIAS=saakshi
   SAAKSHI_KEY_PASSWORD=...
-  # comma-separated hex SHA-256 of the rider release cert (keytool -list -v -keystore saakshi-release.jks)
-  SAAKSHI_RIDER_CERT_SHA256=...
+  SAAKSHI_RIDER_CERT_SHA256=<64 hex chars; comma-separate several>
   ```
+  Back up the keystore and its password privately: a rider build signed with any other key fails the verifier's pin.
 - A release build of the verifier fails unless `SAAKSHI_RIDER_CERT_SHA256` is set; Gradle turns it into `BuildConfig.RIDER_CERT_SHA256`. Don't edit `BuildConfig` by hand.
 
 ## 6. Making the Round 2 release
 ```bash
-./gradlew :rider:assembleDemoRelease :check:assembleRelease :sim:assembleRelease
+scripts/release.sh
 ```
-1. Rename to `saakshi-rider-round2.apk`, `saakshi-check-round2.apk`, `payout-sim-round2.apk`.
-2. GitHub → Releases → **Draft a new release** → tag `round2` → attach the three APKs, `demo-ride.csv` and `models-README.txt`.
-3. Paste the judge quick test (below) into the release notes.
-4. Install from the release page on a phone that has never had the app, and run the quick test.
+It builds `:rider:assembleDemoRelease :check:assembleRelease :sim:assembleRelease`, runs `scripts/manifest.sh`, verifies each APK signature with `apksigner` (build-tools 37.0.0), checks that the verifier pins the rider APK's signing certificate, and fills `dist/` (git-ignored):
+
+| `dist/` file | From |
+|---|---|
+| `saakshi-rider-round2.apk` | rider `demoRelease` |
+| `saakshi-check-round2.apk` | check `release` |
+| `payout-sim-round2.apk` | sim `release` |
+| `demo-ride.csv` | `ml/data/sample/demo-ride.csv` |
+| `models-README.txt` | `docs/models.txt` |
+
+Then:
+1. GitHub → Releases → **Draft a new release** → tag `round2` → attach the five files from `dist/`.
+2. Paste the judge quick test (below) into the release notes.
+3. Install from the release page on a phone that has never had the app, and run the quick test.
 
 ## 7. Judge quick test
 Copy this section into the release notes.
@@ -89,4 +98,15 @@ python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 python prepare.py --raw data/raw --out data/windows.npz
 python baseline.py && python train_cnn.py && python export.py && python evaluate.py
+```
+
+## 9. CI
+`.github/workflows/ci.yml` runs on every push and pull request:
+- **android:** JDK 17, SDK platform 37.2 and build-tools 37.0.0, then `./gradlew test`, the dev/demo rider, check and sim debug APKs, `:rider:lintDemoDebug`, and `scripts/manifest.sh` (rider demo/prod and check have no `INTERNET` or `ACCESS_NETWORK_STATE`; rider dev has `INTERNET`). The sherpa-onnx AAR is cached, keyed on its SHA-256.
+- **ml:** Python 3.12 with uv, `ml/requirements.txt` with CPU-only torch, then `pytest ml/tests -q -m "not slow"`.
+
+Run the manifest check locally after a build:
+```bash
+./gradlew :rider:processDevDebugManifest :rider:processDemoDebugManifest :rider:processProdDebugManifest :check:processDebugManifest
+scripts/manifest.sh
 ```

@@ -17,14 +17,15 @@
 
 ### 1. Prototype: GitHub Release
 - **Link:** `https://github.com/Dijo-404/saakshi/releases/tag/round2`
-- **Contents:**
+- **Contents:** the five files `scripts/release.sh` writes to `dist/` (see `setup.md` §6):
   - `saakshi-rider-round2.apk`
   - `saakshi-check-round2.apk`
   - `payout-sim-round2.apk`
-  - `models-README.txt` (where to get model files and how to load them, or a Drive link to a model bundle zip)
+  - `models-README.txt` (a copy of `docs/models.txt`: where to get the model files and how to load them)
   - `demo-ride.csv` (the ride for Replay mode, played at 20×; synthetic and labelled so until a real recording exists)
 - **Release notes** must include: what works, how to install, the five-minute judge test (copy it from `setup.md`), and known limits (including: Play Protect may block a browser install; fallback `adb install`).
-- The APKs are signed with our **release key**, because the verifier pins its certificate digest (see `passport.md`).
+- The APKs are signed with our **release key**, because the verifier pins its certificate digest (see `passport.md`). `scripts/release.sh` refuses to fill `dist/` if a signature fails `apksigner` or the verifier's pin does not match the rider APK.
+- CI (`.github/workflows/ci.yml`) is green on the release commit.
 - Test on at least two phones that are not the dev phone.
 
 ### 2. Demo video: 2–4 min, unlisted YouTube or Drive ("Anyone with the link")
