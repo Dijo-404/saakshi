@@ -53,3 +53,17 @@ data class PassportRow(
     val qr: String,
     val file: String,
 )
+
+@Entity(tableName = "consents")
+data class ConsentRow(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val passportId: String,
+    val action: String,
+    val time: Long,
+    val note: String? = null,
+) {
+    companion object {
+        const val SHOWN_QR = "SHOWN_QR"
+        const val SHARED_FILE = "SHARED_FILE"
+    }
+}

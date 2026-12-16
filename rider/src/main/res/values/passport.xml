@@ -17,4 +17,23 @@
     <string name="passport_band">Stability band</string>
     <string name="passport_generated_in">Made in %1$d ms</string>
     <string name="passport_share">Share full passport</string>
+    <string name="passport_explain_summary">From %2$s to %3$s you typically earned %4$s a week. Active hours a week: %5$d. Weeks covered: %1$d. Days worked: %6$d.</string>
+    <string name="passport_explain_rate">That is %1$s per active hour.</string>
+    <string name="passport_explain_band_a">Your income is steady: it changed by %1$s from week to week (band A).</string>
+    <string name="passport_explain_band_b">Your income is fairly steady: it changed by %1$s from week to week (band B).</string>
+    <string name="passport_explain_band_c">Your income is uneven: it changed by %1$s from week to week (band C).</string>
+    <string name="passport_explain_band_none">There is not enough history yet to rate how steady your income is.</string>
+    <string name="passport_explain_unwitnessed">Weeks with earnings but almost no recorded work: %1$d.</string>
+    <string name="passport_explain_clean">No fake-location or motion problems were found.</string>
+    <string name="passport_explain_flags">Checks found fake-location readings: %1$d, location jumps: %2$d, minutes where motion did not match speed: %3$d.</string>
+    <string name="passport_explained_ai">Explained by on-device AI</string>
+    <string name="passport_explained_standard">Standard explanation</string>
+    <string name="passport_share_with">Who are you sharing with?</string>
+    <string name="passport_share_note">Name, for example a lender (optional)</string>
+    <string name="passport_share_cancel">Cancel</string>
+    <string name="passport_consents">Who saw my passport</string>
+    <string name="passport_consents_empty">Nobody yet.</string>
+    <string name="passport_consent_qr">QR shown</string>
+    <string name="passport_consent_file">File shared</string>
+    <string name="passport_consent_with">With: %1$s</string>
 </resources>

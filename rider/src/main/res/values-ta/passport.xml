@@ -17,4 +17,23 @@
     <string name="passport_band">நிலைத்தன்மை தரம்</string>
     <string name="passport_generated_in">%1$d ms-இல் உருவானது</string>
     <string name="passport_share">முழு பாஸ்போர்ட்டைப் பகிர்</string>
+    <string name="passport_explain_summary">%2$s முதல் %3$s வரை நீங்கள் வாரத்திற்கு வழக்கமாக %4$s சம்பாதித்தீர்கள், சுமார் %5$d மணிநேரம் வேலை செய்தீர்கள். உள்ளடக்கிய வாரங்கள்: %1$d. வேலை செய்த நாட்கள்: %6$d.</string>
+    <string name="passport_explain_rate">அது ஒரு வேலை மணிநேரத்திற்கு %1$s.</string>
+    <string name="passport_explain_band_a">உங்கள் வருமானம் நிலையானது: வாரத்திற்கு வாரம் %1$s மாறியது (தரம் A).</string>
+    <string name="passport_explain_band_b">உங்கள் வருமானம் ஓரளவு நிலையானது: வாரத்திற்கு வாரம் %1$s மாறியது (தரம் B).</string>
+    <string name="passport_explain_band_c">உங்கள் வருமானம் சீரற்றது: வாரத்திற்கு வாரம் %1$s மாறியது (தரம் C).</string>
+    <string name="passport_explain_band_none">உங்கள் வருமானம் எவ்வளவு நிலையானது என மதிப்பிட இன்னும் போதுமான வரலாறு இல்லை.</string>
+    <string name="passport_explain_unwitnessed">பதிவான வேலை கிட்டத்தட்ட இல்லாமல் வருமானம் வந்த வாரங்கள்: %1$d.</string>
+    <string name="passport_explain_clean">போலி இருப்பிடம் அல்லது இயக்கச் சிக்கல் எதுவும் கண்டறியப்படவில்லை.</string>
+    <string name="passport_explain_flags">சோதனை முடிவுகள்: போலி இருப்பிடப் பதிவுகள்: %1$d, இருப்பிடத் தாவல்கள்: %2$d, இயக்கம் வேகத்துடன் பொருந்தாத நிமிடங்கள்: %3$d.</string>
+    <string name="passport_explained_ai">சாதனத்திலுள்ள AI விளக்கியது</string>
+    <string name="passport_explained_standard">நிலையான விளக்கம்</string>
+    <string name="passport_share_with">யாருடன் பகிர்கிறீர்கள்?</string>
+    <string name="passport_share_note">பெயர், உதா. கடன் கொடுப்பவர் (விருப்பம்)</string>
+    <string name="passport_share_cancel">ரத்துசெய்</string>
+    <string name="passport_consents">என் பாஸ்போர்ட்டை யார் பார்த்தார்கள்</string>
+    <string name="passport_consents_empty">இதுவரை யாரும் இல்லை.</string>
+    <string name="passport_consent_qr">QR காட்டப்பட்டது</string>
+    <string name="passport_consent_file">கோப்பு பகிரப்பட்டது</string>
+    <string name="passport_consent_with">யாருடன்: %1$s</string>
 </resources>

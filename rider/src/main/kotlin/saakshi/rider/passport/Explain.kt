@@ -1,0 +1,70 @@
+package saakshi.rider.passport
+
+import saakshi.rider.earnings.Llm
+import saakshi.rider.earnings.rupees
+import saakshi.shared.passport.Payload
+import saakshi.shared.scoring.Band
+
+const val EXPLAIN_TOKENS = 256
+
+private val LANGUAGES = mapOf("en" to "English", "ta" to "Tamil", "hi" to "Hindi")
+private val NUMBER = Regex("""[0-9]+(?:,[0-9]+)*(?:\.[0-9]+)?""")
+
+fun language(tag: String, system: String): String =
+    tag.ifEmpty { system }.substringBefore('-').lowercase().takeIf { it in LANGUAGES } ?: "en"
+
+fun percent(permille: Int): String = "${permille / 10}.${permille % 10}%"
+
+fun meaning(band: Band): String = when (band) {
+    Band.A -> "steady: weekly income changes by less than 25%"
+    Band.B -> "fairly steady: weekly income changes by 25% to 50%"
+    Band.C -> "uneven: weekly income changes by 50% or more"
+    Band.INSUFFICIENT -> "not rated: fewer than 4 weeks of history"
+}
+
+fun facts(p: Payload): String = buildList {
+    val s = p.summary
+    val i = p.integrity
+    add("Period: ${p.period.from} to ${p.period.to}")
+    add("Weeks covered: ${s.weeksCovered}")
+    add("Typical weekly income: ${rupees(s.weeklyIncomeMedianPaise)}")
+    add("Typical active hours a week: ${s.weeklyActiveMinMedian / 60}")
+    add("Earnings per active hour: ${rupees(s.earningsPerActiveHourPaise)}")
+    add("Days worked: ${s.daysWorkedTotal}")
+    add("Week-to-week income variation: ${percent(s.cvPermille)}")
+    add("Stability band: ${s.stabilityBand} (${meaning(s.stabilityBand)})")
+    add("Weeks with earnings but almost no recorded work: ${s.unwitnessedWeeks}")
+    add("Fake-location readings: ${i.mockFixes}; location jumps: ${i.teleports}; minutes where motion did not match speed: ${i.motionMismatchMin}")
+    if (p.demo) add("This is DEMO data, not real earnings")
+}.joinToString("\n") { "- $it" }
+
+fun explainPrompt(p: Payload, lang: String): String = """
+You explain a delivery rider's Income Passport to the rider in simple ${LANGUAGES.getValue(lang)}.
+Write 3 or 4 short sentences.
+Use only the facts below. Do not add, round or calculate any number. Do not give advice.
+Facts:
+${facts(p)}
+Explanation:
+""".trimIndent()
+
+private fun normalise(raw: String): String {
+    var s = raw.replace(",", "")
+    if ('.' in s) s = s.trimEnd('0').trimEnd('.')
+    s = s.trimStart('0')
+    return if (s.isEmpty() || s.startsWith('.')) "0$s" else s
+}
+
+fun numbers(text: String): Set<String>? {
+    if (text.any { Character.getType(it).let { t -> t == Character.OTHER_NUMBER.toInt() || t == Character.LETTER_NUMBER.toInt() } }) return null
+    val ascii = text.map { if (it.isDigit()) '0' + it.digitToInt() else it }.joinToString("")
+    return NUMBER.findAll(ascii).map { normalise(it.value) }.toSet()
+}
+
+fun grounded(reply: String, p: Payload): Boolean {
+    val given = numbers(facts(p)) ?: return false
+    val used = numbers(reply) ?: return false
+    return used.all { it in given }
+}
+
+suspend fun explain(llm: Llm, p: Payload, lang: String): String? =
+    llm.generate(explainPrompt(p, lang), EXPLAIN_TOKENS)?.trim()?.takeIf { it.isNotEmpty() && grounded(it, p) }
