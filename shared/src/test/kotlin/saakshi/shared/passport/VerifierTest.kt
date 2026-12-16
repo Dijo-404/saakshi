@@ -170,8 +170,10 @@ class VerifierTest {
     }
 
     @Test
-    fun softwareRootOfTrustIsTheFallback() {
-        assertEquals(Status.VALID, attested(chain(Certs.keyDescription(teeRoot = null, softwareRoot = Certs.rootOfTrust()))).status)
+    fun softwareRootOfTrustIsIgnored() {
+        val verdict = attested(chain(Certs.keyDescription(teeRoot = null, softwareRoot = Certs.rootOfTrust())))
+        assertEquals(Status.INVALID, verdict.status)
+        assertEquals(Reason.BOOT_STATE, verdict.reason)
     }
 
     @Test

@@ -166,6 +166,8 @@ private fun Delete(graph: Graph) {
                             graph.store.wipe()
                             graph.signer.reset()
                             graph.prefs.wipe()
+                            graph.app.cacheDir.resolve("share").deleteRecursively()
+                            graph.app.filesDir.resolve("logs").deleteRecursively()
                         }
                         done = true
                     }

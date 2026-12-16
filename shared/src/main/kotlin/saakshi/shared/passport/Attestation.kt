@@ -23,7 +23,7 @@ internal object Attestation {
         val software = fields[6].children()
         val tee = fields[7].children()
         val appId = tagged(software + tee, APPLICATION_ID)?.let { Der.one(it.content).children() }
-        val root = (tagged(tee, ROOT_OF_TRUST) ?: tagged(software, ROOT_OF_TRUST))?.children()
+        val root = tagged(tee, ROOT_OF_TRUST)?.children()
         return KeyDescription(
             securityLevel = fields[1].int().toInt(),
             keySecurityLevel = fields[3].int().toInt(),
