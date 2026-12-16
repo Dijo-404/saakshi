@@ -57,6 +57,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import saakshi.rider.ui.openSettings
 import saakshi.rider.BuildConfig
 import saakshi.rider.Graph
 import saakshi.rider.R
@@ -211,7 +212,7 @@ private fun Access() {
                 fontWeight = FontWeight.Bold,
             )
             if (!on) {
-                Button({ context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }, Modifier.fillMaxWidth()) {
+                Button({ context.openSettings(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS) }, Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.earnings_allow_access))
                 }
                 if (Build.VERSION.SDK_INT >= 33) {

@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import saakshi.rider.ui.openSettings
 import saakshi.rider.Graph
 import saakshi.rider.R
 import saakshi.rider.settings.Language
@@ -158,7 +159,7 @@ private fun Access(next: () -> Unit) {
                 ) { Text(stringResource(R.string.onboarding_app_info)) }
             }
         },
-    ) { context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
+    ) { context.openSettings(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS) }
 }
 
 @Composable
