@@ -42,3 +42,6 @@ __pycache__/
 # Secrets
 .env
 *.env
+
+# Agent worktrees
+.claude/worktrees/
