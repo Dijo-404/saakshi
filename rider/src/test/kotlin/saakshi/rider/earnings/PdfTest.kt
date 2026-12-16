@@ -14,9 +14,10 @@ import java.io.File
 import java.time.LocalDate
 
 class PdfTest {
-    private val entries = PDDocument.load(File("../samples/statement.pdf")).use { doc ->
-        Statement.parse(PDFTextStripper().apply { sortByPosition = true }.getText(doc))
+    private val text = PDDocument.load(File("../samples/statement.pdf")).use { doc ->
+        PDFTextStripper().apply { sortByPosition = true }.getText(doc)
     }
+    private val entries = Statement.parse(text)
 
     @Test
     fun sampleStatementKeepsOnlyPlatformRows() {
@@ -41,10 +42,27 @@ class PdfTest {
 
     @Test
     fun pendingRowsHideNarrationAndDedupe() {
-        val rows = pendingRows(entries + entries.first())
-        assertTrue(rows.all { it.status == PayoutRow.PENDING && it.sourcePkg == STATEMENT_SOURCE && !it.demo && !it.manual })
+        val demo = SAMPLE_MARKER in text
+        assertTrue(demo)
+        val rows = pendingRows(entries + entries.first(), demo)
+        assertTrue(rows.all { it.status == PayoutRow.PENDING && it.sourcePkg == STATEMENT_SOURCE && it.demo && !it.manual })
+        assertFalse(pendingRows(entries, false).any { it.demo })
         assertEquals(rows.size, rows.map { it.dedupe }.toSet().size)
-        assertEquals(rows.map { it.dedupe }, pendingRows(entries + entries.first()).map { it.dedupe })
+        assertEquals(rows.map { it.dedupe }, pendingRows(entries + entries.first(), demo).map { it.dedupe })
         assertFalse(rows.any { row -> entries.any { it.description in row.dedupe } })
+    }
+
+    @Test
+    fun marksAmountsAlreadyRecordedElsewhere() {
+        val day = 86_400_000L
+        val e = entries[9]
+        fun row(time: Long, paise: Long = e.amountPaise, source: String = "com.quickbite", status: String = PayoutRow.CONFIRMED) =
+            PayoutRow(time = time, amountPaise = paise, kind = "PAYOUT", sourcePkg = source, status = status, dedupe = "$time|$source|$status")
+        assertEquals(setOf(9), recorded(entries, listOf(row(e.time - day))))
+        assertEquals(setOf(9), recorded(entries, listOf(row(e.time + day, status = PayoutRow.PENDING))))
+        assertEquals(emptySet<Int>(), recorded(entries, listOf(row(e.time + 2 * day))))
+        assertEquals(emptySet<Int>(), recorded(entries, listOf(row(e.time, paise = e.amountPaise + 1))))
+        assertEquals(emptySet<Int>(), recorded(entries, listOf(row(e.time, status = PayoutRow.REJECTED))))
+        assertEquals(emptySet<Int>(), recorded(entries, listOf(row(e.time, source = STATEMENT_SOURCE))))
     }
 }

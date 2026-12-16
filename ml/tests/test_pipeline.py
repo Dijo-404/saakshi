@@ -1,8 +1,11 @@
+import json
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 
+import pipeline as pl
 from models import data
 from pipeline import coverage, digest
 
@@ -48,3 +51,31 @@ def test_synthetic_end_to_end_then_cached(cfg):
     assert again.returncode == 0
     for stage in ("synth", "prepare", "baseline", "train", "export", "evaluate"):
         assert f"[{stage}] cached" in again.stdout
+
+
+@pytest.mark.parametrize("f1, installs", [(0.5, False), (0.95, True)])
+def test_install_runs_only_after_gates_pass(cfg, windows, monkeypatch, f1, installs):
+    c = data.config(cfg)
+    data.path(c, "raw").mkdir()
+    calls = {}
+
+    def stage(self, name, cmd, key, outputs):
+        calls[name] = cmd
+        if name == "evaluate":
+            run = Path(cmd[cmd.index("--run") + 1])
+            run.mkdir(parents=True)
+            (run / "evaluation.json").write_text(json.dumps({"models": {"GBT": {"macro_f1": 0.9}, "LiteRT int8 (shipped)": {"macro_f1": f1}}}))
+
+    monkeypatch.setattr(pl.Runner, "stage", stage)
+    monkeypatch.setattr(pl, "coverage", lambda d, cfg: [])
+    monkeypatch.setattr(data, "synthetic", lambda d: False)
+    monkeypatch.setattr(sys, "argv", ["pipeline.py", "--config", str(cfg), "--install"])
+    if installs:
+        pl.main()
+    else:
+        with pytest.raises(SystemExit, match="gates check failed"):
+            pl.main()
+    assert "--install" not in calls["export"]
+    assert ("install" in calls) == installs
+    if installs:
+        assert calls["install"][0] == "export.py" and "--install" in calls["install"]

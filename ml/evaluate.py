@@ -69,15 +69,19 @@ def end_to_end(d: dict[str, np.ndarray], test: np.ndarray, pred: np.ndarray, vot
 
 
 def evaluate(cfg: dict, d: dict[str, np.ndarray], run: Path, shipped: Path) -> dict:
+    trained = json.loads((run / "metrics.json").read_text())
+    exported = json.loads((shipped.parent / "export.json").read_text())
+    if exported["run_id"] != trained["run_id"]:
+        raise SystemExit(f"{shipped.parent} holds run {exported['run_id']}, not {trained['run_id']}; run export.py --run {run} first")
     s = cfg["split"]
     idx = data.split(d, s["test_person"], s["val_fraction"], cfg["seed"])
-    trained = json.loads((run / "metrics.json").read_text())
     norm = json.loads((run / "norm.json").read_text())
     model = Net(len(data.LABELS), trained["cnn"]["dropout"])
     model.load_state_dict(torch.load(run / "model.pt", weights_only=True))
     xtest = standardise(d["X"][idx["test"]], np.array(norm["mean"], np.float32), np.array(norm["std"], np.float32))
-    exported = json.loads((shipped.parent / "export.json").read_text())
-    shipped_pred = lite.logits(shipped, xtest).argmax(1)
+    ship_norm = json.loads((shipped.parent / "norm.json").read_text())
+    xship = standardise(d["X"][idx["test"]], np.array(ship_norm["mean"], np.float32), np.array(ship_norm["std"], np.float32))
+    shipped_pred = lite.logits(shipped, xship).argmax(1)
     preds = {
         "GBT": baseline.predict(d, idx, cfg)["test"],
         "CNN float32 (torch)": predict(model, xtest),

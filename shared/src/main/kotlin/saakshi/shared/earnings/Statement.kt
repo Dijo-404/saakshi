@@ -13,8 +13,8 @@ object Statement {
     private val NOON = LocalTime.of(12, 0)
     private val MONTHS = listOf("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")
 
-    private val date = Regex("""^(\d{1,2})[/.\- ](\d{1,2}|[A-Za-z]{3})[/.\- ](\d{4}|\d{2})(?!\d)\s*""")
-    private val money = Regex("""(?<![\d,.])(\d+(?:,\d{2,3})*\.\d{2})(?!\.?\d)(?:\s*\(?(cr|dr)\)?(?!\p{L}))?""", RegexOption.IGNORE_CASE)
+    private val date = Regex("""^(\d{1,2})([/.\- ])(\d{1,2}|[A-Za-z]{3})\2(\d{4}|\d{2})(?!\d)\s*""")
+    private val money = Regex("""(?<![\d,]|\d\.)(\d+(?:,\d{2,3})*\.\d{2})(?!\.?\d)(?:\s*\(?(cr|dr)\)?(?!\p{L}))?""", RegexOption.IGNORE_CASE)
     private val space = Regex("\\s+")
     private val balance = Regex("""(?<!\p{L})balance(?!\p{L})""", RegexOption.IGNORE_CASE)
 
@@ -84,7 +84,7 @@ object Statement {
     private fun signed(a: Amount) = if (a.credit == false) -a.paise else a.paise
 
     private fun day(m: MatchResult): LocalDate? {
-        val (d, mon, y) = m.destructured
+        val (d, _, mon, y) = m.destructured
         val month = mon.toIntOrNull() ?: (MONTHS.indexOf(mon.lowercase(Locale.ROOT)) + 1)
         val year = y.toInt().let { if (y.length == 2) 2000 + it else it }
         return runCatching { LocalDate.of(year, month, d.toInt()) }.getOrNull()

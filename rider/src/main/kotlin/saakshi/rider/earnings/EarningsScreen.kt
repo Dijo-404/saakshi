@@ -91,12 +91,12 @@ fun EarningsScreen(graph: Graph) {
     var adding by remember { mutableStateOf(false) }
     var reading by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
-    var found by remember { mutableStateOf<List<StatementEntry>?>(null) }
+    var found by remember { mutableStateOf<Pair<List<StatementEntry>, Boolean>?>(null) }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         reading = true
         scope.launch {
-            runCatching { withContext(Dispatchers.Default) { Statement.parse(pdfText(context, uri)) } }
+            runCatching { pdfText(context, uri).let { withContext(Dispatchers.Default) { Statement.parse(it) } to (SAMPLE_MARKER in it) } }
                 .onSuccess { found = it }
                 .onFailure { failed = true }
             reading = false
@@ -155,10 +155,12 @@ fun EarningsScreen(graph: Graph) {
         }
     }
 
-    found?.let { entries ->
-        Found(entries, onDismiss = { found = null }) {
+    found?.let { (entries, demo) ->
+        val known = remember(entries, rows) { recorded(entries, rows) }
+        Found(entries, known, onDismiss = { found = null }) {
             found = null
-            scope.launch(Dispatchers.IO) { graph.store.addPayouts(pendingRows(entries)) }
+            val fresh = entries.filterIndexed { i, _ -> i !in known }
+            scope.launch(Dispatchers.IO) { graph.store.addPayouts(pendingRows(fresh, demo)) }
         }
     }
 
@@ -247,11 +249,11 @@ private fun Entry(row: PayoutRow, actions: @Composable () -> Unit = {}) {
 }
 
 @Composable
-private fun Found(entries: List<StatementEntry>, onDismiss: () -> Unit, onAdd: () -> Unit) {
+private fun Found(entries: List<StatementEntry>, known: Set<Int>, onDismiss: () -> Unit, onAdd: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            if (entries.isNotEmpty()) TextButton(onAdd) { Text(stringResource(R.string.earnings_import_add)) }
+            if (entries.size > known.size) TextButton(onAdd) { Text(stringResource(R.string.earnings_import_add)) }
         },
         dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.earnings_cancel)) } },
         title = { Text(stringResource(R.string.earnings_import_title)) },
@@ -261,11 +263,18 @@ private fun Found(entries: List<StatementEntry>, onDismiss: () -> Unit, onAdd: (
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(stringResource(if (entries.isEmpty()) R.string.earnings_import_none else R.string.earnings_import_hint))
-                entries.forEach { e ->
+                entries.forEachIndexed { i, e ->
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Column(Modifier.weight(1f)) {
                             Text(stringResource(kindLabel(e.kind)), fontWeight = FontWeight.Bold)
                             Text("${DATE.format(Instant.ofEpochMilli(e.time))} · ${e.description}", style = MaterialTheme.typography.bodySmall)
+                            if (i in known) {
+                                Text(
+                                    stringResource(R.string.earnings_import_recorded),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = MaterialTheme.typography.bodySmall,
+                                )
+                            }
                         }
                         Text(rupees(if (e.kind == PayoutKind.DEDUCTION) -e.amountPaise else e.amountPaise))
                     }

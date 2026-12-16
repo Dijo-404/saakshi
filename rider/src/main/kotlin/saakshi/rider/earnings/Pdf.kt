@@ -10,9 +10,13 @@ import kotlinx.coroutines.withContext
 import saakshi.rider.data.PayoutRow
 import saakshi.shared.earnings.StatementEntry
 import saakshi.shared.passport.Crypto
+import saakshi.shared.time.Ist
 import java.io.IOException
+import java.time.temporal.ChronoUnit
+import kotlin.math.abs
 
 const val STATEMENT_SOURCE = "statement"
+const val SAMPLE_MARKER = "Not a real account"
 
 suspend fun pdfText(context: Context, uri: Uri): String = withContext(Dispatchers.IO) {
     PDFBoxResourceLoader.init(context)
@@ -21,7 +25,7 @@ suspend fun pdfText(context: Context, uri: Uri): String = withContext(Dispatcher
 }
 
 // The narration never leaves this function: rows keep only its hash, numbered so identical rows on one day stay distinct.
-fun pendingRows(entries: List<StatementEntry>): List<PayoutRow> {
+fun pendingRows(entries: List<StatementEntry>, demo: Boolean): List<PayoutRow> {
     val seen = HashMap<String, Int>()
     return entries.map { e ->
         val hash = Crypto.sha256(e.description.toByteArray()).joinToString("") { "%02x".format(it) }
@@ -34,6 +38,16 @@ fun pendingRows(entries: List<StatementEntry>): List<PayoutRow> {
             sourcePkg = STATEMENT_SOURCE,
             status = PayoutRow.PENDING,
             dedupe = "$key|$n",
+            demo = demo,
         )
+    }
+}
+
+// A statement books money a day either side of the notification, so the same amount nearby is the same payout.
+fun recorded(entries: List<StatementEntry>, rows: List<PayoutRow>): Set<Int> = entries.indices.filterTo(HashSet()) { i ->
+    val day = Ist.date(entries[i].time)
+    rows.any {
+        it.sourcePkg != STATEMENT_SOURCE && it.status != PayoutRow.REJECTED && it.amountPaise == entries[i].amountPaise &&
+            abs(ChronoUnit.DAYS.between(day, Ist.date(it.time))) <= 1
     }
 }

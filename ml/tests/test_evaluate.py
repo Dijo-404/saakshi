@@ -1,6 +1,9 @@
-import numpy as np
+import json
 
-from evaluate import END, START, write_report
+import numpy as np
+import pytest
+
+from evaluate import END, START, evaluate, write_report
 from models.metrics import minutes, plot_confusion, smooth, summary
 
 
@@ -45,3 +48,10 @@ def test_confusion_png(tmp_path):
     out = tmp_path / "cm.png"
     plot_confusion([[3, 1, 0], [0, 2, 0], [1, 0, 1]], "test", out)
     assert out.read_bytes()[:4] == b"\x89PNG"
+
+
+def test_refuses_an_export_from_another_run(tmp_path):
+    (tmp_path / "metrics.json").write_text(json.dumps({"run_id": "aaa"}))
+    (tmp_path / "export.json").write_text(json.dumps({"run_id": "bbb"}))
+    with pytest.raises(SystemExit, match="holds run bbb, not aaa"):
+        evaluate({}, {}, tmp_path, tmp_path / "activity_v1.tflite")

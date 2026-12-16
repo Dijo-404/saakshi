@@ -4,7 +4,7 @@ Specs: `docs/ml.md`. All commands run from `ml/`. Settings, hyperparameters and 
 
 ```bash
 uv venv --python 3.12 .venv && source .venv/bin/activate
-uv pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+uv pip install --torch-backend cpu -r requirements.txt
 python -m pytest tests -q
 
 # Daily coverage check against the data targets (raw logs in data/raw/)

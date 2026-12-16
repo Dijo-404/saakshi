@@ -43,6 +43,7 @@
     <string name="earnings_import_hint">Only platform payouts, incentives, tips and deductions are listed. They are added as pending for you to confirm, and the narration text is not saved.</string>
     <string name="earnings_import_none">No platform payouts found in this statement.</string>
     <string name="earnings_import_add">Add as pending</string>
+    <string name="earnings_import_recorded">Already recorded, will not be added</string>
     <string name="earnings_import_failed">Couldn\'t read this PDF. Password-protected statements are not supported yet.</string>
     <string name="earnings_statement">Bank statement</string>
     <string name="earnings_close">Close</string>

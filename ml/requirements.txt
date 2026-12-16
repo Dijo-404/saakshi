@@ -1,5 +1,5 @@
 # Pinned to the team venv (Python 3.12). torch is the CPU build:
-# uv pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+# uv pip install --torch-backend cpu -r requirements.txt
 ai-edge-litert==2.4.1
 lightgbm==4.7.0
 litert-quantizer==0.12.0

@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-sdk=${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$(sed -n 's/^sdk\.dir=//p' local.properties 2>/dev/null)}}
+sdk=${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$(sed -n 's/^sdk\.dir=//p' local.properties 2>/dev/null || true)}}
 apksigner=$sdk/build-tools/37.0.0/apksigner
 [[ -x $apksigner ]] || { echo "apksigner not found at $apksigner: set ANDROID_HOME and install build-tools;37.0.0" >&2; exit 1; }
 

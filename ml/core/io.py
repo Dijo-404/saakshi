@@ -74,6 +74,8 @@ def read(path: Path) -> Rows:
     elif bad:
         warnings.append(f"dropped {bad} malformed rows")
     df, t, imu = df[ok], t[ok].astype(np.int64), imu[ok].astype(np.float32)
+    if not len(t):
+        raise Invalid(problems or ["no valid rows"])
     order = np.argsort(t, kind="stable")
     if np.any(np.diff(t) < 0):
         warnings.append("rows out of time order; sorted")

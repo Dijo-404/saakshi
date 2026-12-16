@@ -1,4 +1,4 @@
-"""One command for the activity model: [synth] -> prepare -> coverage -> baseline -> train -> export -> evaluate -> gates.
+"""One command for the activity model: [synth] -> prepare -> coverage -> baseline -> train -> export -> evaluate -> gates -> [install].
 
 Each stage is skipped when the hash of its inputs (files, code, config section) matches its last successful run.
 Exits non-zero on any failed stage or check. Coverage targets and the F1 gate only warn on synthetic data.
@@ -130,20 +130,19 @@ def main() -> None:
         return r.finish()
 
     split = {k: cfg[k] for k in ("seed", "split")}
-    run_id = digest([windows, *code("train_cnn.py", "models")], split | {"cnn": cfg["cnn"]})[:12]
+    run_id = digest([windows, *code("train_cnn.py", "models", "core")], split | {"cnn": cfg["cnn"]})[:12]
     run = data.path(cfg, "runs") / run_id
     trained = [run / f for f in ("model.pt", "norm.json", "metrics.json")]
     r.stage("baseline", mine("baseline.py", "--windows", str(windows), "--out", str(run / "baseline.json")),
-            digest([windows, *code("baseline.py", "models")], split | {"baseline": cfg["baseline"]}), [run / "baseline.json"])
+            digest([windows, *code("baseline.py", "models", "core")], split | {"baseline": cfg["baseline"]}), [run / "baseline.json"])
     r.stage("train", mine("train_cnn.py", "--windows", str(windows), "--run-id", run_id, *(["--synthetic"] if synthetic else [])),
             run_id, trained)
     out = data.path(cfg, "export")
-    install = [f for f, on in (("--install", args.install), ("--allow-synthetic", args.allow_synthetic)) if on]
-    r.stage("export", mine("export.py", "--run", str(run), "--windows", str(windows), *install),
-            digest([run / "model.pt", run / "norm.json", *code("export.py", "models")], {"export": cfg["export"], "install": install}),
+    r.stage("export", mine("export.py", "--run", str(run), "--windows", str(windows)),
+            digest([run / "model.pt", run / "norm.json", *code("export.py", "models")], {"export": cfg["export"]}),
             [out / f"activity_v{cfg['export']['version']}.tflite", out / "norm.json", out / "labels.json", out / "export.json"])
     r.stage("evaluate", mine("evaluate.py", "--run", str(run), "--windows", str(windows)),
-            digest([windows, *trained, out, *code("evaluate.py", "baseline.py", "models")], {k: cfg[k] for k in ("seed", "split", "baseline", "cnn", "evaluate")}),
+            digest([windows, *trained, out, *code("evaluate.py", "baseline.py", "models", "core")], {k: cfg[k] for k in ("seed", "split", "baseline", "cnn", "evaluate")}),
             [run / "evaluation.json", data.path(cfg, "report")])
 
     result = json.loads((run / "evaluation.json").read_text())
@@ -154,6 +153,12 @@ def main() -> None:
         (shipped["macro_f1"] >= gate, False, f"shipped model test macro F1 {shipped['macro_f1']:.3f} (gate {gate})"),
         (shipped["macro_f1"] >= gbt, False, f"shipped model vs GBT baseline: {shipped['macro_f1']:.3f} vs {gbt:.3f}"),
     ], synthetic)
+    if args.install:
+        flags = ["--install", *(["--allow-synthetic"] if args.allow_synthetic else [])]
+        dest = data.path(cfg, "install")
+        r.stage("install", mine("export.py", "--run", str(run), "--windows", str(windows), *flags),
+                digest([run / "model.pt", run / "norm.json", *code("export.py", "models")], {"export": cfg["export"], "install": flags}),
+                [dest / f"activity_v{cfg['export']['version']}.tflite", dest / "norm.json", dest / "labels.json"])
     r.finish()
 
 

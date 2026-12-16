@@ -88,6 +88,8 @@ class ExplainTest {
             "௧௨ வாரங்களில் நீங்கள் ₹௫,௪௦௦ சம்பாதித்தீர்கள்.",
             "आपने हर हफ़्ते ₹५४०० कमाए।",
             "Your income is fairly steady.",
+            "Your phone often shows money arriving every week.",
+            "आपकी कमाई दोनों हफ़्तों में एकदम स्थिर रही।",
         ).forEach { assertTrue(it, grounded(it, payload)) }
     }
 
@@ -104,6 +106,13 @@ class ExplainTest {
             "आपने १४ हफ़्ते काम किया।",
             "௰ வாரங்கள்.",
             "About ½ of your weeks.",
+            "You could get five thousand rupees.",
+            "That is about ₹5k.",
+            "Over 12 weeks you earned ₹120k.",
+            "Two lakh in a year.",
+            "पाँच हज़ार रुपये।",
+            "पाँच \u0939\u095B\u093E\u0930 रुपये।",
+            "ஐந்து ஆயிரம் ரூபாய்.",
         ).forEach { assertFalse(it, grounded(it, payload)) }
     }
 

@@ -1,5 +1,6 @@
 package saakshi.shared.earnings
 
+import java.time.LocalDate
 import java.time.ZonedDateTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -83,5 +84,17 @@ class StatementTest {
         val entry = Statement.parse("17/11/2026 QUICKBITE PARTNER PAYOUT 1,240.50 Cr").single()
         assertEquals(ZonedDateTime.of(2026, 11, 17, 12, 0, 0, 0, Ist.ZONE).toInstant().toEpochMilli(), entry.time)
         assertEquals(124_050L, entry.amountPaise)
+    }
+
+    @Test
+    fun leadingSerialNumberIsNotADate() {
+        val entries = Statement.parse("1 01/12/2026 QUICKBITE PARTNER PAYOUT 1,240.50 Cr")
+        assertTrue(entries.all { Ist.date(it.time) == LocalDate.of(2026, 12, 1) })
+    }
+
+    @Test
+    fun readsAmountAfterRupeePrefix() {
+        val entry = Statement.parse("17/11/2026 QUICKBITE PARTNER PAYOUT Rs.1,240.50").single()
+        assertEquals(PayoutKind.PAYOUT to 124_050L, entry.kind to entry.amountPaise)
     }
 }

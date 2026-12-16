@@ -89,3 +89,11 @@ def test_load_dir_skips_and_reports_bad_files(tmp_path):
     sessions, errors = io.load_dir(tmp_path)
     assert [s.name for s in sessions] == ["test-phone_20261216_100000"]
     assert sorted(errors) == ["junk_20261216_120000.csv", "other_20261216_110000.csv"]
+
+
+def test_load_dir_reports_a_file_with_only_garbage_rows(tmp_path):
+    session(tmp_path)
+    session(tmp_path, ["x,y,z"] * 50, name="garbage_20261216_130000")
+    sessions, errors = io.load_dir(tmp_path)
+    assert [s.name for s in sessions] == ["test-phone_20261216_100000"]
+    assert errors == {"garbage_20261216_130000.csv": ["50 of 50 rows malformed (limit 1%)"]}

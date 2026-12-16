@@ -43,6 +43,7 @@
     <string name="earnings_import_hint">தள வருமானம், ஊக்கத்தொகை, டிப் மற்றும் கழிவுகள் மட்டும் காட்டப்படும். நீங்கள் உறுதிசெய்ய இவை நிலுவையில் சேர்க்கப்படும்; விவர உரை சேமிக்கப்படாது.</string>
     <string name="earnings_import_none">இந்த அறிக்கையில் தள வருமானம் எதுவும் இல்லை.</string>
     <string name="earnings_import_add">நிலுவையில் சேர்</string>
+    <string name="earnings_import_recorded">ஏற்கனவே பதிவாகியுள்ளது, சேர்க்கப்படாது</string>
     <string name="earnings_import_failed">இந்த PDF-ஐப் படிக்க முடியவில்லை. கடவுச்சொல் உள்ள அறிக்கைகள் இன்னும் ஆதரிக்கப்படவில்லை.</string>
     <string name="earnings_statement">வங்கி அறிக்கை</string>
     <string name="earnings_close">மூடு</string>

@@ -4,11 +4,20 @@ import saakshi.rider.earnings.Llm
 import saakshi.rider.earnings.rupees
 import saakshi.shared.passport.Payload
 import saakshi.shared.scoring.Band
+import java.text.Normalizer
 
 const val EXPLAIN_TOKENS = 256
 
 private val LANGUAGES = mapOf("en" to "English", "ta" to "Tamil", "hi" to "Hindi")
 private val NUMBER = Regex("""[0-9]+(?:,[0-9]+)*(?:\.[0-9]+)?""")
+private val NUMBER_WORD = Regex(
+    "(?<!\\p{L})(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|" +
+        "seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|lakh|lac|crore|million)" +
+        "s?(?!\\p{L})|\\p{Nd}\\s?k(?!\\p{L})" +
+        "|(?<![\\p{L}\\p{M}])(?:शून्य|एक|दो|तीन|चार|पांच|पाँच|छह|सात|आठ|नौ|दस|सौ)(?![\\p{L}\\p{M}])|हजार|लाख|करोड" +
+        "|ஒன்று|இரண்டு|மூன்று|நான்கு|ஐந்து|ஆறு|ஏழு|எட்டு|ஒன்பது|பத்து|நூறு|ஆயிரம்|லட்சம்|கோடி",
+    RegexOption.IGNORE_CASE,
+)
 
 fun language(tag: String, system: String): String =
     tag.ifEmpty { system }.substringBefore('-').lowercase().takeIf { it in LANGUAGES } ?: "en"
@@ -60,7 +69,9 @@ fun numbers(text: String): Set<String>? {
     return NUMBER.findAll(ascii).map { normalise(it.value) }.toSet()
 }
 
+// Nukta stripped so हज़ार and करोड़ match however they are encoded.
 fun grounded(reply: String, p: Payload): Boolean {
+    if (NUMBER_WORD.containsMatchIn(Normalizer.normalize(reply, Normalizer.Form.NFC).replace("\u093C", ""))) return false
     val given = numbers(facts(p)) ?: return false
     val used = numbers(reply) ?: return false
     return used.all { it in given }
