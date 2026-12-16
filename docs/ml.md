@@ -74,18 +74,25 @@ GlobalAvgPool → Dropout(0.3) → Linear(64→3)
 ```
 - Per-channel standardisation; save the means and stds into `ml/export/norm.json` (the app applies the same).
 - **Augmentation:** a random 3D rotation applied to the (ax, ay, az) and (gx, gy, gz) triplets together (makes it orientation-invariant); Gaussian jitter σ = 0.05; magnitude scaling 0.9–1.1; time shift.
-- Class weights for imbalance. AdamW, lr 1e-3, cosine decay, 40 epochs, early stopping on val macro F1.
+- Class weights for imbalance. AdamW, lr 1e-3, cosine decay, 40 epochs, early stopping on val macro F1 (val loss breaks ties). Fixed seeds and deterministic algorithms; every hyperparameter is in `ml/config.json`.
+- Each run writes `model.pt`, `norm.json` and `metrics.json` to `ml/runs/<run-id>/`.
 
 ### 5.3 Export (`ml/export.py`)
-- PyTorch → LiteRT with **AI Edge Torch** (`ai_edge_torch.convert`). Post-training **int8** quantisation with ~500 representative training windows.
-- Check that the int8 model's val macro F1 is within 0.02 of float32. If not, ship float16.
-- Output: `activity_v{N}.tflite`, `norm.json`, `labels.json` → `rider/src/main/assets/models/`. This model is small (< 200 KB), is committed to git and ships inside the APK.
+- PyTorch → float32 LiteRT with **litert-torch** (`litert_torch.convert`, formerly AI Edge Torch). The float32 model must match torch (max logit difference ≤ 1e-3, argmax agreement ≥ 0.98 on val).
+- Post-training **int8** (static, ~500 representative training windows) with **litert-quantizer**, keeping float32 input and output. litert-torch's own PT2E int8 path makes the input and output int8, which `Cnn.kt` cannot feed.
+- Every model is checked with the LiteRT interpreter: one float32 input `[1, 8, 125]` (already standardised), one float32 output `[1, 3]`.
+- Ship int8 if its val macro F1 is within 0.02 of float32, else float32. `export/export.json` records which.
+- Output: `activity_v{N}.tflite`, `norm.json`, `labels.json` → `ml/export/`. `--install` copies them to `rider/src/main/assets/models/` and refuses a model trained on synthetic data unless `--allow-synthetic`. This model is small (< 200 KB), is committed to git and ships inside the APK.
+
+### 5.4 Pipeline (`ml/pipeline.py`)
+One command: `synth` (only with `--synthetic`) → `prepare` → coverage check → `baseline` → `train` → `export` → `evaluate` → gates. A stage is skipped when the hash of its inputs, code and config section is unchanged. It exits non-zero when a stage fails, a class has too few windows in a split, or (on real data only) a §3 coverage target is short, the shipped model's test macro F1 is below 0.85, or the shipped model scores below the GBT. `--coverage` stops after the coverage check (the daily check).
 
 ## 6. Evaluation (`ml/evaluate.py`) → `ml/REPORT.md`
-- Macro F1, per-class precision and recall, a confusion matrix (PNG), for the GBT and the CNN (float and int8).
-- Leave-one-person-out results for each person, plus the mean.
-- On-device latency per window (from the HUD), per accelerator (NPU/GPU/CPU).
-- **End-to-end:** on one recorded test ride, compare the predicted shift timeline with the labels (minutes of RIDING / WAITING / DROP_OFF).
+- Macro F1, per-class precision and recall, a confusion matrix (PNG in `ml/figures/`), for the GBT, the float CNN and the shipped LiteRT model, on the held-out person.
+- Leave-one-person-out results for each person, plus the mean (GBT and CNN retrained per fold).
+- **End-to-end:** on the longest held-out session, minutes per motion class: labelled, predicted, and predicted after the 5-window majority vote the app's `Smoother` uses.
+- The generated part of `REPORT.md` sits between `<!-- generated:start -->` and `<!-- generated:end -->`. The on-device table below it (latency per accelerator from the HUD, parser accuracy, LLM tokens/s, battery) is filled in by hand and survives regeneration.
+- A report from synthetic data carries a SYNTHETIC banner.
 
 ## 7. Replay sample
 Pick one clean 15–20 min session (ride, walk, wait, ride) and save it as `ml/data/sample/demo-ride.csv`. Ship the same file in the Release for judges.
@@ -96,5 +103,5 @@ Pick one clean 15–20 min session (ride, walk, wait, ride) and save it as `ml/d
 
 ## 8. LLM parser evaluation
 - `samples/notifications.json` has inputs and the expected JSON.
-- Run each through the regex path and the LLM path on-device (an instrumented test). Report: accuracy per path, % handled by regex, LLM median latency, tokens/s.
+- Run each through the regex path and the LLM path on-device (an instrumented test). Report: accuracy per path, % handled by regex, LLM median latency, tokens/s. Enter them in the on-device table of `ml/REPORT.md`.
 - Prompt and schema are in `samples/README.md`.

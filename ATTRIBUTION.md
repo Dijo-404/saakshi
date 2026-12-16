@@ -17,7 +17,7 @@ Open-source libraries and models used in Saakshi. Add a row in the same commit t
 | ZXing core | QR generation | Apache 2.0 | https://github.com/zxing/zxing |
 | JUnit 4 | Unit tests | EPL 1.0 | https://junit.org/junit4/ |
 | PyTorch | Model training | BSD-3-Clause | https://pytorch.org |
-| AI Edge Torch | PyTorch → LiteRT export | Apache 2.0 | https://github.com/google-ai-edge/ai-edge-torch |
+| litert-torch (formerly AI Edge Torch), litert-quantizer, ai-edge-litert | PyTorch → LiteRT export, int8 quantisation, export checks | Apache 2.0 | https://github.com/google-ai-edge/litert-torch |
 | scikit-learn, LightGBM, NumPy, pandas, Matplotlib | Baseline, data prep, plots | BSD / MIT / PSF-style | — |
 
 Attestation KeyDescription parsing uses a small hand-written DER reader in `shared` (no Bouncy Castle).
