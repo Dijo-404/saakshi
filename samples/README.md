@@ -6,36 +6,37 @@
 ```json
 { "kind": "PAYOUT | INCENTIVE | TIP | DEDUCTION | NONE", "amountPaise": 0 }
 ```
-- `amountPaise` is an integer (₹52.5 → 5250). It is 0 when `kind` is NONE.
-- Anything else → reject and treat as NONE.
+- `amountPaise` is an integer (₹52.5 → 5250): whole × 100 + the fraction padded to 2 digits.
+- Valid: NONE ⇔ `amountPaise` 0; otherwise 0 < `amountPaise` ≤ 5,000,000. Anything else → reject and treat as NONE.
 
 ## Regex fast path (`shared/earnings/RegexParser.kt`)
-1. Normalise: NFKC; Devanagari and Tamil digits → ASCII; remove commas inside numbers.
-2. Amount pattern: `(?:₹|rs\.?|inr|rupees?)\s*(\d+(?:\.\d{1,2})?)` or `(\d+(?:\.\d{1,2})?)\s*(?:rupees?|/-)` (case-insensitive).
-3. Kind keywords (en/hi/ta lists in `shared/earnings/keywords.json`):
-   - DEDUCTION: deducted, penalty, fee, reversed, कटौती, கழிக்கப்பட்ட
-   - TIP: tip, टिप
-   - INCENTIVE: bonus, incentive, allowance, बोनस, प्रोत्साहन, ஊக்கத்தொகை
-   - PAYOUT: credited, earned, earning, payout, settlement, received, जमा, வரவு
-   - NONE traps: "to earn", "up to", "only N more", "apply", "accept", "to be deposited", "per order till"
-4. **Confident** = exactly one amount + exactly one kind group + no trap phrase. Otherwise → LLM.
+1. Input = `NFKC(title) + "\n" + NFKC(text)`; Devanagari and Tamil digits → ASCII; remove commas inside numbers.
+2. Amount pattern: `(?:₹|rs\.?|inr|rupees?)\s*(\d+(?:\.\d{1,2})?)` or `(\d+(?:\.\d{1,2})?)\s*(?:rupees?|/-)` (case-insensitive). Amounts are counted as distinct values.
+3. English keywords and the `rs`/`inr` prefix match with letter boundaries `(?<!\p{L})…(?!\p{L})`, so list inflections. Hindi and Tamil keywords match as substrings. Lists in `shared/src/main/resources/earnings/keywords.json`:
+   - DEDUCTION: deduct, deducted, deduction, penalty, fee, fees, reversed, reversal, कटौती, கழிக்கப்பட்ட
+   - TIP: tip, tips, tipped, टिप
+   - INCENTIVE: bonus, incentive, incentives, allowance, बोनस, प्रोत्साहन, ஊக்கத்தொகை
+   - PAYOUT: credit, credited, earn, earned, earning, earnings, payout, settlement, received, जमा, வரவு
+   - NONE traps: "to earn", "up to", regex `only \d+ more`, "apply", "accept", "to be deposited", "per order till", "summary", "today:", "total", "जमा करें", "जमा करना", "செலுத்த வேண்டும்". (No bare "orders", "तक" or Tamil "target" trap: they break n03 and n18.)
+4. When several kind groups match, the most specific wins: DEDUCTION > TIP > INCENTIVE > PAYOUT.
+5. No amount → NONE, without the LLM. **Confident** = exactly one distinct amount + at least one kind group + no trap. Otherwise → LLM.
 
 ## LLM prompt (LiteRT-LM, temperature 0, max 40 output tokens)
 ```
 You extract money events from delivery-app notifications.
-Return ONLY JSON: {"kind":"PAYOUT|INCENTIVE|TIP|DEDUCTION|NONE","amountPaise":<integer>}
+Return ONLY JSON: {"kind":"PAYOUT|INCENTIVE|TIP|DEDUCTION|NONE","amount":"<amount as written>"}
 Rules:
 - PAYOUT: money the rider earned or received for work.
 - INCENTIVE: bonus, incentive or allowance already given.
 - TIP: tip from a customer.
 - DEDUCTION: money taken away (fee, penalty, reversal, deduction).
 - NONE: offers, targets, future or possible money, ads, summaries, cash the rider must hand over.
-- amountPaise = rupees × 100 as an integer. NONE → 0.
+- amount = the rupee amount exactly as written in the text (digits and an optional decimal point). NONE → "0".
 Notification title: {title}
 Notification text: {text}
 JSON:
 ```
-Validate the reply with the schema. On failure, retry once; then fall back to NONE and leave it for the rider to add manually.
+Kotlin converts `amount` to paise and accepts the reply only if it equals one of the amounts found in the text and passes validation. Otherwise → NONE, with no retry (temperature 0 would repeat it); the rider can add it manually.
 
 ## Accuracy target
-≥ 95% exact match (kind and amount) across all 30, with 100% of the NONE traps correct. Report the regex coverage and the LLM latency in `ml/REPORT.md`.
+≥ 95% exact match (kind and amount) across all 30, with 100% of the NONE traps correct. Regex-only (no LLM; anything not confident → NONE) must also reach ≥ 95% (29/30; only n07 needs the LLM). Report the regex coverage and the LLM latency in `ml/REPORT.md`.

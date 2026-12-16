@@ -11,9 +11,9 @@
 {
   "v": 1,
   "id": "PSP-7Q2K9M",
-  "subject": "b64url(SHA-256(publicKey DER))[0..16]",
-  "issuedAt": 1766035800000,
-  "period": { "from": "2026-09-15", "to": "2026-12-14" },
+  "subject": "base64url_nopad(SHA-256(SPKI DER)).take(16)",
+  "issuedAt": 1797483600000,
+  "period": { "from": "2026-09-21", "to": "2026-12-17" },
   "summary": {
     "weeksCovered": 12,
     "weeklyIncomeMedianPaise": 540000,
@@ -29,16 +29,19 @@
   "app": { "pkg": "in.saakshi.rider", "ver": "0.2.0" }
 }
 ```
-- All numbers are integers. Dates in `period` are `yyyy-MM-dd` in IST.
+- All numbers are integers. Dates in `period` are `yyyy-MM-dd` in IST, both inclusive (`SCORING.md`). The example is issued Thu 2026-12-17 10:30 IST.
+- `subject` = base64url_nopad(SHA-256(SPKI DER bytes)).take(16).
+- `app.pkg` is the applicationId (`in.saakshi.rider`), not the Kotlin package.
 - `id`: 6 random characters from base32 (Crockford), for humans to quote.
 
 **Canonicalisation (must match on both sides; put it in `shared`):**
-UTF-8; object keys sorted lexicographically by Unicode code point at every level; no whitespace; integers in plain decimal; strings with JSON-standard escaping only; no floats, no nulls (omit the field instead).
+UTF-8; object keys sorted lexicographically by Unicode code point at every level; no whitespace; integers in plain decimal; no floats, no nulls (omit the field instead). Strings follow RFC 8785: escape only `"`, `\` and U+0000–U+001F (`\b \f \n \r \t`, else `\u00xx` in lowercase hex); everything else is raw UTF-8.
 
 ## 3. Signature
 - Key: EC P-256 in Android Keystore (`ANDROID.md` §6).
 - `sig = ECDSA_SHA256(canonical(payload))`, DER-encoded, then base64url without padding.
 - `pub = base64url(SubjectPublicKeyInfo DER)`.
+- Every base64 in this spec, `chain` included, is RFC 4648 §5 base64url without padding. Decoders accept padding.
 - **Attestation challenge** at key generation: `SHA-256("saakshi-v1" || installId)`, where installId is a random 16 bytes stored on first launch.
 
 ## 4. Encodings
@@ -48,37 +51,41 @@ UTF-8; object keys sorted lexicographically by Unicode code point at every level
 SAAKSHI1.<b64url(deflate(canonical(envelope)))>
 envelope = { "p": <payload>, "s": "<sig>", "k": "<pub>" }
 ```
+- `deflate` = zlib format (`java.util.zip.Deflater` default).
 - Expect roughly 450–700 characters → QR version ~15–20 at error correction M. Show it large, at full screen brightness.
 - If it's longer than 1,200 characters, drop to error correction L. If it's still longer, show the file-share option only.
 
 ### 4.2 File (full) `.saakshi`
 ```json
-{ "p": <payload>, "s": "<sig>", "k": "<pub>", "chain": ["<b64 cert0 DER>", "<cert1>", "..."] }
+{ "p": <payload>, "s": "<sig>", "k": "<pub>", "chain": ["<b64url cert0 DER>", "<cert1>", "..."] }
 ```
 Shared through the Android share sheet (Nearby Share, WhatsApp, email) as `application/vnd.saakshi+json`.
 
 ## 5. Verification algorithm (Saakshi Check, `shared/verify`)
-1. Parse the prefix `SAAKSHI1.`, base64url-decode, inflate, parse the JSON. Any failure → **INVALID (unreadable)**.
-2. Check `p.v == 1` and the required fields are present → else **INVALID (unsupported)**.
-3. Recompute `canonical(p)` and verify `s` with `k` using `SHA256withECDSA`. A failure → **INVALID (tampered or wrong key)**.
-4. Check `subject == b64url(SHA-256(k))[0..16]` → else **INVALID**.
+0. Input: camera scan, **Open file** (`ACTION_OPEN_DOCUMENT`; `.saakshi` or `.txt`) or paste. Intent filters for `application/json`, `application/octet-stream` and `text/plain`. Input starting with `SAAKSHI1.` is the QR form; otherwise it is the file JSON.
+1. QR: strip `SAAKSHI1.`, base64url-decode, inflate, parse the JSON. File: parse the JSON. Numbers parse as `Long`; reject `.`, `e` and values beyond ±2^53. Any failure → **INVALID (unreadable)**.
+2. Check `p.v == 1`, the required fields are present and there are no unknown fields (v1) → else **INVALID (unsupported)**.
+3. Base64url-decode `k`. Canonicalise the parsed `p` tree as received and verify `s` with `k` using `SHA256withECDSA`. A failure → **INVALID (tampered or wrong key)**.
+4. Check `subject == base64url_nopad(SHA-256(decoded k)).take(16)` → else **INVALID**.
 5. If `chain` is present (file):
-   - Verify each certificate is signed by the next one, and that the root matches a pinned **Google hardware attestation root** (`shared/verify/roots/`).
+   - Verify each certificate is signed by the next one, and that the root matches a pinned **Google hardware attestation root** (`shared/verify/roots/`). Pin every root on Google's published attestation root list.
    - Check that the leaf certificate's public key equals `k`.
    - Parse the leaf's **KeyDescription** extension (OID `1.3.6.1.4.1.11129.2.1.17`): `attestationSecurityLevel` is TEE or StrongBox; `attestationApplicationId` contains package `in.saakshi.rider` and our **release signing certificate SHA-256** (pinned in the verifier's `BuildConfig`); the attestation challenge matches the format above (the verifier can't know installId, so only check its length = 32 bytes).
+   - If the verifier has no pinned rider cert digest (dev builds), the attestation result is yellow **"app certificate not pinned"**.
    - All pass → store `subject → verified` locally, so later QR-only scans of this subject show green.
+   - Any failed check → red **INVALID** naming the failed check, and no subject caching.
 6. Show:
    - **Green VALID** (signature OK and key attested now or earlier)
-   - **Yellow VALID, key not yet verified** (signature OK, no attestation seen)
+   - **Yellow VALID, key not yet verified** (signature OK, no attestation seen) or **app certificate not pinned**
    - **Red INVALID** + the reason
    - **DEMO DATA** watermark if `p.demo == true`, in every state
 7. Render the summary: weekly income (₹), hours per week, days worked, band with a plain-language meaning, integrity counts, period, issue date, passport id.
 8. Warn if `issuedAt` is older than 30 days: "Issued more than 30 days ago".
 
 ## 6. Test vectors (`shared/test-vectors/`)
-Generated by a JVM test with a software EC key (not Keystore), committed as files:
+Generated once by a separate Gradle task from a committed test-only software EC key (not Keystore), committed as files:
 - `valid.qr.txt`, `valid.saakshi`
-- `tampered-amount.qr.txt` (one digit changed in the payload)
-- `wrong-key.qr.txt` (signature from another key)
+- `tampered-amount.qr.txt` (change a digit in `p.summary`, re-canonicalise and re-encode, keeping `s` and `k`)
+- `wrong-key.qr.txt` (`s` from key B, with `k` and `subject` from key A)
 - `demo.qr.txt`
 Verifier unit tests must return the expected state for each.

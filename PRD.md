@@ -46,7 +46,7 @@
 | F3 | **Payout Sim** app that posts sample payout notifications | P0 | Judges can test F2 without a delivery job |
 | F4 | **Integrity checks**: mock-location flag, teleport check, speed-vs-motion mismatch | P0 | A fake-GPS app makes passport signing refuse, with a clear reason |
 | F5 | **Scoring engine** (deterministic, `SCORING.md`) | P0 | Unit tests pass; every number traces to source events |
-| F6 | **Income Passport**: Keystore-signed, QR (`PASSPORT_SPEC.md`) | P0 | The verifier says VALID; one changed byte says INVALID |
+| F6 | **Income Passport**: Keystore-signed, QR (`PASSPORT_SPEC.md`) | P0 | The verifier says VALID; a digit changed in the payload says INVALID |
 | F7 | **Saakshi Check** verifier app | P0 | Works offline; pins the rider app's signing certificate |
 | F8 | **Replay mode**: runs a recorded ride CSV through the same pipeline; data marked DEMO | P0 | Judges see the whole flow without riding; DEMO shows on the passport and in the verifier |
 | F9 | **Voice questions** in Tamil, Hindi and English (offline speech-to-text, rule-based intent, Android text-to-speech) | P1 | "How much this week / today / this month / how many hours" answered correctly |

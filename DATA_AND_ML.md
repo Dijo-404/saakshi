@@ -17,10 +17,11 @@ A debug screen in the rider app (`dev` flavour), or a separate `tools/logger` ap
 **File:** one CSV per session, named `{phoneId}_{yyyyMMdd_HHmmss}.csv`, plus a `.json` sidecar.
 
 ```csv
-t_ms,ax,ay,az,gx,gy,gz,lat,lon,speed_mps,acc_m,is_mock,label,position,vehicle
-1734339600123,0.12,9.71,0.33,0.01,-0.02,0.00,,,,,,STATIONARY,POCKET,
-1734339600143,0.15,9.69,0.31,0.01,-0.01,0.00,13.0827,80.2707,0.0,6.5,0,STATIONARY,POCKET,
+t_ms,ax,ay,az,gx,gy,gz,speed_mps,acc_m,is_mock,label,position,vehicle
+1797481800123,0.12,9.71,0.33,0.01,-0.02,0.00,,,,STATIONARY,POCKET,
+1797481800143,0.15,9.69,0.31,0.01,-0.01,0.00,0.0,6.5,0,STATIONARY,POCKET,
 ```
+- No lat/lon: raw coordinates are never written.
 - GPS columns are filled only on rows where a fix arrived; elsewhere they're empty.
 - Sidecar: `{ "phoneId": "dijo-redmi", "model": "...", "android": 14, "person": "P1", "notes": "Anna Nagar ride" }`.
 - **Raw files never go into git** (see `.gitignore`). Put them in the team Drive folder `saakshi-data/raw/`.
@@ -78,7 +79,7 @@ GlobalAvgPool → Dropout(0.3) → Linear(64→3)
 ### 5.3 Export (`ml/export.py`)
 - PyTorch → LiteRT with **AI Edge Torch** (`ai_edge_torch.convert`). Post-training **int8** quantisation with ~500 representative training windows.
 - Check that the int8 model's val macro F1 is within 0.02 of float32. If not, ship float16.
-- Output: `activity_v{N}.tflite`, `norm.json`, `labels.json` → `app-rider/src/main/assets/models/`. This model is small (< 200 KB) and ships inside the APK.
+- Output: `activity_v{N}.tflite`, `norm.json`, `labels.json` → `app-rider/src/main/assets/models/`. This model is small (< 200 KB), is committed to git and ships inside the APK.
 
 ## 6. Evaluation (`ml/evaluate.py`) → `ml/REPORT.md`
 - Macro F1, per-class precision and recall, a confusion matrix (PNG), for the GBT and the CNN (float and int8).
@@ -87,7 +88,11 @@ GlobalAvgPool → Dropout(0.3) → Linear(64→3)
 - **End-to-end:** on one recorded test ride, compare the predicted shift timeline with the labels (minutes of RIDING / WAITING / DROP_OFF).
 
 ## 7. Replay sample
-Pick one clean 15–20 min session (ride, walk, wait, ride), anonymise it (drop lat/lon, keep speed and is_mock), and save it as `ml/data/sample/demo-ride.csv`. Ship the same file in the Release for judges.
+Pick one clean 15–20 min session (ride, walk, wait, ride) and save it as `ml/data/sample/demo-ride.csv`. Ship the same file in the Release for judges.
+- Until a real recording exists, `ml/synth.py` generates a synthetic ride at that path, labelled as synthetic.
+- The rider APK bundles `ml/data/sample/` as a Gradle assets srcDir (no second copy).
+- Replay uses data time: every timestamp t becomes t − t_last + replayStart. Speed (1×–20×) only changes the feed rate.
+- Replay resamples the IMU to 25 Hz by linear interpolation (one implementation in `shared`). `label`, `position` and `vehicle` are ignored; `speed_mps`, `acc_m` and `is_mock` feed the fix path; the teleport check is skipped.
 
 ## 8. LLM parser evaluation
 - `samples/notifications.json` has inputs and the expected JSON.

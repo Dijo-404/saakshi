@@ -16,7 +16,7 @@ captures/
 keystore.properties
 signing.properties
 
-# Model files (large; shared via Drive, see SETUP.md)
+# LLM and STT model files (large; shared via Drive, see SETUP.md). The activity model in app-rider/src/main/assets/models/ is committed.
 *.litertlm
 *.task
 *.onnx
@@ -26,6 +26,7 @@ models/stt/
 
 # ML data and outputs
 ml/data/raw/
+data/raw/
 ml/data/*.npz
 ml/runs/
 ml/.venv/

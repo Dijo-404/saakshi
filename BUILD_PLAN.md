@@ -37,7 +37,7 @@
 
 ### Sat 19 Dec
 - **Dijo:** ReplayEngine + `demo-ride.csv`; Telemetry HUD + CPU toggle; battery test (≥ 60 min).
-- **Divesh:** LiteRT-LM parser for the non-regex cases; validation and retry; integration of everything; release signing set up.
+- **Divesh:** LiteRT-LM parser for the non-regex cases; validation against the amounts in the text; integration of everything; release signing set up.
 - **Hemhalatha:** UI polish; **first full demo run-through at 18:00 with everyone**; deck draft; team video shoot.
 - **Night:** fix only what broke in the run-through.
 
@@ -53,7 +53,7 @@
 3. LLM explanation of the passport (P1)
 4. Key attestation in the verifier (P1); keep the yellow "key not verified" state
 5. Hindi voice (keep Tamil + English)
-6. LLM parser (keep the regex path; say so honestly)
+6. LLM parser (keep the regex path; regex-only still meets the ≥ 95% target, 29/30; say so honestly)
 
 **Never cut:** the classifier + timeline, signing + verifier, the spoof block, Replay, Payout Sim.
 

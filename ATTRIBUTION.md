@@ -15,8 +15,11 @@ Open-source libraries and models used in Saakshi. Add a row in the same commit t
 | AI4Bharat IndicConformer (if used) | Speech recognition (fallback) | Check the model card | https://huggingface.co/ai4bharat |
 | ML Kit Barcode Scanning | QR scanning in the verifier | ML Kit Terms | https://developers.google.com/ml-kit |
 | ZXing core | QR generation | Apache 2.0 | https://github.com/zxing/zxing |
+| JUnit 4 | Unit tests | EPL 1.0 | https://junit.org/junit4/ |
 | PyTorch | Model training | BSD-3-Clause | https://pytorch.org |
 | AI Edge Torch | PyTorch → LiteRT export | Apache 2.0 | https://github.com/google-ai-edge/ai-edge-torch |
 | scikit-learn, LightGBM, NumPy, pandas, Matplotlib | Baseline, data prep, plots | BSD / MIT / PSF-style | — |
+
+Attestation KeyDescription parsing uses a small hand-written DER reader in `shared` (no Bouncy Castle).
 
 All other code in this repository was written by Team Horizon during the iQOO Builders Cup 2026.

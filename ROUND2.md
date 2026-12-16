@@ -22,19 +22,19 @@
   - `saakshi-check-round2.apk`
   - `payout-sim-round2.apk`
   - `models-README.txt` (where to get model files and how to load them, or a Drive link to a model bundle zip)
-  - `demo-ride.csv` (a recorded ride for Replay mode)
-- **Release notes** must include: what works, how to install, the five-minute judge test (copy it from `SETUP.md`), and known limits.
+  - `demo-ride.csv` (the ride for Replay mode, played at 20×; synthetic and labelled so until a real recording exists)
+- **Release notes** must include: what works, how to install, the five-minute judge test (copy it from `SETUP.md`), and known limits (including: Play Protect may block a browser install; fallback `adb install`).
 - The APKs are signed with our **release key**, because the verifier pins its certificate digest (see `PASSPORT_SPEC.md`).
 - Test on at least two phones that are not the dev phone.
 
 ### 2. Demo video: 2–4 min, unlisted YouTube or Drive ("Anyone with the link")
 Screen recording plus a phone camera shot. No slides. Shows the product working end to end:
 1. Airplane mode on (show the status bar).
-2. Start a shift and walk or ride. The timeline shows VEHICLE, then WALKING (drop-off), then WAITING.
+2. Start a shift: ride → walk → wait → ride. The timeline shows RIDING, DROP_OFF, WAITING, RIDING.
 3. Payout Sim sends a payout notification. It appears in the ledger, and the rider confirms it.
 4. Ask in Tamil: "indha vaaram evvalavu sambadhichen?" The app answers aloud.
 5. Generate the Income Passport. Saakshi Check, on a second phone, scans it and shows *VALID* with income and band.
-6. Change one character in an exported passport file. The verifier says *INVALID*.
+6. Change a digit in the payload of an exported passport file. The verifier says *INVALID*.
 7. Turn on a fake-GPS app. The passport refuses to sign and shows the reason.
 8. Show the telemetry HUD: latency, tokens/s, battery temperature, NPU/GPU vs CPU.
 

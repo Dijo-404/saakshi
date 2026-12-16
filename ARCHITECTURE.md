@@ -15,7 +15,7 @@
 │  PayoutListener (NotificationListenerService)                                           │
 │   └─ PayoutParser: regex fast path → LiteRT-LM (Gemma, JSON) → validate → pending entry │
 │                                                                                         │
-│  EventStore (Room + SQLCipher): segments, fixes summary, payouts, integrity events      │
+│  EventStore (Room + SQLCipher): segments, GNSS summary, payouts, integrity events      │
 │                                                                                         │
 │  ScoringEngine (pure Kotlin, deterministic) ──► PassportBuilder ──► KeystoreSigner      │
 │                                                                    (EC P-256, StrongBox │
@@ -54,15 +54,18 @@ Payout Sim (separate tiny app): posts sample payout notifications from samples/n
 | D12 | **QR carries the compact passport; the full passport with the attestation chain goes as a `.saakshi` file** (share sheet / Nearby Share) | The certificate chain doesn't fit a scannable QR | — |
 | D13 | **Play Integrity is P2** | Needs Play Console linking and a server to decode verdicts | Our own integrity checks (D14) |
 | D14 | **Integrity = isMock + teleport + speed-vs-motion + unwitnessed-earnings flag** | Works on any sideloaded APK, offline | — |
-| D15 | **The rider app's core features need no internet.** Models are loaded from a folder the user picks, or from adb push | Strong privacy claim; works offline | A debug flavour with INTERNET for model download |
+| D15 | **The rider app's core features need no internet.** Models are loaded from a folder the user picks, or from adb push | Strong privacy claim; works offline | The `dev` flavour with INTERNET for model download |
 | D16 | **Replay mode with demo tagging** | Judges can't ride; demo data must never pass as real | — |
+| D17 | **Kotlin packages and Gradle namespaces are `saakshi.shared`, `saakshi.rider`, `saakshi.check`, `saakshi.sim`.** applicationIds stay `in.saakshi.rider`, `in.saakshi.check`, `in.saakshi.payoutsim`; all flavours use the same applicationId (no suffix) | `in` is a hard Kotlin keyword; attestation pins `in.saakshi.rider` | — |
 
 ## 3. Components
 
 ### 3.1 ShiftService
 - Foreground service, `foregroundServiceType="location"`, started by **Start shift** (while the app is visible, so background-location permission is not needed).
 - Sensors: `TYPE_ACCELEROMETER` and `TYPE_GYROSCOPE` at 40 000 µs (25 Hz), `maxReportLatencyUs = 10_000_000` so the CPU wakes every 10 s, not 25 times a second.
-- GPS: `LocationManager.GPS_PROVIDER`; request every 10 s while the last label was VEHICLE, otherwise every 60 s. Keep only speed, accuracy, isMock, timestamp and a coarse grid cell (about 1 km) in the store; raw coordinates live in memory only for the teleport check.
+- GPS: `LocationManager.GPS_PROVIDER`; request every 10 s while the last label was VEHICLE, otherwise every 60 s. Store only a per-segment GNSS summary: median speed (km/h), median accuracy (m), fix count. No coarse cell. Raw coordinates live in memory only for the teleport check. MOCK_FIX and TELEPORT become integrity events.
+- Hold a `PARTIAL_WAKE_LOCK` while a shift or logger session runs (non-wakeup sensors stop when the CPU sleeps).
+- `START_NOT_STICKY`; persist the shift state. On the next app open after a kill, record the gap and offer **Resume shift**. Wrap `startForeground` in try/catch.
 - A persistent notification shows "Shift on · 3 h 12 m".
 
 ### 3.2 ActivityClassifier
@@ -73,22 +76,24 @@ Payout Sim (separate tiny app): posts sample payout notifications from samples/n
 - Details: `DATA_AND_ML.md`.
 
 ### 3.3 ShiftSegmenter (rules, unit-tested)
-- **RIDING** = a VEHICLE segment with median GNSS speed ≥ 8 km/h when a fix is available.
-- **DROP_OFF** = a WALKING segment that starts within 3 min after RIDING.
-- **WAITING** = STATIONARY between two RIDING segments, with gaps ≤ 45 min on both sides.
-- **OFF_SHIFT** = everything else, and any STATIONARY segment > 45 min.
+- **RIDING** = a VEHICLE segment with median GNSS speed ≥ 8 km/h, or with no fix. A VEHICLE segment with median < 8 km/h is RIDING if ≤ 10 min, else OFF_SHIFT.
+- **DROP_OFF** = a WALKING segment ≤ 15 min that starts ≤ 3 min after a RIDING ends, or ends ≤ 3 min before a RIDING starts.
+- **WAITING** = a STATIONARY segment ≤ 45 min that starts ≤ 45 min after the last RIDING ended and is followed by RIDING within 45 min of its end. While the shift is open, the trailing STATIONARY shows as provisional WAITING.
+- **OFF_SHIFT** = everything else.
 - A **shift** runs from the first RIDING to the last RIDING of the day, with no gap > 45 min.
 
 ### 3.4 PayoutListener and PayoutParser
-- `NotificationListenerService` listens to packages in a user-editable allowlist (Settings > Earnings sources). The default list holds only Payout Sim's package. Riders add their delivery apps by picking from installed apps.
-- Pipeline: `title + text` → **regex fast path** (amount patterns like `₹ 1,234.50`, `Rs.1234`, `INR 1234`; keywords: credited, payout, earnings, incentive, tip, deducted, penalty) → if confident, build the entry → else **LLM** with a strict prompt and JSON schema (`samples/README.md`) → validate (amount > 0, ≤ ₹50,000; kind in the enum) → **pending** until the rider taps confirm.
+- `NotificationListenerService` listens to packages in a user-editable allowlist (Settings > Earnings sources). In the `dev` and `demo` flavours the default list holds Payout Sim's package; in `prod` it is empty. Riders add their delivery apps by picking from installed apps.
+- Any payout whose sourcePkg is `in.saakshi.payoutsim` is stored with `demo = true`, in every flavour.
+- Pipeline: `NFKC(title) + "\n" + NFKC(text)` → **regex fast path** (amount patterns like `₹ 1,234.50`, `Rs.1234`, `INR 1234`; keywords in `shared/src/main/resources/earnings/keywords.json`) → no amount → NONE, no LLM → if confident, build the entry → else **LLM** with a strict prompt (`samples/README.md`); its amount is accepted only if it equals an amount found in the text → validate (NONE ⇔ amount 0, else 0 < paise ≤ 5,000,000) → **pending** until the rider taps confirm.
 - Notification text is never stored; only the parsed fields and the source package are.
 
 ### 3.5 IntegrityMonitor
-- `Location.isMock()` (API 31+) or `isFromMockProvider()` on every fix → `MOCK_FIX` event.
-- Teleport: implied speed between consecutive fixes > 150 km/h → `TELEPORT` event.
-- Speed-vs-motion: GNSS speed ≥ 15 km/h for ≥ 2 min while the model says STATIONARY or WALKING, or VEHICLE for ≥ 5 min with GNSS speed < 2 km/h and good accuracy → `MOTION_MISMATCH` minutes.
-- **Hard fail:** any `MOCK_FIX` in the last 24 h. The passport won't sign; the UI says "A fake-location app was active. Turn it off and wait 24 hours." Other events are counted and printed on the passport.
+- `Location.isMock()` (API 31+) or `isFromMockProvider()` on every fix → `MOCK_FIX` event, once per episode (a gap > 60 s between mock fixes starts a new one).
+- Teleport: only when both fixes have accuracy ≤ 50 m, distance > acc1 + acc2 + 100 m and implied speed > 150 km/h → `TELEPORT` event. Skip the first fix after a gap > 5 min.
+- Speed-vs-motion: GNSS speed ≥ 15 km/h for ≥ 2 min while the model says STATIONARY or WALKING, or VEHICLE for ≥ 5 min with GNSS speed < 2 km/h and good accuracy (≤ 20 m) → `MOTION_MISMATCH`. Minutes = floor of the whole mismatch duration; event time = its start.
+- Every integrity event carries a `demo` flag (true during Replay).
+- **Hard fail:** any non-demo `MOCK_FIX` in (asOf − 24 h, asOf]. The passport won't sign; the UI says "A fake-location app was active. Turn it off and wait 24 hours." Other events are counted and printed on the passport. Demo events never block; they are counted on demo passports.
 
 ### 3.6 ScoringEngine → `SCORING.md`
 ### 3.7 PassportBuilder and KeystoreSigner → `PASSPORT_SPEC.md`
@@ -103,8 +108,12 @@ Payout Sim (separate tiny app): posts sample payout notifications from samples/n
 - A toggle forces CPU for a side-by-side comparison.
 
 ### 3.10 ReplayEngine
-- Reads a CSV in the logger format (`DATA_AND_ML.md`), feeds the samples at 1×–20× speed through the same classifier, segmenter and integrity code.
-- Every record created during replay has `demo = true`. A passport containing any demo record carries `"demo": true`, and the verifier shows a large **DEMO DATA** watermark.
+- Reads a CSV in the logger format (`DATA_AND_ML.md`) and feeds it through the same classifier, segmenter and integrity code.
+- Data time: every timestamp t becomes t − t_last + replayStart, so the ride ends at the moment replay started. Speed (1×–20×) only changes the feed rate.
+- The IMU is resampled to 25 Hz by linear interpolation (one implementation in `shared`). `label`, `position` and `vehicle` are ignored; `speed_mps`, `acc_m` and `is_mock` feed the fix path. The teleport check is skipped (no coordinates).
+- The sample comes from `ml/data/sample/` (a Gradle assets srcDir; no second copy).
+- Settings → Demo → **Load sample history**: 13 weeks of deterministic demo segments and payouts ending yesterday, so the demo passport has a stability band.
+- Every record created during replay or sample history (segments, payouts, integrity events) has `demo = true`. A passport containing any demo record carries `"demo": true`, and the verifier shows a large **DEMO DATA** watermark.
 
 ## 4. Repository layout
 
@@ -116,7 +125,7 @@ Payout Sim (separate tiny app): posts sample payout notifications from samples/n
 /shared/test-vectors  signed sample passports (valid + tampered)
 /ml                   notebooks and scripts: prepare, train, evaluate, export
 /ml/data/raw          (gitignored) raw logs
-/ml/data/sample       small anonymised sample for tests and replay
+/ml/data/sample       small anonymised sample for tests and replay (bundled into the rider APK)
 /samples              payout notification samples
 /docs or root *.md    these documents
 ```
