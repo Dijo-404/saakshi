@@ -51,6 +51,7 @@ import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
+import saakshi.rider.BuildConfig
 import saakshi.rider.Graph
 import saakshi.rider.R
 import saakshi.rider.data.PayoutRow
@@ -90,6 +91,7 @@ fun EarningsScreen(graph: Graph) {
     ) {
         item { Access() }
         item { Sources(graph.prefs) }
+        if (BuildConfig.LOGGER) item { EvalCard(graph.llm) }
         item { Text(stringResource(R.string.earnings_pending), style = MaterialTheme.typography.titleLarge) }
         if (pending.isEmpty()) item { Text(stringResource(R.string.earnings_none_pending)) }
         items(pending, key = { it.id }) { row ->

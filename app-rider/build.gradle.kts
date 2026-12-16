@@ -65,6 +65,7 @@ android {
     androidResources { noCompress += "tflite" }
 
     sourceSets["main"].assets.directories += rootProject.file("ml/data/sample").path
+    sourceSets["dev"].assets.directories += rootProject.file("samples").path
 }
 
 val sherpa = rootProject.layout.projectDirectory.file(".gradle/sherpa/sherpa-onnx-2.0.4.aar").asFile

@@ -29,4 +29,12 @@
     <string name="earnings_kind_incentive">ஊக்கத்தொகை</string>
     <string name="earnings_kind_tip">டிப்</string>
     <string name="earnings_kind_deduction">கழிவு</string>
+    <string name="earnings_eval_title">பார்சர் மதிப்பீடு</string>
+    <string name="earnings_eval_run">30 மாதிரிகளை இயக்கு</string>
+    <string name="earnings_eval_running">இயங்குகிறது…</string>
+    <string name="earnings_eval_regex">Regex: %1$d/%2$d சரி, %3$d%% கையாள்கிறது</string>
+    <string name="earnings_eval_llm">LLM: %1$d/%2$d சரி, இடைநிலை %3$d ms, %4$d டோக்கன்/வி</string>
+    <string name="earnings_eval_combined">Regex + LLM: %1$d/%2$d சரி</string>
+    <string name="earnings_eval_no_llm">LLM ஏற்றப்படவில்லை. models/llm இல் ஒரு .litertlm கோப்பை வைக்கவும்.</string>
+    <string name="earnings_eval_saved">%1$s இல் சேமிக்கப்பட்டது</string>
 </resources>

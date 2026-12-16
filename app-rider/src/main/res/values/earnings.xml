@@ -29,4 +29,12 @@
     <string name="earnings_kind_incentive">Incentive</string>
     <string name="earnings_kind_tip">Tip</string>
     <string name="earnings_kind_deduction">Deduction</string>
+    <string name="earnings_eval_title">Parser eval</string>
+    <string name="earnings_eval_run">Run the 30 samples</string>
+    <string name="earnings_eval_running">Running…</string>
+    <string name="earnings_eval_regex">Regex: %1$d/%2$d correct, handles %3$d%%</string>
+    <string name="earnings_eval_llm">LLM: %1$d/%2$d correct, median %3$d ms, %4$d tokens/s</string>
+    <string name="earnings_eval_combined">Regex + LLM: %1$d/%2$d correct</string>
+    <string name="earnings_eval_no_llm">LLM not loaded. Put a .litertlm file in models/llm.</string>
+    <string name="earnings_eval_saved">Saved to %1$s</string>
 </resources>
