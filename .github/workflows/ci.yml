@@ -19,9 +19,8 @@ jobs:
           java-version: "17"
 
       - uses: android-actions/setup-android@v3
-
-      - name: Install SDK packages
-        run: sdkmanager "platforms;android-37.2" "build-tools;37.0.0"
+        with:
+          packages: platform-tools platforms;android-37.2 build-tools;37.0.0
 
       - uses: gradle/actions/setup-gradle@v4
 
