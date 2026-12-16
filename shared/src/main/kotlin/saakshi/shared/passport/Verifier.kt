@@ -1,5 +1,9 @@
 package saakshi.shared.passport
 
+import java.io.ByteArrayInputStream
+import java.security.GeneralSecurityException
+import java.security.PublicKey
+import java.security.cert.CertificateFactory
 import java.security.cert.X509Certificate
 
 enum class Status { VALID, UNVERIFIED, INVALID }
@@ -34,9 +38,84 @@ class Verifier(
     private val certDigests: List<ByteArray>,
     private val known: (String) -> Boolean,
 ) {
-    fun verify(text: String, now: Long): Verdict = TODO()
+    private val pinned = roots.mapNotNull { runCatching { it.publicKey.encoded }.getOrNull() }
+
+    fun verify(text: String, now: Long): Verdict {
+        val envelope = try {
+            Codec.read(text)
+        } catch (e: Exception) {
+            return Verdict(Status.INVALID, Reason.UNREADABLE)
+        }
+        val payload = runCatching { Passport.JSON.decodeFromJsonElement(Payload.serializer(), envelope.p) }.getOrNull()
+        if (payload == null || payload.v != 1 || Passport.json(payload) != envelope.p) {
+            return Verdict(Status.INVALID, Reason.UNSUPPORTED)
+        }
+        val base = Verdict(
+            status = Status.INVALID,
+            payload = payload,
+            subject = payload.subject,
+            demo = payload.demo,
+            stale = now - payload.issuedAt > STALE_MS,
+        )
+        val k = runCatching { B64.dec(envelope.k) }.getOrNull()
+        val sig = runCatching { B64.dec(envelope.s) }.getOrNull()
+        if (k == null || sig == null || !Crypto.verify(k, Canonical.encode(envelope.p).toByteArray(), sig)) {
+            return base.copy(reason = Reason.TAMPERED)
+        }
+        if (payload.subject != Crypto.subject(k)) return base.copy(reason = Reason.SUBJECT)
+        val chained = envelope.chain.isNotEmpty()
+        if (chained) attest(envelope.chain, k)?.let { return base.copy(reason = it) }
+        return when {
+            chained && certDigests.isNotEmpty() -> base.copy(status = Status.VALID, attestedNow = true)
+            known(payload.subject) -> base.copy(status = Status.VALID)
+            chained -> base.copy(status = Status.UNVERIFIED, reason = Reason.CERT_NOT_PINNED)
+            else -> base.copy(status = Status.UNVERIFIED, reason = Reason.NOT_ATTESTED)
+        }
+    }
+
+    private fun attest(chain: List<String>, k: ByteArray): Reason? {
+        val certs = try {
+            chain.map { cert(B64.dec(it)) }
+        } catch (e: Exception) {
+            return Reason.CHAIN
+        }
+        if (certs.zipWithNext().any { (cert, issuer) -> !signedBy(cert, issuer.publicKey) }) return Reason.CHAIN
+        if (pinned.none { it.contentEquals(certs.last().publicKey.encoded) }) return Reason.CHAIN
+        val leaf = certs.first()
+        if (!leaf.publicKey.encoded.contentEquals(k)) return Reason.KEY_MISMATCH
+        val extension = leaf.getExtensionValue(Attestation.OID) ?: return Reason.NOT_ATTESTED
+        val description = try {
+            Attestation.parse(Der.one(extension).content)
+        } catch (e: Exception) {
+            return Reason.CHAIN
+        }
+        return when {
+            description.securityLevel != Attestation.TEE && description.securityLevel != Attestation.STRONGBOX -> Reason.SECURITY_LEVEL
+            description.challenge.size != 32 -> Reason.CHALLENGE
+            pkg !in description.packages -> Reason.APP
+            certDigests.isNotEmpty() && description.digests.none { d -> certDigests.any { it.contentEquals(d) } } -> Reason.APP
+            else -> null
+        }
+    }
 
     companion object {
-        fun googleRoots(): List<X509Certificate> = TODO()
+        private const val STALE_MS = 30L * 24 * 60 * 60 * 1000
+        private const val END = "-----END CERTIFICATE-----"
+
+        fun googleRoots(): List<X509Certificate> {
+            val pem = Verifier::class.java.getResourceAsStream("/passport/roots/google.pem")!!.use { it.readBytes().decodeToString() }
+            // Runtimes without ML-DSA may fail to parse the PQC root; it could not anchor a chain there anyway.
+            return pem.split(END).filter { it.isNotBlank() }.mapNotNull { runCatching { cert((it + END).toByteArray()) }.getOrNull() }
+        }
+
+        private fun cert(bytes: ByteArray): X509Certificate =
+            CertificateFactory.getInstance("X.509").generateCertificate(ByteArrayInputStream(bytes)) as X509Certificate
+
+        private fun signedBy(cert: X509Certificate, key: PublicKey): Boolean = try {
+            cert.verify(key)
+            true
+        } catch (e: GeneralSecurityException) {
+            false
+        }
     }
 }
