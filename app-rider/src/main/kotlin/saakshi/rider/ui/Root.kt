@@ -12,14 +12,19 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import saakshi.rider.BuildConfig
 import saakshi.rider.Graph
 import saakshi.rider.R
 import saakshi.rider.earnings.EarningsScreen
 import saakshi.rider.passport.PassportScreen
 import saakshi.rider.settings.SettingsScreen
 import saakshi.rider.shift.ShiftScreen
+import saakshi.rider.telemetry.Hud
+import saakshi.rider.telemetry.Telemetry
 import saakshi.rider.voice.VoiceScreen
 
 enum class Tab(@param:StringRes val label: Int) {
@@ -33,6 +38,7 @@ enum class Tab(@param:StringRes val label: Int) {
 @Composable
 fun Root(graph: Graph) {
     var tab by rememberSaveable { mutableStateOf(Tab.SHIFT) }
+    val hud by Telemetry.hud.collectAsStateWithLifecycle()
     Scaffold(
         bottomBar = {
             NavigationBar {
@@ -55,6 +61,7 @@ fun Root(graph: Graph) {
                 Tab.ASK -> VoiceScreen(graph)
                 Tab.SETTINGS -> SettingsScreen(graph)
             }
+            if (BuildConfig.TOOLS && hud) Hud(Modifier.align(Alignment.TopCenter))
         }
     }
 }

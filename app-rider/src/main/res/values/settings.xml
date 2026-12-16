@@ -17,4 +17,7 @@
     <string name="settings_deleted">Your data was deleted.</string>
     <string name="settings_delete_busy">Stop the shift, replay or logger before deleting your data.</string>
     <string name="settings_cancel">Cancel</string>
+    <string name="settings_models">Models</string>
+    <string name="settings_hud">Show performance HUD</string>
+    <string name="settings_force_cpu">Force CPU</string>
 </resources>

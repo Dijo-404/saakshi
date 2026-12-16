@@ -37,10 +37,10 @@ class Cnn private constructor(
     }
 
     companion object {
-        fun open(assets: AssetManager, dir: String, file: String): Cnn {
+        fun open(assets: AssetManager, dir: String, file: String, forceCpu: Boolean): Cnn {
             val norm = JSONObject(assets.open("$dir/norm.json").bufferedReader().use { it.readText() })
             val labels = JSONArray(assets.open("$dir/labels.json").bufferedReader().use { it.readText() })
-            val (model, accelerator) = compile(assets, "$dir/$file")
+            val (model, accelerator) = compile(assets, "$dir/$file", forceCpu)
             return Cnn(
                 model, accelerator,
                 floats(norm.getJSONArray("mean")), floats(norm.getJSONArray("std")),
@@ -50,9 +50,10 @@ class Cnn private constructor(
 
         // Without disabling fallback an NPU/GPU request can silently run on CPU and mislabel the accelerator.
         @SuppressLint("RestrictedApi")
-        private fun compile(assets: AssetManager, path: String): Pair<CompiledModel, Accelerator> {
+        private fun compile(assets: AssetManager, path: String, forceCpu: Boolean): Pair<CompiledModel, Accelerator> {
             var error: Exception? = null
-            for (acc in listOf(Accelerator.NPU, Accelerator.GPU, Accelerator.CPU)) {
+            val order = if (forceCpu) listOf(Accelerator.CPU) else listOf(Accelerator.NPU, Accelerator.GPU, Accelerator.CPU)
+            for (acc in order) {
                 try {
                     val options = CompiledModel.Options(acc).apply { if (acc != Accelerator.CPU) disableAutoFallbackToCpu() }
                     return CompiledModel.create(assets, path, options) to acc

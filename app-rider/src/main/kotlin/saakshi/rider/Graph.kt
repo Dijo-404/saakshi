@@ -10,6 +10,7 @@ import saakshi.rider.passport.Issuer
 import saakshi.rider.passport.KeySigner
 import saakshi.rider.replay.Replay
 import saakshi.rider.shift.Classifiers
+import saakshi.rider.telemetry.Telemetry
 import saakshi.shared.shift.Classifier
 
 class Graph(val app: Context) {
@@ -18,6 +19,12 @@ class Graph(val app: Context) {
     val llm: Llm = NoLlm
     val signer: KeySigner by lazy { KeySigner(app, prefs) }
     val issuer: Issuer by lazy { Issuer(this) }
-    val classifier: Classifier by lazy { Classifiers.load(app) }
+    init { Telemetry.attach(app) }
+    private var loaded: Pair<Boolean, Classifier>? = null
+    val classifier: Classifier
+        @Synchronized get() {
+            val cpu = Telemetry.forceCpu.value
+            return loaded?.takeIf { it.first == cpu }?.second ?: Classifiers.load(app, cpu).also { loaded = cpu to it }
+        }
     val replay: Replay by lazy { Replay(this) }
 }

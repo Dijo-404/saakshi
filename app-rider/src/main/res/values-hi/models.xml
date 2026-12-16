@@ -1,0 +1,21 @@
+<resources>
+    <string name="models_back">वापस</string>
+    <string name="models_title">मॉडल</string>
+    <string name="models_intro">मॉडल इसी फ़ोन पर चलते हैं और इंटरनेट की ज़रूरत नहीं होती। फ़ोल्डर में क्या है चुनें, फिर फ़ोल्डर चुनें।</string>
+    <string name="models_llm">भाषा मॉडल (.litertlm)</string>
+    <string name="models_stt_en">बोली: अंग्रेज़ी</string>
+    <string name="models_stt_ta">बोली: तमिल</string>
+    <string name="models_stt_hi">बोली: हिन्दी</string>
+    <string name="models_load">फ़ोल्डर से लोड करें</string>
+    <string name="models_copying">%2$s में से %1$s कॉपी हो रहा है</string>
+    <string name="models_cancel">रद्द करें</string>
+    <string name="models_done">मॉडल इंस्टॉल हो गया।</string>
+    <string name="models_missing">उस फ़ोल्डर में ज़रूरी फ़ाइलें नहीं हैं। भाषा मॉडल के लिए .litertlm फ़ाइल चाहिए। बोली के लिए encoder, decoder और tokens फ़ाइलें चाहिए।</string>
+    <string name="models_no_space">जगह कम है: %1$s चाहिए, %2$s खाली है।</string>
+    <string name="models_cancelled">कॉपी रद्द हुई।</string>
+    <string name="models_failed">फ़ाइलें कॉपी नहीं हो सकीं।</string>
+    <string name="models_installed">इंस्टॉल किए गए</string>
+    <string name="models_none">कुछ इंस्टॉल नहीं है।</string>
+    <string name="models_delete">मिटाएँ</string>
+    <string name="models_adb">adb से कॉपी करें</string>
+</resources>
