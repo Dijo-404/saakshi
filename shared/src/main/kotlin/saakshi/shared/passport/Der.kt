@@ -7,6 +7,8 @@ internal class Der(val cls: Int, val tag: Int, val content: ByteArray) {
 
     fun int(): Long = BigInteger(content).longValueExact()
 
+    fun bool(): Boolean = content.single() != 0.toByte()
+
     companion object {
         const val CONTEXT = 2
 

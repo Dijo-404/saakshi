@@ -45,4 +45,8 @@
     <string name="weeks">Weeks covered</string>
     <string name="issued">Issued</string>
     <string name="passport_id">Passport ID</string>
+    <string name="unverified">SIGNATURE OK · KEY NOT VERIFIED</string>
+    <string name="unverified_key">Unverified key: the figures below are signed, but the signing key is not yet proven to be the genuine app\'s.</string>
+    <string name="reason_boot_state">The phone\'s bootloader is unlocked or its system software is not verified.</string>
+    <string name="dev_unpinned">Dev build: app certificate not pinned</string>
 </resources>

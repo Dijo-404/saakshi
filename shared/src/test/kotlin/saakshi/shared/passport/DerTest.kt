@@ -3,14 +3,18 @@ package saakshi.shared.passport
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class DerTest {
     @Test
     fun parsesKeyDescription() {
         val challenge = ByteArray(32) { 7 }
-        val description = Attestation.parse(Certs.keyDescription(Attestation.STRONGBOX, challenge))
+        val description = Attestation.parse(Certs.keyDescription(Attestation.STRONGBOX, Attestation.TEE, challenge))
         assertEquals(Attestation.STRONGBOX, description.securityLevel)
+        assertEquals(Attestation.TEE, description.keySecurityLevel)
+        assertTrue(description.locked)
+        assertEquals(Attestation.VERIFIED, description.bootState)
         assertArrayEquals(challenge, description.challenge)
         assertEquals(listOf(Fixtures.PKG), description.packages)
         assertArrayEquals(Fixtures.certDigest, description.digests.single())

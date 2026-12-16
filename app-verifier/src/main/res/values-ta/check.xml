@@ -45,4 +45,8 @@
     <string name="weeks">உள்ளடங்கிய வாரங்கள்</string>
     <string name="issued">வழங்கிய தேதி</string>
     <string name="passport_id">கடவுச்சீட்டு எண்</string>
+    <string name="unverified">கையொப்பம் சரி · சாவி சரிபார்க்கப்படவில்லை</string>
+    <string name="unverified_key">சரிபார்க்கப்படாத சாவி: கீழுள்ள எண்கள் கையொப்பமிடப்பட்டவை, ஆனால் கையொப்பச் சாவி உண்மையான செயலியுடையது என இன்னும் உறுதியாகவில்லை.</string>
+    <string name="reason_boot_state">போனின் பூட்லோடர் திறக்கப்பட்டுள்ளது அல்லது அதன் கணினி மென்பொருள் சரிபார்க்கப்படவில்லை.</string>
+    <string name="dev_unpinned">டெவ் பதிப்பு: செயலி சான்றிதழ் பொருத்தப்படவில்லை</string>
 </resources>

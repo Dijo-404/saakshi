@@ -4,6 +4,7 @@
 - **Proves:** the summary was produced by a key held in the secure hardware of one phone, inside the genuine Saakshi app (when attestation is checked), and hasn't been changed since.
 - **Doesn't prove on its own:** that the rider didn't game the sensors. That's why the integrity counts and the `unwitnessedWeeks` field are printed for the lender to weigh.
 - Without the attestation chain (QR-only scan), the verifier can confirm only that the data wasn't altered and that it matches a key; it says so with a yellow badge: *"Key not yet verified: scan the full passport file once"*.
+- **Known limit: revocation is not checked offline.** Google's attestation status list needs the network and Saakshi Check is offline, so a revoked attestation key or intermediate still passes. A lender who needs this must check the chain against the status list separately.
 
 ## 2. Payload (canonical JSON)
 
@@ -68,15 +69,16 @@ Shared through the Android share sheet (Nearby Share, WhatsApp, email) as `appli
 3. Base64url-decode `k`. Canonicalise the parsed `p` tree as received and verify `s` with `k` using `SHA256withECDSA`. A failure → **INVALID (tampered or wrong key)**.
 4. Check `subject == base64url_nopad(SHA-256(decoded k)).take(16)` → else **INVALID**.
 5. If `chain` is present (file):
-   - Verify each certificate is signed by the next one, and that the root matches a pinned **Google hardware attestation root** (`shared/verify/roots/`). Pin every root on Google's published attestation root list.
+   - The chain has at least two certificates. Verify each certificate is signed by the next one, and that the root's public key matches a pinned **Google hardware attestation root** (`shared/verify/roots/`). Pin every root on Google's published attestation root list.
+   - Every non-leaf certificate must have basicConstraints `cA = true`, `keyCertSign` in keyUsage when keyUsage is present, no KeyDescription extension, and be within its validity dates at scan time. For the root these checks use the pinned copy (devices may carry an expired copy of a re-issued root with the same key). The leaf's dates are not checked (attestation leaves often carry odd dates). Any failure → **INVALID (chain)**.
    - Check that the leaf certificate's public key equals `k`.
-   - Parse the leaf's **KeyDescription** extension (OID `1.3.6.1.4.1.11129.2.1.17`): `attestationSecurityLevel` is TEE or StrongBox; `attestationApplicationId` contains package `in.saakshi.rider` and our **release signing certificate SHA-256** (pinned in the verifier's `BuildConfig`); the attestation challenge matches the format above (the verifier can't know installId, so only check its length = 32 bytes).
-   - If the verifier has no pinned rider cert digest (dev builds), the attestation result is yellow **"app certificate not pinned"**.
-   - All pass → store `subject → verified` locally, so later QR-only scans of this subject show green.
+   - Parse the leaf's **KeyDescription** extension (OID `1.3.6.1.4.1.11129.2.1.17`): `attestationSecurityLevel` and `keyMintSecurityLevel` are TEE or StrongBox; **RootOfTrust** (tag 704, from `teeEnforced`, else `softwareEnforced`) is present with `deviceLocked = true` and `verifiedBootState = Verified` → else **INVALID (boot state)**; `attestationApplicationId` contains package `in.saakshi.rider` and our **release signing certificate SHA-256** (pinned in the verifier's `BuildConfig`); the attestation challenge matches the format above (the verifier can't know installId, so only check its length = 32 bytes).
+   - If the verifier has no pinned rider cert digest (dev builds), the attestation result is yellow **"app certificate not pinned"**, even for a subject seen before. Debug builds without a pin show a persistent banner *"Dev build: app certificate not pinned"*.
+   - All pass with a pinned digest (VALID, attested now) → store `subject → verified` locally, so later QR-only scans of this subject show green. Nothing else is remembered.
    - Any failed check → red **INVALID** naming the failed check, and no subject caching.
 6. Show:
    - **Green VALID** (signature OK and key attested now or earlier)
-   - **Yellow VALID, key not yet verified** (signature OK, no attestation seen) or **app certificate not pinned**
+   - **Yellow SIGNATURE OK · KEY NOT VERIFIED** (signature OK, no attestation seen, or app certificate not pinned); the summary is shown under an *"Unverified key"* label
    - **Red INVALID** + the reason
    - **DEMO DATA** watermark if `p.demo == true`, in every state
 7. Render the summary: weekly income (₹), hours per week, days worked, band with a plain-language meaning, integrity counts, period, issue date, passport id.

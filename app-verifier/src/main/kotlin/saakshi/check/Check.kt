@@ -23,7 +23,7 @@ class Check(context: Context) {
         val verdict = runCatching { v.verify(text.trim(), System.currentTimeMillis()) }
             .getOrElse { Verdict(Status.INVALID, Reason.UNREADABLE) }
         val ms = (System.nanoTime() - start) / 1_000_000
-        if (verdict.attestedNow) verdict.subject?.let(::remember)
+        if (verdict.status == Status.VALID && verdict.attestedNow) verdict.subject?.let(::remember)
         Outcome(verdict, ms)
     }
 

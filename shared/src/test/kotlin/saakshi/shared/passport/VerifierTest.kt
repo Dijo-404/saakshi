@@ -16,7 +16,8 @@ class VerifierTest {
     private val now = Fixtures.ISSUED_AT + DAY
     private val a = Fixtures.keyA
     private val b = Fixtures.keyB
-    private val rootDer = Certs.cert(b.public, b.private, "Saakshi Test Root")
+    private val c = KeyPairGenerator.getInstance("EC").apply { initialize(256) }.generateKeyPair()
+    private val rootDer = Certs.cert(b.public, b.private, "Saakshi Test Root", Certs.ca())
     private val testRoots = listOf(x509(rootDer))
 
     private fun verifier(
@@ -60,6 +61,14 @@ class VerifierTest {
     @Test
     fun unpinnedCertIsYellow() {
         val verdict = check("attested.saakshi", verifier(digests = emptyList()))
+        assertEquals(Status.UNVERIFIED, verdict.status)
+        assertEquals(Reason.CERT_NOT_PINNED, verdict.reason)
+        assertFalse(verdict.attestedNow)
+    }
+
+    @Test
+    fun knownSubjectDoesNotUpgradeUnpinnedChain() {
+        val verdict = check("attested.saakshi", verifier(digests = emptyList(), known = true))
         assertEquals(Status.UNVERIFIED, verdict.status)
         assertEquals(Reason.CERT_NOT_PINNED, verdict.reason)
         assertFalse(verdict.attestedNow)
@@ -132,12 +141,22 @@ class VerifierTest {
         val other = KeyPairGenerator.getInstance("EC").apply { initialize(256) }.generateKeyPair()
         val cases = listOf(
             Reason.SECURITY_LEVEL to chain(Certs.keyDescription(level = 0)),
+            Reason.SECURITY_LEVEL to chain(Certs.keyDescription(keyLevel = 0)),
+            Reason.BOOT_STATE to chain(Certs.keyDescription(teeRoot = Certs.rootOfTrust(locked = false))),
+            Reason.BOOT_STATE to chain(Certs.keyDescription(teeRoot = Certs.rootOfTrust(state = 2))),
+            Reason.BOOT_STATE to chain(Certs.keyDescription(teeRoot = null)),
+            Reason.BOOT_STATE to chain(Certs.keyDescription(teeRoot = Certs.rootOfTrust(locked = false), softwareRoot = Certs.rootOfTrust())),
             Reason.CHALLENGE to chain(Certs.keyDescription(challenge = ByteArray(16))),
             Reason.APP to chain(Certs.keyDescription(pkg = "in.saakshi.fake")),
             Reason.NOT_ATTESTED to chain(null),
             Reason.KEY_MISMATCH to chain(Certs.keyDescription(), leafKey = other),
             Reason.CHAIN to chain(Certs.keyDescription(), issuer = other),
             Reason.CHAIN to listOf(byteArrayOf(1, 2, 3)),
+            Reason.CHAIN to chain(Certs.keyDescription()).take(1),
+            Reason.CHAIN to viaIntermediate(listOf(Certs.keyUsage(Certs.KEY_CERT_SIGN))),
+            Reason.CHAIN to viaIntermediate(Certs.ca(Certs.DIGITAL_SIGNATURE)),
+            Reason.CHAIN to viaIntermediate(Certs.ca() + Certs.attestation(Certs.keyDescription())),
+            Reason.CHAIN to viaIntermediate(Certs.ca(), intermediateNotAfter = "260101000000Z"),
         )
         cases.forEach { (reason, certs) ->
             val envelope = Passport.seal(Fixtures.payload(), SoftSigner(a, certs), withChain = true)
@@ -151,13 +170,43 @@ class VerifierTest {
     }
 
     @Test
+    fun softwareRootOfTrustIsTheFallback() {
+        assertEquals(Status.VALID, attested(chain(Certs.keyDescription(teeRoot = null, softwareRoot = Certs.rootOfTrust()))).status)
+    }
+
+    @Test
+    fun intermediateWithExpiredLeafIsValid() {
+        assertEquals(Status.VALID, attested(viaIntermediate(Certs.ca(), leafNotAfter = "260101000000Z")).status)
+    }
+
+    @Test
+    fun pinnedRootMustBeCa() {
+        val bare = Certs.cert(b.public, b.private, "Saakshi Test Root")
+        val certs = listOf(chain(Certs.keyDescription()).first(), bare)
+        assertEquals(Reason.CHAIN, attested(certs, verifier(roots = listOf(x509(bare)))).reason)
+    }
+
+    @Test
     fun googleRootsLoad() {
         val algorithms = Verifier.googleRoots().map { it.publicKey.algorithm }
         assertTrue(algorithms.toString(), "RSA" in algorithms && "EC" in algorithms)
     }
 
+    private fun attested(certs: List<ByteArray>, v: Verifier = verifier()) =
+        v.verify(Codec.file(Passport.seal(Fixtures.payload(), SoftSigner(a, certs), withChain = true)), now)
+
     private fun chain(description: ByteArray?, leafKey: KeyPair = a, issuer: KeyPair = b) =
-        listOf(Certs.cert(leafKey.public, issuer.private, "Saakshi Test Leaf", description), rootDer)
+        listOf(Certs.cert(leafKey.public, issuer.private, "Saakshi Test Leaf", listOfNotNull(description?.let(Certs::attestation))), rootDer)
+
+    private fun viaIntermediate(
+        extensions: List<ByteArray>,
+        intermediateNotAfter: String = "491231235959Z",
+        leafNotAfter: String = "491231235959Z",
+    ) = listOf(
+        Certs.cert(a.public, c.private, "Saakshi Test Leaf", listOf(Certs.attestation(Certs.keyDescription())), leafNotAfter),
+        Certs.cert(c.public, b.private, "Saakshi Test Intermediate", extensions, intermediateNotAfter),
+        rootDer,
+    )
 
     private fun x509(der: ByteArray) =
         CertificateFactory.getInstance("X.509").generateCertificate(der.inputStream()) as X509Certificate
