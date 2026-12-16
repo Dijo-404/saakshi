@@ -30,6 +30,8 @@ ml/data/raw/
 data/raw/
 ml/data/*.npz
 ml/runs/
+ml/export/
+ml/data/synthetic/
 ml/.venv/
 __pycache__/
 *.pyc
