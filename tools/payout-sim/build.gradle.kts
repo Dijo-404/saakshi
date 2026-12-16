@@ -34,4 +34,5 @@ dependencies {
     implementation(libs.compose.ui)
     implementation(libs.core)
     implementation(libs.activity.compose)
+    testImplementation(libs.junit)
 }
