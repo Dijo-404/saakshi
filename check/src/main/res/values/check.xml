@@ -24,7 +24,7 @@
     <string name="reason_security_level">The key is not kept in the phone\'s secure hardware.</string>
     <string name="reason_challenge">The key\'s attestation challenge is wrong.</string>
     <string name="stale">Issued more than 30 days ago</string>
-    <string name="verified_in">Verified in %1$d ms</string>
+    <string name="verified_in">Checked in %1$d ms</string>
     <string name="check_another">Check another</string>
     <string name="demo_data">DEMO DATA</string>
     <string name="weekly_income">Weekly income (median)</string>

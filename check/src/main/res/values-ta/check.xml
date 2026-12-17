@@ -53,6 +53,6 @@
     <string name="pdf_saved">PDF சேமிக்கப்பட்டது</string>
     <string name="pdf_failed">PDF-ஐ சேமிக்க முடியவில்லை</string>
     <string name="pdf_title">வருமான பாஸ்போர்ட் சரிபார்ப்பு அறிக்கை</string>
-    <string name="pdf_verified_on">%1$s அன்று சாக்ஷி செக் %2$s மூலம் ஆஃப்லைனில் சரிபார்க்கப்பட்டது</string>
+    <string name="pdf_verified_on">%1$s அன்று சாக்ஷி செக் %2$s மூலம் ஆஃப்லைனில் சோதிக்கப்பட்டது</string>
     <string name="pdf_footer">சாக்ஷி கையொப்பமிட்ட பதிவை மட்டும் தருகிறது; முடிவு கடன் வழங்குபவருடையது.</string>
 </resources>
