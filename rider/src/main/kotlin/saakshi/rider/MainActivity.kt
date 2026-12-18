@@ -42,6 +42,8 @@ class MainActivity : ComponentActivity() {
         role = if (graph.prefs.onboarded) graph.prefs.role ?: Role.RIDER else null
         ready = graph.prefs.riderReady
         locked = savedInstanceState?.getBoolean(LOCKED) ?: graph.prefs.appLock
+        // Kept across process death, so a restored activity still runs the background check in onStart.
+        stoppedAt = savedInstanceState?.getLong(STOPPED) ?: 0L
         setContent {
             SaakshiTheme {
                 LaunchedEffect(incoming) {
@@ -72,6 +74,7 @@ class MainActivity : ComponentActivity() {
         super.onStart()
         // A short grace period, so the share sheet or a settings screen does not lock the app behind the user.
         if (graph.prefs.appLock && stoppedAt > 0 && SystemClock.elapsedRealtime() - stoppedAt > GRACE_MS) locked = true
+        stoppedAt = 0L
         if (locked && !Lock.secure(this)) {
             graph.prefs.appLock = false
             locked = false
@@ -86,6 +89,7 @@ class MainActivity : ComponentActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putBoolean(LOCKED, locked)
+        outState.putLong(STOPPED, stoppedAt)
     }
 
     private fun choose(next: Role) {
@@ -96,6 +100,7 @@ class MainActivity : ComponentActivity() {
 
     private companion object {
         const val LOCKED = "locked"
+        const val STOPPED = "stoppedAt"
         const val GRACE_MS = 30_000L
     }
 }

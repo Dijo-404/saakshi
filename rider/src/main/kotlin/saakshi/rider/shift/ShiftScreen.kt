@@ -94,9 +94,10 @@ private fun Shift(graph: Graph, onKeep: () -> Unit) {
     val shiftStart = remember(running, now) { graph.prefs.shiftStart }
     val killed = !running && shiftStart != 0L
     val dayStart = Ist.startOf(Ist.date(now))
-    val segments by remember(dayStart) {
-        flow { emitAll(graph.store.segments(dayStart, dayStart + DAY_MS)) }.flowOn(Dispatchers.IO)
-    }.collectAsState(emptyList())
+    val loaded by remember(dayStart) {
+        flow<List<SegmentRow>?> { emitAll(graph.store.segments(dayStart, dayStart + DAY_MS)) }.flowOn(Dispatchers.IO)
+    }.collectAsState(null)
+    val segments = loaded.orEmpty()
 
     val notify = rememberLauncherForActivityResult(RequestPermission()) { ShiftService.start(context) }
     var denied by remember { mutableStateOf(false) }
@@ -154,7 +155,7 @@ private fun Shift(graph: Graph, onKeep: () -> Unit) {
             Spacer(Modifier.height(8.dp))
             Timeline(entries)
         }
-        if (entries.isEmpty()) item { Text(stringResource(R.string.shift_empty)) }
+        if (entries.isEmpty() && loaded != null) item { Text(stringResource(R.string.shift_empty)) }
         items(entries) { Line(it) }
     }
 }
