@@ -114,7 +114,10 @@ private fun Main(graph: Graph, role: AppRole, onRole: (AppRole) -> Unit, check: 
             HorizontalDivider()
             Delete(graph)
         }
-        if (role.can(Perm.VERIFY)) Forget(check)
+        if (role.can(Perm.VERIFY)) {
+            Forget(check)
+            ClearHistory(check)
+        }
     }
 }
 
@@ -152,6 +155,34 @@ private fun Forget(check: Check) {
         Text(stringResource(R.string.lender_forget))
     }
     Text(stringResource(R.string.lender_forget_note), style = MaterialTheme.typography.bodySmall)
+}
+
+@Composable
+private fun ClearHistory(check: Check) {
+    val scope = rememberCoroutineScope()
+    var asking by remember { mutableStateOf(false) }
+    var done by remember { mutableStateOf(false) }
+    OutlinedButton({ asking = true }, Modifier.fillMaxWidth(), enabled = !done) {
+        Text(stringResource(R.string.history_clear))
+    }
+    Text(stringResource(if (done) R.string.history_cleared else R.string.history_note), style = MaterialTheme.typography.bodySmall)
+    if (asking) {
+        AlertDialog(
+            onDismissRequest = { asking = false },
+            title = { Text(stringResource(R.string.history_clear)) },
+            text = { Text(stringResource(R.string.history_clear_confirm)) },
+            confirmButton = {
+                TextButton({
+                    asking = false
+                    scope.launch {
+                        check.clearHistory()
+                        done = true
+                    }
+                }) { Text(stringResource(R.string.history_clear_yes), color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = { TextButton({ asking = false }) { Text(stringResource(R.string.settings_cancel)) } },
+        )
+    }
 }
 
 @Composable

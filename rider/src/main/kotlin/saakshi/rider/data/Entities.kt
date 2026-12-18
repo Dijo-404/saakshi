@@ -67,3 +67,15 @@ data class ConsentRow(
         const val SHARED_FILE = "SHARED_FILE"
     }
 }
+
+// Lender side: kept apart from the rider's own tables so "Delete my data" leaves it.
+@Entity(tableName = "checks")
+data class CheckRow(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val time: Long,
+    val status: String,
+    val reason: String? = null,
+    val passportId: String? = null,
+    val weeklyPaise: Long? = null,
+    val demo: Boolean = false,
+)

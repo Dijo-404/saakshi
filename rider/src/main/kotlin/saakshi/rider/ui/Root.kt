@@ -53,7 +53,7 @@ fun tabs(role: Role) = Tab.entries.filter { it.perm == null || role.can(it.perm)
 @Composable
 fun Root(graph: Graph, role: Role, onRole: (Role) -> Unit, shared: String?, onShared: () -> Unit) {
     val context = LocalContext.current
-    val check = remember { Check(context.applicationContext) }
+    val check = remember { Check(context.applicationContext) { graph.store } }
     val shown = tabs(role)
     var picked by rememberSaveable { mutableStateOf(shown.first()) }
     val tab = picked.takeIf { it in shown } ?: shown.first()

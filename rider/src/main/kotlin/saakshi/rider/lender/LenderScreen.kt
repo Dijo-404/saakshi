@@ -58,12 +58,12 @@ fun LenderScreen(check: Check, shared: String?, onShared: () -> Unit) {
             BackHandler { scanning = false }
             Scan { input = it; scanning = false }
         }
-        else -> Home(onScan = { scanning = true }, onInput = { input = it })
+        else -> Home(check, onScan = { scanning = true }, onInput = { input = it })
     }
 }
 
 @Composable
-private fun Home(onScan: () -> Unit, onInput: (String) -> Unit) {
+private fun Home(check: Check, onScan: () -> Unit, onInput: (String) -> Unit) {
     val context = LocalContext.current
     var paste by rememberSaveable { mutableStateOf("") }
     val scope = rememberCoroutineScope()
@@ -91,6 +91,7 @@ private fun Home(onScan: () -> Unit, onInput: (String) -> Unit) {
         OutlinedButton({ onInput(paste) }, Modifier.fillMaxWidth(), enabled = paste.isNotBlank()) {
             Text(stringResource(R.string.lender_verify))
         }
+        History(check)
     }
 }
 

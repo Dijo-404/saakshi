@@ -109,6 +109,7 @@ KeyPairGenerator.getInstance(KeyProperties.KEY_ALGORITHM_EC, "AndroidKeyStore")
 - Store: activity segments, a GNSS summary per segment (median speed in km/h, median accuracy in m, fix count; no coarse cell), payout entries, integrity events (MOCK_FIX and TELEPORT go here), passports issued.
 - Don't store: raw coordinates, notification text, audio.
 - **Delete my data** in Settings wipes the rider database and the signing key. It keeps the chosen role.
+- The Lender check history (last 200 checks: time, verdict, passport ID, weekly median, demo flag) is a `checks` table in the same encrypted database (DB v3). Delete my data and Forget trusted keys leave it; Lender Settings → Clear check history removes it.
 - Lender role: **Forget trusted keys** clears the set of subjects proven by a full `.saakshi` file (`passport.md` §5).
 
 ## 8. Build flavours

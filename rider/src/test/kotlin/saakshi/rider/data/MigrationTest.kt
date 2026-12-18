@@ -35,4 +35,16 @@ class MigrationTest {
         assertEquals(1, MIGRATE_1_2.startVersion)
         assertEquals(2, MIGRATE_1_2.endVersion)
     }
+
+    @Test
+    fun migrationCreatesChecksExactlyAsRoomExpects() {
+        val executed = mutableListOf<String>()
+        val db = recorder<SupportSQLiteDatabase> { name, args -> if (name == "execSQL") executed += args!![0] as String; null }
+        MIGRATE_2_3.migrate(db)
+
+        assertEquals(listOf(CHECKS_SQL), executed)
+        assertTrue(CHECKS_SQL in roomSchema())
+        assertEquals(2, MIGRATE_2_3.startVersion)
+        assertEquals(3, MIGRATE_2_3.endVersion)
+    }
 }
