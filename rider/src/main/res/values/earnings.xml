@@ -47,4 +47,8 @@
     <string name="earnings_import_failed">Couldn\'t read this PDF. Password-protected statements are not supported yet.</string>
     <string name="earnings_statement">Bank statement</string>
     <string name="earnings_close">Close</string>
+    <string name="earnings_chart_title">Income per week</string>
+    <string name="earnings_chart_desc">Weekly income, last %1$d weeks. Highest %2$s in the week of %3$s.</string>
+    <string name="earnings_chart_demo">Striped bars include DEMO payouts.</string>
+    <string name="earnings_chart_negative">A red mark means deductions were more than income that week.</string>
 </resources>

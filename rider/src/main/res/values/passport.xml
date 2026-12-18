@@ -11,13 +11,14 @@
     <string name="passport_too_long">This passport is too big for a QR code. Share the full passport file instead.</string>
     <string name="passport_weeks">Weeks covered</string>
     <string name="passport_weekly_income">Typical weekly income</string>
-    <string name="passport_weekly_hours">Typical active hours a week</string>
+    <string name="passport_weekly_hours">Typical active time a week</string>
     <string name="passport_per_hour">Earnings per active hour</string>
+    <string name="passport_per_hour_none">Not enough recorded work to compute</string>
     <string name="passport_days">Days worked</string>
     <string name="passport_band">Stability band</string>
     <string name="passport_generated_in">Made in %1$d ms</string>
     <string name="passport_share">Share full passport</string>
-    <string name="passport_explain_summary">From %2$s to %3$s you typically earned %4$s a week. Active hours a week: %5$d. Weeks covered: %1$d. Days worked: %6$d.</string>
+    <string name="passport_explain_summary">From %2$s to %3$s you typically earned %4$s a week. Active time a week: %5$s. Weeks covered: %1$d. Days worked: %6$d.</string>
     <string name="passport_explain_rate">That is %1$s per active hour.</string>
     <string name="passport_explain_band_a">Your income is steady: it changed by %1$s from week to week (band A).</string>
     <string name="passport_explain_band_b">Your income is fairly steady: it changed by %1$s from week to week (band B).</string>

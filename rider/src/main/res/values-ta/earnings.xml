@@ -47,4 +47,8 @@
     <string name="earnings_import_failed">இந்த PDF-ஐப் படிக்க முடியவில்லை. கடவுச்சொல் உள்ள அறிக்கைகள் இன்னும் ஆதரிக்கப்படவில்லை.</string>
     <string name="earnings_statement">வங்கி அறிக்கை</string>
     <string name="earnings_close">மூடு</string>
+    <string name="earnings_chart_title">வாராந்திர வருமானம்</string>
+    <string name="earnings_chart_desc">வாராந்திர வருமானம், கடந்த %1$d வாரங்கள். அதிகபட்சம் %2$s, %3$s வாரத்தில்.</string>
+    <string name="earnings_chart_demo">கோடிட்ட பட்டைகளில் டெமோ வருமானம் உள்ளது.</string>
+    <string name="earnings_chart_negative">சிவப்பு குறி: அந்த வாரம் கழிவுகள் வருமானத்தை விட அதிகம்.</string>
 </resources>

@@ -4,6 +4,7 @@ import saakshi.rider.earnings.Llm
 import saakshi.rider.earnings.rupees
 import saakshi.shared.passport.Payload
 import saakshi.shared.scoring.Band
+import saakshi.shared.scoring.Summary
 import java.text.Normalizer
 
 const val EXPLAIN_TOKENS = 256
@@ -22,6 +23,9 @@ private val NUMBER_WORD = Regex(
 fun language(tag: String, system: String): String =
     tag.ifEmpty { system }.substringBefore('-').lowercase().takeIf { it in LANGUAGES } ?: "en"
 
+// Under an hour of median weekly work the per-hour figure is noise, so it is not shown.
+fun rated(s: Summary): Boolean = s.weeklyActiveMinMedian >= 60
+
 fun percent(permille: Int): String = "${permille / 10}.${permille % 10}%"
 
 fun meaning(band: Band): String = when (band) {
@@ -37,8 +41,8 @@ fun facts(p: Payload): String = buildList {
     add("Period: ${p.period.from} to ${p.period.to}")
     add("Weeks covered: ${s.weeksCovered}")
     add("Typical weekly income: ${rupees(s.weeklyIncomeMedianPaise)}")
-    add("Typical active hours a week: ${s.weeklyActiveMinMedian / 60}")
-    add("Earnings per active hour: ${rupees(s.earningsPerActiveHourPaise)}")
+    add("Typical active time a week: ${s.weeklyActiveMinMedian / 60} hours ${s.weeklyActiveMinMedian % 60} minutes")
+    add("Earnings per active hour: " + if (rated(s)) rupees(s.earningsPerActiveHourPaise) else "not computed, too little recorded work")
     add("Days worked: ${s.daysWorkedTotal}")
     add("Week-to-week income variation: ${percent(s.cvPermille)}")
     add("Stability band: ${s.stabilityBand} (${meaning(s.stabilityBand)})")

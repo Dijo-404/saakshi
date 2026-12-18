@@ -11,13 +11,14 @@
     <string name="passport_too_long">यह पासपोर्ट QR कोड के लिए बहुत बड़ा है। पूरी पासपोर्ट फ़ाइल शेयर करें।</string>
     <string name="passport_weeks">कवर किए गए हफ़्ते</string>
     <string name="passport_weekly_income">आम हफ़्तेवार कमाई</string>
-    <string name="passport_weekly_hours">हफ़्ते में आम सक्रिय घंटे</string>
+    <string name="passport_weekly_hours">हफ़्ते में आम सक्रिय समय</string>
     <string name="passport_per_hour">प्रति सक्रिय घंटा कमाई</string>
+    <string name="passport_per_hour_none">हिसाब लगाने लायक काम दर्ज नहीं हुआ</string>
     <string name="passport_days">काम के दिन</string>
     <string name="passport_band">स्थिरता श्रेणी</string>
     <string name="passport_generated_in">%1$d ms में बना</string>
     <string name="passport_share">पूरा पासपोर्ट शेयर करें</string>
-    <string name="passport_explain_summary">%2$s से %3$s तक आपने आम तौर पर हर हफ़्ते %4$s कमाए और लगभग %5$d सक्रिय घंटे काम किया। कवर किए गए हफ़्ते: %1$d। काम के दिन: %6$d।</string>
+    <string name="passport_explain_summary">%2$s से %3$s तक आपने आम तौर पर हर हफ़्ते %4$s कमाए और हर हफ़्ते %5$s सक्रिय काम किया। कवर किए गए हफ़्ते: %1$d। काम के दिन: %6$d।</string>
     <string name="passport_explain_rate">यानी हर सक्रिय घंटे के %1$s।</string>
     <string name="passport_explain_band_a">आपकी कमाई स्थिर है: यह हफ़्ते-दर-हफ़्ते %1$s बदली (श्रेणी A)।</string>
     <string name="passport_explain_band_b">आपकी कमाई काफ़ी स्थिर है: यह हफ़्ते-दर-हफ़्ते %1$s बदली (श्रेणी B)।</string>
