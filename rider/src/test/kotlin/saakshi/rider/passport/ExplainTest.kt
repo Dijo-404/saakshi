@@ -63,11 +63,25 @@ class ExplainTest {
         val prompt = explainPrompt(payload, "ta")
         listOf(
             "simple Tamil", "3 or 4 short sentences", "Do not add, round or calculate any number", "Do not give advice",
-            "2026-09-21 to 2026-12-13", "Weeks covered: 12", "₹5,400", "hours a week: 45", "₹120", "Days worked: 66",
+            "2026-09-21 to 2026-12-13", "Weeks covered: 12", "₹5,400", "active time a week: 45 hours 0 minutes", "₹120", "Days worked: 66",
             "31.2%", "Stability band: B (fairly steady", "almost no recorded work: 1", "location jumps: 2",
             "did not match speed: 7", "DEMO",
         ).forEach { assertTrue(it, it in prompt) }
         assertTrue("simple Hindi" in explainPrompt(payload, "hi"))
+    }
+
+    @Test
+    fun dropsPerHourRateUnderAnHourOfWeeklyWork() {
+        val thin = payload.copy(summary = payload.summary.copy(weeklyActiveMinMedian = 11, earningsPerActiveHourPaise = 676_636))
+        val facts = facts(thin)
+        assertTrue(facts, "active time a week: 0 hours 11 minutes" in facts)
+        assertTrue(facts, "Earnings per active hour: not computed" in facts)
+        assertFalse(facts, "6,766" in facts)
+        assertFalse(rated(thin.summary))
+        assertTrue(rated(payload.summary.copy(weeklyActiveMinMedian = 60)))
+        assertTrue(grounded("You worked 0 hours 11 minutes a week.", thin))
+        assertFalse(grounded("That is ₹6,766.36 per active hour.", thin))
+        assertTrue("₹120" in facts(payload))
     }
 
     @Test

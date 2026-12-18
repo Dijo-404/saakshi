@@ -153,8 +153,11 @@ private fun Issued(graph: Graph, issued: Issue.Issued) {
     Text(p.id, style = MaterialTheme.typography.titleMedium)
     Fact(R.string.passport_weeks, p.summary.weeksCovered.toString())
     Fact(R.string.passport_weekly_income, rupees(p.summary.weeklyIncomeMedianPaise))
-    Fact(R.string.passport_weekly_hours, (p.summary.weeklyActiveMinMedian / 60).toString())
-    Fact(R.string.passport_per_hour, rupees(p.summary.earningsPerActiveHourPaise))
+    Fact(R.string.passport_weekly_hours, active(p.summary.weeklyActiveMinMedian))
+    Fact(
+        R.string.passport_per_hour,
+        if (rated(p.summary)) rupees(p.summary.earningsPerActiveHourPaise) else stringResource(R.string.passport_per_hour_none),
+    )
     Fact(R.string.passport_days, p.summary.daysWorkedTotal.toString())
     Fact(R.string.passport_band, p.summary.stabilityBand.name)
     Explanation(p, ai)
@@ -229,15 +232,18 @@ private fun standard(p: Payload): String {
             p.period.from,
             p.period.to,
             rupees(s.weeklyIncomeMedianPaise),
-            s.weeklyActiveMinMedian / 60,
+            active(s.weeklyActiveMinMedian),
             s.daysWorkedTotal,
         ),
-        stringResource(R.string.passport_explain_rate, rupees(s.earningsPerActiveHourPaise)),
+        if (rated(s)) stringResource(R.string.passport_explain_rate, rupees(s.earningsPerActiveHourPaise)) else null,
         band,
         if (s.unwitnessedWeeks > 0) stringResource(R.string.passport_explain_unwitnessed, s.unwitnessedWeeks) else null,
         checks,
     ).joinToString(" ")
 }
+
+@Composable
+private fun active(minutes: Int) = stringResource(R.string.lender_hours_min, minutes / 60, minutes % 60)
 
 @Composable
 private fun Consent(row: ConsentRow) {

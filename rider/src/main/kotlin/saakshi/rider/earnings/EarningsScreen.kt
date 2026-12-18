@@ -71,7 +71,7 @@ import java.time.format.DateTimeFormatter
 import java.util.UUID
 
 private val TIME = DateTimeFormatter.ofPattern("d MMM, HH:mm").withZone(Ist.ZONE)
-private val DAY = DateTimeFormatter.ofPattern("d MMM")
+internal val DAY = DateTimeFormatter.ofPattern("d MMM")
 private val DATE = DateTimeFormatter.ofPattern("d MMM yyyy").withZone(Ist.ZONE)
 
 @StringRes
@@ -89,6 +89,7 @@ fun EarningsScreen(graph: Graph) {
     val rows by remember { flow { emitAll(graph.store.payouts()) }.flowOn(Dispatchers.IO) }.collectAsStateWithLifecycle(emptyList())
     val pending = rows.filter { it.status == PayoutRow.PENDING }
     val ledger = remember(rows) { weeks(rows.filter { it.status == PayoutRow.CONFIRMED }) }
+    val chart = remember(rows) { bars(rows.filter { it.status == PayoutRow.CONFIRMED }, Ist.date(System.currentTimeMillis())) }
     var adding by remember { mutableStateOf(false) }
     var reading by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
@@ -140,7 +141,7 @@ fun EarningsScreen(graph: Graph) {
                 OutlinedButton({ adding = true }) { Text(stringResource(R.string.earnings_add_manual)) }
             }
         }
-        if (ledger.isEmpty()) item { Text(stringResource(R.string.earnings_ledger_empty)) }
+        if (ledger.isEmpty()) item { Text(stringResource(R.string.earnings_ledger_empty)) } else item { Chart(chart) }
         ledger.forEach { week ->
             item(key = "week-${week.monday}") {
                 Row(Modifier.fillMaxWidth().padding(top = 8.dp)) {

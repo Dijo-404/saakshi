@@ -47,4 +47,8 @@
     <string name="earnings_import_failed">यह PDF पढ़ा नहीं जा सका। पासवर्ड वाले स्टेटमेंट अभी समर्थित नहीं हैं।</string>
     <string name="earnings_statement">बैंक स्टेटमेंट</string>
     <string name="earnings_close">बंद करें</string>
+    <string name="earnings_chart_title">हफ़्तेवार कमाई</string>
+    <string name="earnings_chart_desc">हफ़्तेवार कमाई, पिछले %1$d हफ़्ते। सबसे ज़्यादा %2$s, %3$s वाले हफ़्ते में।</string>
+    <string name="earnings_chart_demo">धारीदार पट्टियों में डेमो भुगतान शामिल हैं।</string>
+    <string name="earnings_chart_negative">लाल निशान: उस हफ़्ते कटौती कमाई से ज़्यादा थी।</string>
 </resources>
