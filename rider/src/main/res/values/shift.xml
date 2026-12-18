@@ -37,4 +37,6 @@
     <string name="keep_oppo">Settings → Battery → Saakshi → Allow background activity and Allow auto launch. In Recents, tap ⋮ on Saakshi and choose Lock.</string>
     <string name="keep_samsung_title">Samsung</string>
     <string name="keep_samsung">Settings → Apps → Saakshi → Battery → Unrestricted. Settings → Battery → Background usage limits → make sure Saakshi is not in Sleeping or Deep sleeping apps.</string>
+    <string name="shift_gps_off">Location is off. Your shift is still recorded, but without GPS it can\'t check speed or fake locations, so turn it on.</string>
+    <string name="shift_gps_turn_on">Turn on location</string>
 </resources>

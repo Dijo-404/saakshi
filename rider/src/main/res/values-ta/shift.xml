@@ -37,4 +37,6 @@
     <string name="keep_oppo">Settings → Battery → Saakshi → Allow background activity, Allow auto launch. Recents-இல் Saakshi-இன் ⋮ தட்டி Lock தேர்வு செய்யவும்.</string>
     <string name="keep_samsung_title">Samsung</string>
     <string name="keep_samsung">Settings → Apps → Saakshi → Battery → Unrestricted. Settings → Battery → Background usage limits → Sleeping, Deep sleeping பட்டியலில் Saakshi இல்லை என உறுதி செய்யவும்.</string>
+    <string name="shift_gps_off">இருப்பிடம் அணைக்கப்பட்டுள்ளது. ஷிப்ட் பதிவாகும், ஆனால் GPS இல்லாமல் வேகத்தையோ போலி இருப்பிடத்தையோ சரிபார்க்க முடியாது; அதனால் இயக்குங்கள்.</string>
+    <string name="shift_gps_turn_on">இருப்பிடத்தை இயக்கு</string>
 </resources>

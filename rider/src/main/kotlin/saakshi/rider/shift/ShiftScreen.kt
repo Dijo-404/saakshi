@@ -3,7 +3,9 @@ package saakshi.rider.shift
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
+import android.location.LocationManager
 import android.os.Build
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
 import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
@@ -43,6 +45,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import java.time.Instant
+import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.emitAll
@@ -51,11 +56,10 @@ import kotlinx.coroutines.flow.flowOn
 import saakshi.rider.Graph
 import saakshi.rider.R
 import saakshi.rider.data.SegmentRow
+import saakshi.rider.ui.openSettings
 import saakshi.shared.model.SegmentKind
 import saakshi.shared.shift.Motion
 import saakshi.shared.time.Ist
-import java.time.Instant
-import java.time.format.DateTimeFormatter
 
 private const val DAY_MS = 86_400_000L
 private val CLOCK = DateTimeFormatter.ofPattern("HH:mm").withZone(Ist.ZONE)
@@ -115,6 +119,13 @@ private fun Shift(graph: Graph, onKeep: () -> Unit) {
         }
     }
 
+    // With location off the shift gets no GPS, so speed and fake-location checks see nothing.
+    var gpsOn by remember { mutableStateOf(true) }
+    LifecycleResumeEffect(Unit) {
+        gpsOn = context.getSystemService(LocationManager::class.java).isLocationEnabled
+        onPauseOrDispose {}
+    }
+
     val gaps = liveGaps.map { Gap(it.first, it.last) } +
         listOfNotNull(if (killed) Gap(graph.prefs.lastBeat.takeIf { it != 0L } ?: shiftStart, now) else null)
     val entries = (segments.map(::Seg) + gaps.filter { it.end > dayStart }).sortedBy { it.start }
@@ -144,6 +155,12 @@ private fun Shift(graph: Graph, onKeep: () -> Unit) {
                     if (!located(context)) Text(stringResource(R.string.shift_why_location))
                     if (needsNotify(context)) Text(stringResource(R.string.shift_why_notify))
                     if (denied) Text(stringResource(R.string.shift_denied), color = MaterialTheme.colorScheme.error)
+                }
+            }
+            if (!gpsOn) {
+                Text(stringResource(R.string.shift_gps_off), color = MaterialTheme.colorScheme.error)
+                OutlinedButton({ context.openSettings(Settings.ACTION_LOCATION_SOURCE_SETTINGS) }, Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.shift_gps_turn_on))
                 }
             }
             TextButton(onKeep) { Text(stringResource(R.string.keep_title)) }

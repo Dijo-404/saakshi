@@ -124,3 +124,9 @@ KeyPairGenerator.getInstance(KeyProperties.KEY_ALGORITHM_EC, "AndroidKeyStore")
 - All flavours use the same applicationId, `in.saakshi.rider` (no suffix); the verifier checks it in the attestation.
 - `BuildConfig.TOOLS` is true in `dev` and `demo`: the Tester role, Payout Sim and the bundled `samples/notifications.json` exist only there. Prod offers Rider and Lender only.
 - Payout Sim is in the default earnings allowlist only in `dev` and `demo`.
+
+## Added 18 Dec
+- **App lock** (Settings → Lock Saakshi, any role): asks for fingerprint or the screen lock when the app opens or returns after 30 s in the background; turning it off needs the lock; dropped if the phone has no screen lock. The background time is saved with the activity state so a process kill does not skip it.
+- **Fake location** (Tester role, Payout Sim screen; `dev` and `demo` only): a GPS test provider. `ACCESS_MOCK_LOCATION` is declared only in the `dev` and `demo` manifests. Works only after Saakshi is chosen as the mock location app, and only while the phone's location is on.
+- **Location off warning** on the Shift tab: with the phone's location off a shift gets no GPS, so speed and fake-location checks see nothing; the tab says so and links to location settings.
+- **Earnings chart**: net income per IST week for the 13-week passport period, drawn with Canvas; weeks with demo payouts are striped.

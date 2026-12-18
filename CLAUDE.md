@@ -63,5 +63,5 @@ Packages drop `in` because it is a Kotlin keyword (D17). The separate `check` an
 5. Share the full passport (`.saakshi`) → Saakshi: the Check tab shows VALID (green) with the DEMO DATA watermark. Then scan the QR on a second phone in the Lender role: green only after that phone has checked the full `.saakshi` file once; before that, yellow "SIGNATURE OK · KEY NOT VERIFIED" with the DEMO DATA watermark.
 6. `shared/test-vectors/tampered-amount.qr.txt` → INVALID.
 7. Voice (en): "How much did I earn this week?" → spoken answer matching the ledger.
-8. With a mock-location app active, start a shift and wait 1 min → the passport refuses, with reason `MOCK_LOCATION_RECENT`. Run this step last; reset afterwards with Settings → Delete my data.
+8. Phone location on and Saakshi chosen as the mock location app (Developer options): in the Tester role, Settings → Payout Sim → turn on **Fake location**, start a shift and wait 1 min → the passport refuses, with reason `MOCK_LOCATION_RECENT`. Turn Fake location off, end the shift, reset with Settings → Delete my data. Run this step last.
 9. Roles: in the Rider role there is no Check tab, and a shared passport asks to switch to Lender. Switching role asks for the screen lock.

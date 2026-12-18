@@ -83,7 +83,7 @@ Copy this section into the release notes.
 5. **Passport:** tap **Income Passport** → a QR appears with a DEMO label.
 6. **Verify:** Share the passport file (`.saakshi`) → **Saakshi**. The **Check** tab shows VALID (green) with a DEMO DATA watermark. On the second phone, choose the **Lender** role and **scan** the QR: it shows yellow "SIGNATURE OK · KEY NOT VERIFIED" with the DEMO DATA watermark, because that phone has not yet checked the full file. Send it the `.saakshi` file (Check → **Open file**, or share it to Saakshi): VALID, and from then on the QR scan is green too. (Pasting the QR text works like a scan.) Checking on the rider's own phone is for demos; a real lender checks on their own phone.
 7. **Voice (optional, needs the model files):** tap the mic and ask "How much did I earn this week?"
-8. **Spoof test (optional, run last):** install any fake-GPS app, enable it in Developer options → Mock location app, start a shift for a minute, then tap Income Passport. Saakshi refuses to sign. Afterwards, reset with Settings → **Delete my data**.
+8. **Spoof test (optional, run last):** turn the phone's location on. In Developer options → Select mock location app, choose **Saakshi**. In the Tester role, Settings → Payout Sim → turn on **Fake location**, start a shift for a minute, then tap Income Passport: Saakshi refuses to sign (fake location). Turn Fake location off, end the shift, then Settings → Delete my data.
 
 **Known limit:** Play Protect may block a browser install. Fallback: `adb install <apk>`.
 
