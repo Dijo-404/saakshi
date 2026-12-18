@@ -2,9 +2,16 @@ package saakshi.rider.lender
 
 import android.content.Context
 import android.content.pm.PackageManager
+import android.util.Log
 import androidx.core.content.edit
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
+import saakshi.rider.data.CheckRow
+import saakshi.rider.data.Store
 import saakshi.shared.passport.Reason
 import saakshi.shared.passport.Status
 import saakshi.shared.passport.Verdict
@@ -14,7 +21,7 @@ import java.security.MessageDigest
 data class Outcome(val verdict: Verdict, val ms: Long, val at: Long)
 
 // One app signs and verifies, so "the genuine app" is whatever package and signing cert this install has.
-class Check(private val context: Context) {
+class Check(private val context: Context, private val store: () -> Store) {
     private val prefs = context.getSharedPreferences("check", Context.MODE_PRIVATE)
     private val verifier by lazy {
         Verifier(Verifier.googleRoots(), context.packageName, ownCerts(context), ::isKnown)
@@ -28,8 +35,16 @@ class Check(private val context: Context) {
             .getOrElse { Verdict(Status.INVALID, Reason.UNREADABLE) }
         val ms = (System.nanoTime() - start) / 1_000_000
         if (verdict.status == Status.VALID && verdict.attestedNow) verdict.subject?.let(::remember)
-        Outcome(verdict, ms, at)
+        Outcome(verdict, ms, at).also { o ->
+            // History is a convenience: a storage failure must not hide the verdict.
+            runCatching { store().addCheck(historyRow(o), KEEP_CHECKS) }.onFailure { Log.w("Check", "history not saved", it) }
+        }
     }
+
+    // The store opens the database, which unwraps its key, so keep that off the main thread.
+    fun history(): Flow<List<CheckRow>> = flow { emitAll(store().checks()) }.flowOn(Dispatchers.IO)
+
+    suspend fun clearHistory() = withContext(Dispatchers.IO) { store().clearChecks() }
 
     fun forget() = prefs.edit { clear() }
 

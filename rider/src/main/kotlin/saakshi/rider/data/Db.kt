@@ -16,9 +16,17 @@ val MIGRATE_1_2 = object : Migration(1, 2) {
     override fun migrate(db: SupportSQLiteDatabase) = db.execSQL(CONSENTS_SQL)
 }
 
+const val CHECKS_SQL =
+    "CREATE TABLE IF NOT EXISTS `checks` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `time` INTEGER NOT NULL, " +
+        "`status` TEXT NOT NULL, `reason` TEXT, `passportId` TEXT, `weeklyPaise` INTEGER, `demo` INTEGER NOT NULL)"
+
+val MIGRATE_2_3 = object : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) = db.execSQL(CHECKS_SQL)
+}
+
 @Database(
-    entities = [SegmentRow::class, PayoutRow::class, IntegrityRow::class, PassportRow::class, ConsentRow::class],
-    version = 2,
+    entities = [SegmentRow::class, PayoutRow::class, IntegrityRow::class, PassportRow::class, ConsentRow::class, CheckRow::class],
+    version = 3,
     exportSchema = false,
 )
 abstract class Db : RoomDatabase() {
@@ -31,7 +39,7 @@ abstract class Db : RoomDatabase() {
             System.loadLibrary("sqlcipher")
             return Room.databaseBuilder(context, Db::class.java, NAME)
                 .openHelperFactory(SupportOpenHelperFactory(key))
-                .addMigrations(MIGRATE_1_2)
+                .addMigrations(MIGRATE_1_2, MIGRATE_2_3)
                 .build()
         }
     }

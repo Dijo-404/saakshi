@@ -62,4 +62,46 @@ interface EventDao {
 
     @Insert
     suspend fun insertConsent(row: ConsentRow)
+
+    @Query("DELETE FROM segments")
+    suspend fun clearSegments()
+
+    @Query("DELETE FROM payouts")
+    suspend fun clearPayouts()
+
+    @Query("DELETE FROM integrity")
+    suspend fun clearIntegrity()
+
+    @Query("DELETE FROM passports")
+    suspend fun clearPassports()
+
+    @Query("DELETE FROM consents")
+    suspend fun clearConsents()
+
+    @Transaction
+    suspend fun clearRider() {
+        clearSegments()
+        clearPayouts()
+        clearIntegrity()
+        clearPassports()
+        clearConsents()
+    }
+
+    @Query("SELECT * FROM checks ORDER BY id DESC")
+    fun checks(): Flow<List<CheckRow>>
+
+    @Insert
+    suspend fun insertCheck(row: CheckRow)
+
+    @Query("DELETE FROM checks WHERE id NOT IN (SELECT id FROM checks ORDER BY id DESC LIMIT :keep)")
+    suspend fun trimChecks(keep: Int)
+
+    @Transaction
+    suspend fun addCheck(row: CheckRow, keep: Int) {
+        insertCheck(row)
+        trimChecks(keep)
+    }
+
+    @Query("DELETE FROM checks")
+    suspend fun clearChecks()
 }

@@ -61,5 +61,24 @@ class Store(private val db: Db) {
         pending = dao.payoutsWith(PayoutRow.PENDING).map { Pending(it.id, it.time) },
     )
 
-    fun wipe() = db.clearAllTables()
+    fun checks(): Flow<List<CheckRow>> = dao.checks()
+
+    suspend fun addCheck(row: CheckRow, keep: Int) = dao.addCheck(row, keep)
+
+    suspend fun clearChecks() {
+        dao.clearChecks()
+        compact()
+    }
+
+    // Rider tables only: the lender's check history survives "Delete my data".
+    suspend fun wipe() {
+        dao.clearRider()
+        compact()
+    }
+
+    // As clearAllTables did: so deleted rows do not linger in free pages.
+    private fun compact() = db.openHelper.writableDatabase.run {
+        query("PRAGMA wal_checkpoint(FULL)").close()
+        execSQL("VACUUM")
+    }
 }
