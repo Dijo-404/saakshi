@@ -67,6 +67,10 @@ Details, model files and CI: [`docs/setup.md`](docs/setup.md).
 | Speech-to-text latency (5 s question) | iQOO | TBD |
 | Battery drain per hour of shift | iQOO | TBD |
 | Battery temperature after 1 h shift | iQOO | TBD |
+| Activity classifier latency per window (int8, 40 KB; trained on synthetic data, so accuracy is not meaningful) | Moto g32 (Snapdragon 680) | CPU < 1 ms; GPU median 8 ms, p95 12 ms (67 windows) |
+| Passport generation / verification | Moto g32 | 156 ms / 25–54 ms |
+| Battery per hour of shift, Saakshi only | Moto g32 | ≈ 55 mAh/h ≈ 1.4 %/h of 3901 mAh, GPS 93 % of it. Android batterystats estimate over 20 min, screen excluded, indoors with no GPS fix; not a measured drain |
+| Battery temperature / thermal status during tests | Moto g32 | 31 °C, status 0 |
 
 ## Repository guide
 
