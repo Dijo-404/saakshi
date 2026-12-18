@@ -1,5 +1,5 @@
 <resources>
-    <string name="hud_source">%1$s: %2$d மி.வி · %3$s</string>
+    <string name="hud_source">%1$s: %2$d ms · %3$s</string>
     <string name="hud_tokens">LLM டோக்கன்/வி: %1$s</string>
     <string name="hud_device">CPU %1$s%% · பேட்டரி %2$s °C · வெப்பம் %3$s · இடைவெளி %4$s</string>
     <string name="hud_force_cpu">CPU மட்டும்</string>

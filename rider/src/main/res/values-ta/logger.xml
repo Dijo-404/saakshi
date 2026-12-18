@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="logger_title">சென்சார் பதிவி</string>
+    <string name="logger_title">சென்சார் லாகர்</string>
     <string name="logger_on">சென்சார்கள் பதிவாகின்றன</string>
     <string name="logger_back">பின்செல்</string>
     <string name="logger_vehicle_label">வாகனம்</string>

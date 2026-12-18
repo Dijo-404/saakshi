@@ -1,6 +1,6 @@
 <resources>
     <string name="role_rider">ரைடர்</string>
-    <string name="role_rider_about">நான் டெலிவரி செய்கிறேன் அல்லது வண்டி ஓட்டுகிறேன். ஷிப்ட், வருமானத்தைப் பதிவு செய்து என் வருமான பாஸ்போர்ட்டை உருவாக்குவேன்.</string>
+    <string name="role_rider_about">நான் டெலிவரி செய்கிறேன் அல்லது வண்டி ஓட்டுகிறேன். ஷிஃப்ட், வருமானத்தைப் பதிவு செய்து என் வருமான பாஸ்போர்ட்டை உருவாக்குவேன்.</string>
     <string name="role_lender">கடன் வழங்குநர்</string>
     <string name="role_lender_about">ரைடர்களின் வருமான பாஸ்போர்ட்டைச் சரிபார்க்கிறேன். ரைடர் தரவு எதுவும் இந்த போனில் வைக்கப்படாது.</string>
     <string name="role_tester">சோதனையாளர்</string>
@@ -21,6 +21,6 @@
     <string name="tab_verify">சரிபார்</string>
     <string name="lender_title">வருமான பாஸ்போர்ட்டைச் சரிபார்</string>
     <string name="lender_forget">நம்பிய சாவிகளை மற</string>
-    <string name="lender_forget_note">முழு பாஸ்போர்ட் கோப்பால் உறுதியான சாவிகள் மறக்கப்படும். அந்த ரைடர்களின் கோப்பு மீண்டும் சரிபார்க்கப்படும் வரை, QR மட்டும் கொண்ட சோதனை KEY NOT VERIFIED எனக் காட்டும்.</string>
+    <string name="lender_forget_note">முழு பாஸ்போர்ட் கோப்பால் உறுதியான சாவிகள் மறக்கப்படும். அந்த ரைடர்களின் கோப்பு மீண்டும் சரிபார்க்கப்படும் வரை, QR மட்டும் கொண்ட சோதனை \"சாவி சரிபார்க்கப்படவில்லை\" எனக் காட்டும்.</string>
     <string name="sim_back">பின்செல்</string>
 </resources>

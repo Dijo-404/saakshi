@@ -1,5 +1,5 @@
 <resources>
-    <string name="hud_source">%1$s: %2$d मि.से. · %3$s</string>
+    <string name="hud_source">%1$s: %2$d ms · %3$s</string>
     <string name="hud_tokens">LLM टोकन/से.: %1$s</string>
     <string name="hud_device">CPU %1$s%% · बैटरी %2$s °C · ताप %3$s · हेडरूम %4$s</string>
     <string name="hud_force_cpu">केवल CPU</string>

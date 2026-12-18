@@ -1,6 +1,6 @@
 <resources>
     <string name="voice_hold">दबाकर रखें और पूछें</string>
-    <string name="voice_listening">सुन रहा है… पूरा होने पर छोड़ें</string>
+    <string name="voice_listening">सुन रहा है… बोलकर बटन छोड़ें</string>
     <string name="voice_thinking">हिसाब लगा रहा है…</string>
     <string name="voice_mic_why">साक्षी सिर्फ़ तभी सुनता है जब आप बटन दबाकर रखते हैं। आपकी आवाज़ इसी फ़ोन की मेमोरी में रहती है और कभी सेव नहीं होती। माइक की अनुमति देने के लिए बटन पर टैप करें।</string>
     <string name="voice_model_missing">इस भाषा का स्पीच मॉडल अभी इस फ़ोन पर नहीं है (%1$s)। सेटिंग्स → मॉडल से लोड करें, या adb से Android/data/in.saakshi.rider/files/models/stt/%1$s/ में कॉपी करें। आप नीचे अपना सवाल टाइप कर सकते हैं।</string>

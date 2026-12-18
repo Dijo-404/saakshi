@@ -1,14 +1,14 @@
 <resources>
     <string name="role_rider">राइडर</string>
-    <string name="role_rider_about">मैं डिलीवरी करता/करती हूँ या गाड़ी चलाता/चलाती हूँ। शिफ़्ट और कमाई दर्ज करके अपना इनकम पासपोर्ट बनाऊँ।</string>
+    <string name="role_rider_about">मेरा काम डिलीवरी या गाड़ी चलाना है। शिफ़्ट और कमाई दर्ज करें और अपना इनकम पासपोर्ट बनाएँ।</string>
     <string name="role_lender">लोन देने वाला</string>
-    <string name="role_lender_about">मैं राइडरों के इनकम पासपोर्ट जाँचता/जाँचती हूँ। इस फ़ोन पर कोई राइडर डेटा नहीं रखा जाता।</string>
+    <string name="role_lender_about">मेरा काम राइडरों के इनकम पासपोर्ट जाँचना है। इस फ़ोन पर कोई राइडर डेटा नहीं रखा जाता।</string>
     <string name="role_tester">टेस्टर</string>
     <string name="role_tester_about">डेमो और टेस्टिंग: सभी स्क्रीन, साथ में Payout Sim। यहाँ बना सब कुछ डेमो है।</string>
     <string name="onboarding_role_title">आप साक्षी का इस्तेमाल कैसे करेंगे?</string>
     <string name="onboarding_role_why">हर भूमिका सिर्फ़ अपनी स्क्रीन देखती है। बाद में बदलने के लिए फ़ोन का स्क्रीन लॉक चाहिए।</string>
     <string name="role_section">भूमिका</string>
-    <string name="role_current">साक्षी इस भूमिका में: %1$s</string>
+    <string name="role_current">अभी आपकी भूमिका: %1$s</string>
     <string name="role_switch">भूमिका बदलें</string>
     <string name="role_pick">किस भूमिका में बदलें?</string>
     <string name="role_confirm">भूमिका बदलने के लिए पुष्टि करें कि यह आप हैं</string>
@@ -17,10 +17,10 @@
     <string name="role_cancel">रद्द करें</string>
     <string name="role_passport_title">इनकम पासपोर्ट मिला</string>
     <string name="role_passport_body">पासपोर्ट लोन देने वाले की भूमिका में जाँचे जाते हैं। इसे जाँचने के लिए उस भूमिका में बदलें?</string>
-    <string name="role_to_lender">लोन देने वाले में बदलें</string>
+    <string name="role_to_lender">लोन देने वाले की भूमिका में बदलें</string>
     <string name="tab_verify">जाँचें</string>
     <string name="lender_title">इनकम पासपोर्ट जाँचें</string>
     <string name="lender_forget">भरोसेमंद कुंजियाँ भूलें</string>
-    <string name="lender_forget_note">पूरी पासपोर्ट फ़ाइल से साबित कुंजियाँ भुला दी जाएँगी। उन राइडरों की फ़ाइल दोबारा जाँचे जाने तक सिर्फ़ QR वाली जाँच KEY NOT VERIFIED दिखाएगी।</string>
+    <string name="lender_forget_note">पूरी पासपोर्ट फ़ाइल से साबित कुंजियाँ भुला दी जाएँगी। उन राइडरों की फ़ाइल दोबारा जाँचे जाने तक सिर्फ़ QR वाली जाँच \"कुंजी सत्यापित नहीं\" दिखाएगी।</string>
     <string name="sim_back">वापस</string>
 </resources>

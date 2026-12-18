@@ -1,11 +1,11 @@
 <resources>
-    <string name="passport_generate">வருமான பாஸ்போர்ட் உருவாக்கு</string>
-    <string name="passport_intro">உங்கள் கடந்த 12 வார வேலையும் வருமானமும் இந்த போனில் கையொப்பமிட்டு சுருக்கப்படும். கடன் கொடுப்பவர் QR-ஐ ஸ்கேன் செய்து சரிபார்ப்பார்.</string>
+    <string name="passport_generate">வருமான பாஸ்போர்ட்டை உருவாக்கு</string>
+    <string name="passport_intro">உங்கள் கடந்த 12 வார வேலையும் வருமானமும் இந்த போனில் கையொப்பமிட்டு சுருக்கப்படும். கடன் வழங்குநர் QR-ஐ ஸ்கேன் செய்து சரிபார்ப்பார்.</string>
     <string name="passport_failed">பாஸ்போர்ட்டை உருவாக்க முடியவில்லை. மீண்டும் முயலவும்.</string>
     <string name="passport_refused">பாஸ்போர்ட் கையொப்பமிடப்படவில்லை</string>
     <string name="passport_refused_mock">போலி இருப்பிட ஆப் இயங்கியது. அதை அணைத்து 24 மணி நேரம் காத்திருக்கவும்.</string>
     <string name="passport_refused_history">இன்னும் வேலை வரலாறு இல்லை. முதலில் ஒரு ஷிஃப்டைப் பதிவுசெய்து வருமானத்தை உறுதிசெய்யவும்.</string>
-    <string name="passport_refused_pending">சில வருமானங்கள் 7 நாட்களுக்கு மேல் காத்திருக்கின்றன. வருமானம் பக்கத்தைத் திறந்து ஒவ்வொன்றையும் ✓ உறுதிசெய் அல்லது ✗ நிராகரி.</string>
+    <string name="passport_refused_pending">சில வருமானங்கள் 7 நாட்களுக்கு மேல் காத்திருக்கின்றன. வருமானம் பக்கத்தைத் திறந்து, ஒவ்வொன்றையும் உறுதிசெய்ய ✓ அல்லது நிராகரிக்க ✗ தட்டவும்.</string>
     <string name="passport_demo">டெமோ தரவு: உண்மையான வருமானம் அல்ல</string>
     <string name="passport_qr">வருமான பாஸ்போர்ட் QR குறியீடு</string>
     <string name="passport_too_long">இந்த பாஸ்போர்ட் QR-க்கு மிகப் பெரியது. முழு பாஸ்போர்ட் கோப்பைப் பகிரவும்.</string>
@@ -27,11 +27,11 @@
     <string name="passport_explain_unwitnessed">பதிவான வேலை கிட்டத்தட்ட இல்லாமல் வருமானம் வந்த வாரங்கள்: %1$d.</string>
     <string name="passport_explain_clean">போலி இருப்பிடம் அல்லது இயக்கச் சிக்கல் எதுவும் கண்டறியப்படவில்லை.</string>
     <string name="passport_explain_flags">சோதனை முடிவுகள்: போலி இருப்பிடப் பதிவுகள்: %1$d, இருப்பிடத் தாவல்கள்: %2$d, இயக்கம் வேகத்துடன் பொருந்தாத நிமிடங்கள்: %3$d.</string>
-    <string name="passport_explained_ai">சாதனத்திலுள்ள AI விளக்கியது</string>
+    <string name="passport_explained_ai">போனில் உள்ள AI விளக்கியது</string>
     <string name="passport_explained_standard">நிலையான விளக்கம்</string>
     <string name="passport_share_with">யாருடன் பகிர்கிறீர்கள்?</string>
-    <string name="passport_share_note">பெயர், உதா. கடன் கொடுப்பவர் (விருப்பம்)</string>
-    <string name="passport_share_cancel">ரத்துசெய்</string>
+    <string name="passport_share_note">பெயர், உதா. கடன் வழங்குநர் (விருப்பம்)</string>
+    <string name="passport_share_cancel">ரத்து</string>
     <string name="passport_consents">என் பாஸ்போர்ட்டை யார் பார்த்தார்கள்</string>
     <string name="passport_consents_empty">இதுவரை யாரும் இல்லை.</string>
     <string name="passport_consent_qr">QR காட்டப்பட்டது</string>
