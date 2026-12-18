@@ -81,8 +81,9 @@ class MainActivity : ComponentActivity() {
 
         LaunchedEffect(incoming) {
             val shared = incoming ?: return@LaunchedEffect
-            incoming = null
             readShared(shared)?.let { input = it; scanning = false }
+            // Cleared after the read: changing the key earlier cancels this effect mid-read.
+            incoming = null
         }
 
         val text = input

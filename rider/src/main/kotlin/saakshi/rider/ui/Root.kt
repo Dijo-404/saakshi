@@ -2,7 +2,9 @@ package saakshi.rider.ui
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
@@ -12,9 +14,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import saakshi.rider.BuildConfig
 import saakshi.rider.Graph
@@ -47,21 +49,23 @@ fun Root(graph: Graph) {
                         selected = it == tab,
                         onClick = { tab = it },
                         icon = {},
-                        label = { Text(stringResource(it.label)) },
+                        label = { Text(stringResource(it.label), maxLines = 1, autoSize = TextAutoSize.StepBased(9.sp, 12.sp)) },
                     )
                 }
             }
         },
     ) { pad ->
-        Box(Modifier.padding(pad)) {
-            when (tab) {
-                Tab.SHIFT -> ShiftScreen(graph)
-                Tab.EARNINGS -> EarningsScreen(graph)
-                Tab.PASSPORT -> PassportScreen(graph)
-                Tab.ASK -> VoiceScreen(graph)
-                Tab.SETTINGS -> SettingsScreen(graph)
+        Column(Modifier.padding(pad)) {
+            if (BuildConfig.TOOLS && hud) Hud()
+            Box(Modifier.weight(1f)) {
+                when (tab) {
+                    Tab.SHIFT -> ShiftScreen(graph)
+                    Tab.EARNINGS -> EarningsScreen(graph)
+                    Tab.PASSPORT -> PassportScreen(graph)
+                    Tab.ASK -> VoiceScreen(graph)
+                    Tab.SETTINGS -> SettingsScreen(graph)
+                }
             }
-            if (BuildConfig.TOOLS && hud) Hud(Modifier.align(Alignment.TopCenter))
         }
     }
 }
