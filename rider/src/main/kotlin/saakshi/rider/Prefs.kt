@@ -2,6 +2,7 @@ package saakshi.rider
 
 import android.content.Context
 import android.util.Base64
+import saakshi.rider.role.Role
 import saakshi.shared.model.SIM_PACKAGE
 import java.security.SecureRandom
 
@@ -15,6 +16,15 @@ class Prefs(context: Context) {
     var onboarded: Boolean
         get() = sp.getBoolean("onboarded", false)
         set(v) = sp.edit().putBoolean("onboarded", v).apply()
+
+    var role: Role?
+        get() = Role.of(sp.getString("role", null))
+        set(v) = sp.edit().putString("role", v?.name).apply()
+
+    // Rider permissions were walked through once; installs from before roles existed already did.
+    var riderReady: Boolean
+        get() = sp.getBoolean("riderReady", onboarded && !sp.contains("role"))
+        set(v) = sp.edit().putBoolean("riderReady", v).apply()
 
     var sources: Set<String>
         get() = sp.getStringSet("sources", null) ?: if (BuildConfig.TOOLS) setOf(SIM_PACKAGE) else emptySet()
@@ -36,5 +46,9 @@ class Prefs(context: Context) {
             return id
         }
 
-    fun wipe() = sp.edit().clear().putBoolean("onboarded", true).apply()
+    fun wipe() {
+        val keep = role
+        val ready = riderReady
+        sp.edit().clear().putBoolean("onboarded", true).putString("role", keep?.name).putBoolean("riderReady", ready).apply()
+    }
 }

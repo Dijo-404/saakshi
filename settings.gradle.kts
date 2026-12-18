@@ -15,4 +15,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "saakshi"
-include(":shared", ":rider", ":check", ":sim")
+include(":shared", ":rider")

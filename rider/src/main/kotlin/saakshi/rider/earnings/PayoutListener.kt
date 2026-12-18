@@ -9,7 +9,9 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import saakshi.rider.data.PayoutRow
+import saakshi.rider.BuildConfig
 import saakshi.rider.graph
+import saakshi.rider.sim.SIM_EXTRA
 import saakshi.shared.earnings.RegexParser
 import saakshi.shared.model.SIM_PACKAGE
 
@@ -17,9 +19,13 @@ class PayoutListener : NotificationListenerService() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
-        val pkg = sbn.packageName
-        if (pkg !in graph.prefs.sources) return
         val extras = sbn.notification.extras
+        val pkg = when {
+            sbn.packageName != packageName -> sbn.packageName
+            BuildConfig.TOOLS && extras.getBoolean(SIM_EXTRA) -> SIM_PACKAGE
+            else -> return
+        }
+        if (pkg !in graph.prefs.sources) return
         val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
         val text = (extras.getCharSequence(Notification.EXTRA_BIG_TEXT) ?: extras.getCharSequence(Notification.EXTRA_TEXT))
             ?.toString().orEmpty()

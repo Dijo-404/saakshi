@@ -1,0 +1,26 @@
+<resources>
+    <string name="role_rider">ரைடர்</string>
+    <string name="role_rider_about">நான் டெலிவரி செய்கிறேன் அல்லது வண்டி ஓட்டுகிறேன். ஷிப்ட், வருமானத்தைப் பதிவு செய்து என் வருமான பாஸ்போர்ட்டை உருவாக்குவேன்.</string>
+    <string name="role_lender">கடன் வழங்குநர்</string>
+    <string name="role_lender_about">ரைடர்களின் வருமான பாஸ்போர்ட்டைச் சரிபார்க்கிறேன். ரைடர் தரவு எதுவும் இந்த போனில் வைக்கப்படாது.</string>
+    <string name="role_tester">சோதனையாளர்</string>
+    <string name="role_tester_about">டெமோ மற்றும் சோதனை: எல்லாத் திரைகளும், Payout Sim-உம். இங்கே உருவாகும் அனைத்தும் டெமோ.</string>
+    <string name="onboarding_role_title">சாக்ஷியை எப்படிப் பயன்படுத்துவீர்கள்?</string>
+    <string name="onboarding_role_why">ஒவ்வொரு பங்கும் தன் திரைகளை மட்டுமே பார்க்கும். பின்னர் மாற்ற உங்கள் போனின் திரைப் பூட்டு தேவை.</string>
+    <string name="role_section">பங்கு</string>
+    <string name="role_current">சாக்ஷியைப் பயன்படுத்தும் பங்கு: %1$s</string>
+    <string name="role_switch">பங்கை மாற்று</string>
+    <string name="role_pick">எந்தப் பங்குக்கு மாற்ற வேண்டும்?</string>
+    <string name="role_confirm">பங்கை மாற்ற இது நீங்கள்தான் என உறுதிசெய்யுங்கள்</string>
+    <string name="role_no_lock">பங்குகளை மாற்ற இந்த போனில் திரைப் பூட்டை (PIN, பேட்டர்ன் அல்லது கடவுச்சொல்) அமையுங்கள்.</string>
+    <string name="role_set_lock">பாதுகாப்பு அமைப்புகளைத் திற</string>
+    <string name="role_cancel">ரத்து</string>
+    <string name="role_passport_title">வருமான பாஸ்போர்ட் வந்துள்ளது</string>
+    <string name="role_passport_body">பாஸ்போர்ட்டுகள் கடன் வழங்குநர் பங்கில் சரிபார்க்கப்படும். இதைச் சரிபார்க்க கடன் வழங்குநருக்கு மாற வேண்டுமா?</string>
+    <string name="role_to_lender">கடன் வழங்குநருக்கு மாற்று</string>
+    <string name="tab_verify">சரிபார்</string>
+    <string name="lender_title">வருமான பாஸ்போர்ட்டைச் சரிபார்</string>
+    <string name="lender_forget">நம்பிய சாவிகளை மற</string>
+    <string name="lender_forget_note">முழு பாஸ்போர்ட் கோப்பால் உறுதியான சாவிகள் மறக்கப்படும். அந்த ரைடர்களின் கோப்பு மீண்டும் சரிபார்க்கப்படும் வரை, QR மட்டும் கொண்ட சோதனை KEY NOT VERIFIED எனக் காட்டும்.</string>
+    <string name="sim_back">பின்செல்</string>
+</resources>

@@ -18,7 +18,7 @@
 - LiteRT (TensorFlow Lite runtime) for the activity model
 - LiteRT-LM Kotlin for the LLM
 - sherpa-onnx Android AAR for speech-to-text
-- CameraX + ML Kit Barcode Scanning, the bundled `com.google.mlkit:barcode-scanning` (verifier); ZXing core (QR generation)
+- CameraX + ML Kit Barcode Scanning, the bundled `com.google.mlkit:barcode-scanning` (Lender role); ZXing core (QR generation)
 - kotlinx-serialization, kotlinx-coroutines
 - JUnit 4, Robolectric, Compose UI tests
 - ML: torch (CPU), litert-torch, ai-edge-litert, numpy, pandas, scikit-learn, lightgbm, matplotlib
@@ -27,7 +27,7 @@
 ```bash
 git clone https://github.com/Dijo-404/saakshi.git
 cd saakshi
-./gradlew :rider:assembleDevDebug :check:assembleDebug :sim:assembleDebug
+./gradlew :rider:assembleDevDebug
 adb install -r rider/build/outputs/apk/dev/debug/rider-dev-debug.apk
 ```
 
@@ -52,40 +52,36 @@ Until the activity model exists, the app runs a heuristic classifier (variance o
   SAAKSHI_KEYSTORE_PASSWORD=...
   SAAKSHI_KEY_ALIAS=saakshi
   SAAKSHI_KEY_PASSWORD=...
-  SAAKSHI_RIDER_CERT_SHA256=<64 hex chars; comma-separate several>
   ```
-  Back up the keystore and its password privately: a rider build signed with any other key fails the verifier's pin.
-- A release build of the verifier fails unless `SAAKSHI_RIDER_CERT_SHA256` is set; Gradle turns it into `BuildConfig.RIDER_CERT_SHA256`. Don't edit `BuildConfig` by hand.
+  Back up the keystore and its password privately. The verifier has no build-time pin: it trusts its own signing certificate (`architecture.md` D41), so a lender's copy signed with another key will not verify passports from this one.
 
 ## 6. Making the Round 2 release
 ```bash
 scripts/release.sh
 ```
-It builds `:rider:assembleDemoRelease :check:assembleRelease :sim:assembleRelease`, runs `scripts/manifest.sh`, verifies each APK signature with `apksigner` (build-tools 37.0.0), checks that the verifier pins the rider APK's signing certificate, and fills `dist/` (git-ignored):
+It builds `:rider:assembleDemoRelease`, runs `scripts/manifest.sh`, verifies the APK signature with `apksigner` (build-tools 37.0.0), and fills `dist/` (git-ignored):
 
 | `dist/` file | From |
 |---|---|
-| `saakshi-rider-round2.apk` | rider `demoRelease` |
-| `saakshi-check-round2.apk` | check `release` |
-| `payout-sim-round2.apk` | sim `release` |
+| `saakshi-round2.apk` | rider `demoRelease` (Rider, Lender and Tester roles) |
 | `demo-ride.csv` | `ml/data/sample/demo-ride.csv` |
 | `models-README.txt` | `docs/models.txt` |
 
 Then:
-1. GitHub → Releases → **Draft a new release** → tag `round2` → attach the five files from `dist/`.
+1. GitHub → Releases → **Draft a new release** → tag `round2` → attach the three files from `dist/`.
 2. Paste the judge quick test (below) into the release notes.
 3. Install from the release page on a phone that has never had the app, and run the quick test.
 
 ## 7. Judge quick test
 Copy this section into the release notes.
-**Needs:** one Android 10+ phone (two for the verifier step), about 5 minutes. No riding required.
+**Needs:** one Android 10+ phone with a screen lock (a second phone for the QR scan step), about 5 minutes. No riding required.
 
-1. Install `saakshi-rider-round2.apk`, `payout-sim-round2.apk` and, on a second phone if you have one, `saakshi-check-round2.apk`. Allow installs from your browser.
-2. Open **Saakshi** → choose a language → allow location and notifications. Open **Payout Sim** once → allow notifications.
+1. Install `saakshi-round2.apk`. Allow installs from your browser. On a second phone, if you have one, install the same APK.
+2. Open **Saakshi** → choose a language → choose the **Tester** role → allow location and notifications. (A Tester sees every screen, plus Payout Sim. Switching role later, in Settings → Role, asks for the screen lock.)
 3. **Replay a ride:** Settings → Demo → **Replay sample ride** → 20× speed. Watch the shift timeline fill with riding, drop-off and waiting. (Everything made this way is marked DEMO.)
-4. **Payout:** Earnings → **Allow notification access** → enable Saakshi. Open **Payout Sim** → tap **Send sample payout**. Back in Saakshi, the payout appears; tap ✓ to confirm. If the notification-access switch is greyed out (Android 13+ sideload): Settings → Apps → Saakshi → ⋮ → **Allow restricted settings**, then try again.
+4. **Payout:** Earnings → **Allow notification access** → enable Saakshi. Settings → **Payout Sim** → **Allow notifications** → **Send sample payout**. On Earnings, a pending DEMO payout appears; tap ✓ to confirm. If the notification-access switch is greyed out (Android 13+ sideload): Settings → Apps → Saakshi → ⋮ → **Allow restricted settings**, then try again.
 5. **Passport:** tap **Income Passport** → a QR appears with a DEMO label.
-6. **Verify:** in Saakshi, Share the passport file (`.saakshi`) to the phone with **Saakshi Check** (or save it on the same phone) → Saakshi Check → **Open file**. You'll see VALID (green) with a DEMO DATA watermark. Then **scan** the QR: it is green too. Saakshi Check turns green only after it has checked the full file once; a QR scan before that shows yellow "SIGNATURE OK · KEY NOT VERIFIED" with the DEMO DATA watermark. (Pasting the QR text works like a scan.)
+6. **Verify:** Share the passport file (`.saakshi`) → **Saakshi**. The **Check** tab shows VALID (green) with a DEMO DATA watermark. On the second phone, choose the **Lender** role and **scan** the QR: it shows yellow "SIGNATURE OK · KEY NOT VERIFIED" with the DEMO DATA watermark, because that phone has not yet checked the full file. Send it the `.saakshi` file (Check → **Open file**, or share it to Saakshi): VALID, and from then on the QR scan is green too. (Pasting the QR text works like a scan.) Checking on the rider's own phone is for demos; a real lender checks on their own phone.
 7. **Voice (optional, needs the model files):** tap the mic and ask "How much did I earn this week?"
 8. **Spoof test (optional, run last):** install any fake-GPS app, enable it in Developer options → Mock location app, start a shift for a minute, then tap Income Passport. Saakshi refuses to sign. Afterwards, reset with Settings → **Delete my data**.
 
@@ -105,11 +101,11 @@ Stages are cached by input hash; `--force` reruns everything. `ml/README.md` has
 
 ## 9. CI
 `.github/workflows/ci.yml` runs on every push and pull request:
-- **android:** JDK 17, SDK platform 37.2 and build-tools 37.0.0, then `./gradlew test`, the dev/demo rider, check and sim debug APKs, `:rider:lintDemoDebug`, and `scripts/manifest.sh` (rider demo/prod and check have no `INTERNET` or `ACCESS_NETWORK_STATE`; rider dev has `INTERNET`). The sherpa-onnx AAR is cached, keyed on its SHA-256.
+- **android:** JDK 17, SDK platform 37.2 and build-tools 37.0.0, then `./gradlew test`, `:rider:assembleDevDebug :rider:assembleDemoDebug :rider:processProdDebugManifest :rider:lintDemoDebug`, and `scripts/manifest.sh` (rider demo and prod have no `INTERNET` or `ACCESS_NETWORK_STATE`; rider dev has `INTERNET`). The sherpa-onnx AAR is cached, keyed on its SHA-256.
 - **ml:** Python 3.12 with uv, `ml/requirements.txt` with CPU-only torch, then `pytest ml/tests -q -m "not slow"`.
 
 Run the manifest check locally after a build:
 ```bash
-./gradlew :rider:processDevDebugManifest :rider:processDemoDebugManifest :rider:processProdDebugManifest :check:processDebugManifest
+./gradlew :rider:processDevDebugManifest :rider:processDemoDebugManifest :rider:processProdDebugManifest
 scripts/manifest.sh
 ```

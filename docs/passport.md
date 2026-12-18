@@ -1,10 +1,10 @@
 # Income Passport: format, signing and verification (v1)
 
 ## 1. What it proves, and what it doesn't
-- **Proves:** the summary was produced by a key held in the secure hardware of one phone, inside the genuine Saakshi app (when attestation is checked), and hasn't been changed since.
+- **Proves:** the summary was produced by a key held in the secure hardware of one phone, inside the genuine Saakshi app (when attestation is checked; "genuine" means the same package and signing certificate as the lender's copy, §5), and hasn't been changed since.
 - **Doesn't prove on its own:** that the rider didn't game the sensors. That's why the integrity counts and the `unwitnessedWeeks` field are printed for the lender to weigh.
 - Without the attestation chain (QR-only scan), the verifier can confirm only that the data wasn't altered and that it matches a key; it says so with a yellow badge: *"Key not yet verified: scan the full passport file once"*.
-- **Known limit: revocation is not checked offline.** Google's attestation status list needs the network and Saakshi Check is offline, so a revoked attestation key or intermediate still passes. A lender who needs this must check the chain against the status list separately.
+- **Known limit: revocation is not checked offline.** Google's attestation status list needs the network and the verifier (Lender role) is offline, so a revoked attestation key or intermediate still passes. A lender who needs this must check the chain against the status list separately.
 
 ## 2. Payload (canonical JSON)
 
@@ -62,8 +62,8 @@ envelope = { "p": <payload>, "s": "<sig>", "k": "<pub>" }
 ```
 Shared through the Android share sheet (Nearby Share, WhatsApp, email) as `application/vnd.saakshi+json`.
 
-## 5. Verification algorithm (Saakshi Check, `shared/verify`)
-0. Input: camera scan, **Open file** (`ACTION_OPEN_DOCUMENT`; `.saakshi` or `.txt`) or paste. Intent filters for `application/json`, `application/octet-stream` and `text/plain`. Input starting with `SAAKSHI1.` is the QR form; otherwise it is the file JSON.
+## 5. Verification algorithm (Lender role, `rider/lender` + `shared/verify`)
+0. Input: camera scan, **Open file** (`ACTION_OPEN_DOCUMENT`; `.saakshi` or `.txt`) or paste. VIEW and SEND intent filters for `application/vnd.saakshi+json`, `application/json`, `application/octet-stream` and `text/plain`. A passport shared to the app while in the Rider role opens a dialog offering to switch to Lender (screen lock required). Input starting with `SAAKSHI1.` is the QR form; otherwise it is the file JSON.
 1. QR: strip `SAAKSHI1.`, base64url-decode, inflate, parse the JSON. File: parse the JSON. Numbers parse as `Long`; reject `.`, `e` and values beyond ±2^53. Any failure → **INVALID (unreadable)**.
 2. Check `p.v == 1`, the required fields are present and there are no unknown fields (v1) → else **INVALID (unsupported)**.
 3. Base64url-decode `k`. Canonicalise the parsed `p` tree as received and verify `s` with `k` using `SHA256withECDSA`. A failure → **INVALID (tampered or wrong key)**.
@@ -72,13 +72,13 @@ Shared through the Android share sheet (Nearby Share, WhatsApp, email) as `appli
    - The chain has at least two certificates. Verify each certificate is signed by the next one, and that the root's public key matches a pinned **Google hardware attestation root** (`shared/verify/roots/`). Pin every root on Google's published attestation root list.
    - Every non-leaf certificate must have basicConstraints `cA = true`, `keyCertSign` in keyUsage when keyUsage is present, no KeyDescription extension, and be within its validity dates at scan time. For the root these checks use the pinned copy (devices may carry an expired copy of a re-issued root with the same key). The leaf's dates are not checked (attestation leaves often carry odd dates). Any failure → **INVALID (chain)**.
    - Check that the leaf certificate's public key equals `k`.
-   - Parse the leaf's **KeyDescription** extension (OID `1.3.6.1.4.1.11129.2.1.17`): `attestationSecurityLevel` and `keyMintSecurityLevel` are TEE or StrongBox; **RootOfTrust** (tag 704, from `teeEnforced`, else `softwareEnforced`) is present with `deviceLocked = true` and `verifiedBootState = Verified` → else **INVALID (boot state)**; `attestationApplicationId` contains package `in.saakshi.rider` and our **release signing certificate SHA-256** (pinned in the verifier's `BuildConfig`); the attestation challenge matches the format above (the verifier can't know installId, so only check its length = 32 bytes).
-   - If the verifier has no pinned rider cert digest (dev builds), the attestation result is yellow **"app certificate not pinned"**, even for a subject seen before. Debug builds without a pin show a persistent banner *"Dev build: app certificate not pinned"*.
-   - All pass with a pinned digest (VALID, attested now) → store `subject → verified` locally, so later QR-only scans of this subject show green. Nothing else is remembered.
+   - Parse the leaf's **KeyDescription** extension (OID `1.3.6.1.4.1.11129.2.1.17`): `attestationSecurityLevel` and `keyMintSecurityLevel` are TEE or StrongBox; **RootOfTrust** (tag 704, from `teeEnforced`, else `softwareEnforced`) is present with `deviceLocked = true` and `verifiedBootState = Verified` → else **INVALID (boot state)**; `attestationApplicationId` contains this app's own package name (`in.saakshi.rider`) and a **signing certificate SHA-256** that is one of this install's own signing certs (read at runtime from PackageManager signing info, D41; no build-time pin); the attestation challenge matches the format above (the verifier can't know installId, so only check its length = 32 bytes).
+   - Because rider and lender run the same app, its own cert is the rider's cert. Dev builds verify their own passports green. **Consequence:** a lender must install the genuine app (same signing cert as the rider's); a repackaged app trusts only its own re-signed passports. Lenders and riders each verify on their own phones; a check on the rider's own phone proves nothing about the rider and is for demos only.
+   - All pass (VALID, attested now) → store `subject → verified` locally, so later QR-only scans of this subject show green. Nothing else is remembered. The Lender's **Forget trusted keys** clears this set.
    - Any failed check → red **INVALID** naming the failed check, and no subject caching.
 6. Show:
    - **Green VALID** (signature OK and key attested now or earlier)
-   - **Yellow SIGNATURE OK · KEY NOT VERIFIED** (signature OK, no attestation seen, or app certificate not pinned); the summary is shown under an *"Unverified key"* label
+   - **Yellow SIGNATURE OK · KEY NOT VERIFIED** (signature OK, but this key has not yet been proven by a full `.saakshi` file on this phone); the summary is shown under an *"Unverified key"* label
    - **Red INVALID** + the reason
    - **DEMO DATA** watermark if `p.demo == true`, in every state
 7. Render the summary: weekly income (₹), hours per week, days worked, band with a plain-language meaning, integrity counts, period, issue date, passport id.

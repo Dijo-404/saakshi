@@ -17,14 +17,12 @@
 
 ### 1. Prototype: GitHub Release
 - **Link:** `https://github.com/Dijo-404/saakshi/releases/tag/round2`
-- **Contents:** the five files `scripts/release.sh` writes to `dist/` (see `setup.md` §6):
-  - `saakshi-rider-round2.apk`
-  - `saakshi-check-round2.apk`
-  - `payout-sim-round2.apk`
+- **Contents:** the three files `scripts/release.sh` writes to `dist/` (see `setup.md` §6):
+  - `saakshi-round2.apk` (one app: the Rider, Lender and Tester roles, chosen at first-run setup)
   - `models-README.txt` (a copy of `docs/models.txt`: where to get the model files and how to load them)
   - `demo-ride.csv` (the ride for Replay mode, played at 20×; synthetic and labelled so until a real recording exists)
 - **Release notes** must include: what works, how to install, the five-minute judge test (copy it from `setup.md`), and known limits (including: Play Protect may block a browser install; fallback `adb install`).
-- The APKs are signed with our **release key**, because the verifier pins its certificate digest (see `passport.md`). `scripts/release.sh` refuses to fill `dist/` if a signature fails `apksigner` or the verifier's pin does not match the rider APK.
+- The APK is signed with our **release key**. The verifier trusts its own signing certificate (`architecture.md` D41), so riders and lenders must both install this same APK. `scripts/release.sh` refuses to fill `dist/` if the signature fails `apksigner`.
 - CI (`.github/workflows/ci.yml`) is green on the release commit.
 - Test on at least two phones that are not the dev phone.
 
@@ -32,9 +30,9 @@
 Screen recording plus a phone camera shot. No slides. Shows the product working end to end:
 1. Airplane mode on (show the status bar).
 2. Start a shift: ride → walk → wait → ride. The timeline shows RIDING, DROP_OFF, WAITING, RIDING.
-3. Payout Sim sends a payout notification. It appears in the ledger, and the rider confirms it.
+3. Payout Sim (Tester role) sends a payout notification. It appears in the ledger, and the rider confirms it.
 4. Ask in Tamil: "indha vaaram evvalavu sambadhichen?" The app answers aloud.
-5. Generate the Income Passport. Saakshi Check, on a second phone, scans it and shows *VALID* with income and band.
+5. Generate the Income Passport. Saakshi on a second phone, in the Lender role, checks the `.saakshi` file and scans the QR, and shows *VALID* with income and band.
 6. Change a digit in the payload of an exported passport file. The verifier says *INVALID*.
 7. Turn on a fake-GPS app. The passport refuses to sign and shows the reason.
 8. Show the telemetry HUD: latency, tokens/s, battery temperature, NPU/GPU vs CPU.
@@ -57,12 +55,12 @@ Script in `pitch.md`. All three members on camera. Murugan's story, 20 s of the 
 - [ ] **17 Dec**: classifier v0 on-device; scoring engine with unit tests; Keystore signing works
 - [ ] **18 Dec**: passport QR plus verifier VALID/INVALID; mock-GPS block; Payout Sim plus parser v0
 - [ ] **19 Dec**: LLM parser on-device; voice query; HUD; Replay mode; first full demo run; deck draft
-- [ ] **20 Dec**: measurements, release APKs, demo video, team video, deck final, **submit by 20:00**
+- [ ] **20 Dec**: measurements, release APK, demo video, team video, deck final, **submit by 20:00**
 
 ## Final submission check (do this together, 20 Dec)
 
 - [ ] Every link opens in an incognito window without signing in
-- [ ] The APKs install on a fresh phone; the judge quick test passes in under 5 minutes
+- [ ] The APK installs on a fresh phone; the judge quick test passes in under 5 minutes
 - [ ] The demo video shows airplane mode and the INVALID and spoof-blocked cases
 - [ ] The team video is between 60 and 120 s
 - [ ] The deck's numbers match the README's measured numbers

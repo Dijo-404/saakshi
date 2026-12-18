@@ -34,7 +34,7 @@ jobs:
         run: >
           ./gradlew --console=plain
           test
-          :rider:assembleDevDebug :rider:assembleDemoDebug :check:assembleDebug :sim:assembleDebug
+          :rider:assembleDevDebug :rider:assembleDemoDebug
           :rider:processProdDebugManifest
           :rider:lintDemoDebug
 

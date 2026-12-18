@@ -4,8 +4,8 @@
 
 | User | Situation | Need | Where they meet Saakshi |
 |---|---|---|---|
-| **Rider** (primary) | Two-wheeler delivery or ride-hailing worker, 20–38, an Android phone in a holder or pocket, speaks Tamil, Hindi or English, often low literacy in English | Prove income for a loan, a bike EMI, a rental or insurance without a salary slip | Saakshi (rider app) |
-| **Verifier** | Credit officer or underwriter at an NBFC, micro-lender or insurer | Trust a borrower's income quickly and cheaply, and spot fraud | Saakshi Check (verifier app); an API later |
+| **Rider** (primary) | Two-wheeler delivery or ride-hailing worker, 20–38, an Android phone in a holder or pocket, speaks Tamil, Hindi or English, often low literacy in English | Prove income for a loan, a bike EMI, a rental or insurance without a salary slip | Saakshi, Rider role |
+| **Verifier** | Credit officer or underwriter at an NBFC, micro-lender or insurer | Trust a borrower's income quickly and cheaply, and spot fraud | Saakshi in the Lender role (same app, Check tab); an API later |
 
 ### Rider journey
 1. Installs Saakshi and picks a language. Gives location, notification access and microphone permission, with a plain explanation for each.
@@ -15,7 +15,7 @@
 5. Any time, he asks out loud how much he has earned.
 
 ### Verifier journey
-1. Opens Saakshi Check and scans the rider's QR.
+1. Opens Saakshi on their own phone, in the Lender role, and scans the rider's QR (or opens the `.saakshi` file).
 2. Sees a green *VALID* or a red *INVALID*, then the weekly income, hours, stability band, integrity flags, period and issue date.
 3. Optional: saves the result as a PDF for the loan file.
 
@@ -43,11 +43,11 @@
 | F0 | **Sensor logger with labelling** (debug screen) | P0 | All three phones logging labelled sessions from 16 Dec (see `ml.md`) |
 | F1 | **Shift witness**: on-device activity model (VEHICLE / WALKING / STATIONARY) plus shift logic (riding, drop-off, waiting, off-shift), with a live timeline | P0 | Macro F1 ≥ 0.85 on held-out sessions; runs as a foreground service |
 | F2 | **Earnings capture**: notification listener, then a regex fast path, then the on-device LLM for the rest; the user confirms each entry; manual add | P0 | ≥ 95% correct on `samples/notifications.json`, offline |
-| F3 | **Payout Sim** app that posts sample payout notifications | P0 | Judges can test F2 without a delivery job |
+| F3 | **Payout Sim** inside the app (Tester role) that posts sample payout notifications | P0 | Judges can test F2 without a delivery job |
 | F4 | **Integrity checks**: mock-location flag, teleport check, speed-vs-motion mismatch | P0 | A fake-GPS app makes passport signing refuse, with a clear reason |
 | F5 | **Scoring engine** (deterministic, `scoring.md`) | P0 | Unit tests pass; every number traces to source events |
 | F6 | **Income Passport**: Keystore-signed, QR (`passport.md`) | P0 | The verifier says VALID; a digit changed in the payload says INVALID |
-| F7 | **Saakshi Check** verifier app | P0 | Works offline; pins the rider app's signing certificate |
+| F7 | **Lender role** verifier (Check tab: scan QR, open file, paste) | P0 | Works offline; trusts only attestations from this app's own package and signing certificate |
 | F8 | **Replay mode**: runs a recorded ride CSV through the same pipeline; data marked DEMO | P0 | Judges see the whole flow without riding; DEMO shows on the passport and in the verifier |
 | F9 | **Voice questions** in Tamil, Hindi and English (offline speech-to-text, rule-based intent, Android text-to-speech) | P1 | "How much this week / today / this month / how many hours" answered correctly |
 | F10 | **Telemetry HUD** with an accelerator toggle (NPU/GPU vs CPU) | P1 | Shows latency, tokens/s, CPU %, battery temperature, thermal status |
@@ -78,7 +78,7 @@
 | "Isn't this Anchor?" (a 2026 spoof-detection winner) | Spoof detection is one guardrail. The product is income evidence and credit access |
 | LLM produces wrong amounts | Regex fast path first; strict JSON validation; the rider confirms every entry; scoring is deterministic |
 | Someone fakes work by shaking the phone | Model trained on real riding; motion must agree with GNSS speed; payouts with no witnessed work are flagged on the passport |
-| Anyone can sign fake JSON with their own key | The verifier pins our app's signing certificate via key attestation (F12). Without attestation, the verifier says so honestly |
+| Anyone can sign fake JSON with their own key | Via key attestation (F12), the verifier accepts only keys made by this app's package with its own signing certificate. A lender must install the genuine app; a repackaged app trusts only its own re-signed passports. Without attestation, the verifier says so honestly |
 | Background killing on Chinese-OEM Android (incl. OriginOS) | Foreground service plus in-app guidance to allow background activity and autostart (`android.md`) |
 | Too little training data | Log from day 1 on three phones in three positions; keep classes coarse; augment with rotations |
 | Judges can't ride a bike to test | Replay mode plus Payout Sim (F8, F3) |

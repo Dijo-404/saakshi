@@ -2,7 +2,9 @@
 
 ## 1. Permissions
 
-### Saakshi (rider)
+One app (`in.saakshi.rider`) with three roles (`architecture.md` D39). Rider permissions are asked only in a role that rides (Rider, Tester); the Lender role asks only for the camera. The role is chosen in first-run setup (step 2, after language). When a role that rides is used for the first time (for example after switching from Lender), the rider permission steps run then. Installs set up before roles existed start as Rider.
+
+### Rider and Tester roles
 
 | Permission | Why | When asked | Notes |
 |---|---|---|---|
@@ -13,16 +15,20 @@
 | Notification access (`BIND_NOTIFICATION_LISTENER_SERVICE` on the service) | Reading payout alerts | From the Earnings screen; opens `Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS` | Explain clearly: "We read only amounts from the apps you choose. Text is never saved." If the switch is greyed out (Android 13+ sideload): Settings → Apps → Saakshi → ⋮ → Allow restricted settings |
 | `RECORD_AUDIO` | Voice questions | First tap on the mic | |
 | `WAKE_LOCK` | `PARTIAL_WAKE_LOCK` during a shift or logger session | Normal (manifest only) | |
+| `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` | The direct "Let app always run in background?" request | Keep Saakshi running → Turn off battery optimisation | Falls back to the battery-optimisation list if the request can't open |
 | `ACCESS_BACKGROUND_LOCATION` | **Not requested** | — | Not needed: the service starts while the app is visible |
 | `ACTIVITY_RECOGNITION` | **Not requested** | — | We use raw accelerometer and gyroscope, which need no permission |
 | `INTERNET` | **`demo` and `prod`: not requested** | — | Models are loaded from a folder the user picks. Only `src/dev/AndroidManifest.xml` adds INTERNET, for model download. `demo`/`prod` remove `INTERNET` and `ACCESS_NETWORK_STATE` merged in by libraries (`tools:node="remove"`) |
 
-### Saakshi Check (verifier)
-- `CAMERA` (QR scan). Nothing else. No internet needed to verify.
-- The manifest removes `INTERNET` and `ACCESS_NETWORK_STATE` that ML Kit merges in (`tools:node="remove"`).
+### Lender role (verifier)
+- `CAMERA` (QR scan), asked from the Check tab's **Allow camera** button. `android.hardware.camera.any` is declared `required="false"`, so phones without a camera can still install and open files. No internet needed to verify.
+- In `demo` and `prod` the manifest removes `INTERNET` and `ACCESS_NETWORK_STATE` that ML Kit merges in (`tools:node="remove"`).
 
-### Payout Sim
-- `POST_NOTIFICATIONS`, requested on first launch.
+### All roles
+- `USE_BIOMETRIC`: switching role opens the system BiometricPrompt (fingerprint, or the device PIN, pattern or password). With no screen lock set, switching is refused.
+
+### Payout Sim (Tester role)
+- `POST_NOTIFICATIONS`, asked from the **Allow notifications** button on the Payout Sim screen.
 
 ## 2. Manifest snippets (rider)
 
@@ -34,6 +40,10 @@
 <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
 <uses-permission android:name="android.permission.RECORD_AUDIO"/>
 <uses-permission android:name="android.permission.WAKE_LOCK"/>
+<uses-permission android:name="android.permission.CAMERA"/>
+<uses-permission android:name="android.permission.USE_BIOMETRIC"/>
+<uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>
+<uses-feature android:name="android.hardware.camera.any" android:required="false"/>
 
 <service
     android:name=".shift.ShiftService"
@@ -64,15 +74,16 @@
 ## 4. OEM background limits (vivo / iQOO OriginOS, Xiaomi, Oppo, Realme, Samsung)
 
 These Android skins kill background services aggressively. Add a **"Keep Saakshi running"** screen:
-1. Ask for "Ignore battery optimisation" via `Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS` (a settings deep link, not the direct-request permission).
+1. **Turn off battery optimisation** opens the direct "Let app always run in background?" request (`Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`), falling back to the list (`ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS`).
 2. Show OEM-specific steps (auto-start, background activity, lock the app in recents) with screenshots per brand. See dontkillmyapp.com for each brand's steps.
 3. Detect gaps: if no sensor batch arrives for > 2 min during a shift, show "Recording paused by the phone" in the timeline instead of silently losing time.
 4. After a kill, on the next app open: record the gap and offer **Resume shift**.
 
 ## 5. Notifications
 
-- Payout Sim posts with its own package name, so the listener sees a real cross-app notification.
-- The listener filters by the package allowlist before doing anything.
+- Payout Sim is inside the app. It posts from the app's own package under fictional channel ids (`com.quickbite.partner` etc.), with the boolean extra `saakshi.sim = true`.
+- The listener ignores the app's own notifications unless that flag is set and `BuildConfig.TOOLS` is true; flagged ones get source id `in.saakshi.payoutsim` (shown as "Payout Sim") and are always `demo = true`.
+- The listener filters by the source allowlist before doing anything.
 - Use `sbn.notification.extras.getCharSequence(Notification.EXTRA_TITLE)` and `EXTRA_TEXT` / `EXTRA_BIG_TEXT`.
 - Dedupe on `(package, sbn.key, notification.when, title+text hash)`, not `postTime`: an update or repost gets a new `postTime` and would double-count.
 
@@ -97,7 +108,8 @@ KeyPairGenerator.getInstance(KeyProperties.KEY_ALGORITHM_EC, "AndroidKeyStore")
 - Room with SQLCipher; the database key is wrapped by a separate Keystore AES key.
 - Store: activity segments, a GNSS summary per segment (median speed in km/h, median accuracy in m, fix count; no coarse cell), payout entries, integrity events (MOCK_FIX and TELEPORT go here), passports issued.
 - Don't store: raw coordinates, notification text, audio.
-- **Delete my data** in Settings wipes the database and the signing key.
+- **Delete my data** in Settings wipes the rider database and the signing key. It keeps the chosen role.
+- Lender role: **Forget trusted keys** clears the set of subjects proven by a full `.saakshi` file (`passport.md` §5).
 
 ## 8. Build flavours
 
@@ -108,5 +120,6 @@ KeyPairGenerator.getInstance(KeyProperties.KEY_ALGORITHM_EC, "AndroidKeyStore")
 | `prod` | no | no | Future |
 
 - INTERNET comes only from `src/dev/AndroidManifest.xml`.
-- All flavours use the same applicationId, `in.saakshi.rider` (no suffix); attestation pins it.
+- All flavours use the same applicationId, `in.saakshi.rider` (no suffix); the verifier checks it in the attestation.
+- `BuildConfig.TOOLS` is true in `dev` and `demo`: the Tester role, Payout Sim and the bundled `samples/notifications.json` exist only there. Prod offers Rider and Lender only.
 - Payout Sim is in the default earnings allowlist only in `dev` and `demo`.

@@ -43,7 +43,6 @@ SAAKSHI_KEYSTORE=$store
 SAAKSHI_KEYSTORE_PASSWORD=<your password>
 SAAKSHI_KEY_ALIAS=$alias
 SAAKSHI_KEY_PASSWORD=<your password>
-SAAKSHI_RIDER_CERT_SHA256=$sha
 
-Back up $store and its password somewhere private. Losing it means the verifier can no longer trust new rider builds.
+Back up $store and its password somewhere private. Losing it means new builds can no longer verify passports signed by older ones.
 EOF

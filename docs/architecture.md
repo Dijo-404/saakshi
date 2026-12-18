@@ -3,7 +3,7 @@
 ## 1. System overview
 
 ```
-┌─────────────────────────── Saakshi rider app (all on-device) ───────────────────────────┐
+┌─────────────────────── Saakshi app · Rider role (all on-device) ────────────────────────┐
 │                                                                                         │
 │  ShiftService (foreground, type=location)                                               │
 │   ├─ SensorManager: accel + gyro @ 25 Hz, batched (maxReportLatency 10 s)               │
@@ -27,13 +27,16 @@
 │  ReplayEngine: CSV → same pipeline, all records tagged demo=true                        │
 └───────────────────────────────────────────────┼─────────────────────────────────────────┘
                                                 ▼  QR (compact) or .saakshi file (full)
-┌──────────────────────── Saakshi Check (verifier app, offline) ─────────────────────────┐
+┌──────────────────── Saakshi app · Lender role, Check tab (offline) ─────────────────────┐
 │  CameraX + ML Kit barcode → decode → canonicalise → ECDSA verify                         │
-│  → (full file) verify attestation chain to Google roots + app package + cert digest     │
+│  → (full file) attestation chain to Google roots + this app's package + own cert        │
 │  → render VALID / INVALID, income, hours, band, integrity, DEMO watermark               │
 └─────────────────────────────────────────────────────────────────────────────────────────┘
 
-Payout Sim (separate tiny app): posts sample payout notifications from samples/notifications.json
+Roles (rider/role): RIDER (RIDE), LENDER (VERIFY), TESTER (all, dev and demo builds only).
+Switching role needs the phone's screen lock (BiometricPrompt).
+Payout Sim (rider/sim, Tester role): posts sample payout notifications from samples/notifications.json
+from the app's own package, flagged with the extra saakshi.sim
 ```
 
 ## 2. Decisions (made; change only with a reason recorded here)
@@ -41,7 +44,7 @@ Payout Sim (separate tiny app): posts sample payout notifications from samples/n
 | # | Decision | Why | Fallback |
 |---|---|---|---|
 | D1 | **Kotlin + Jetpack Compose**, minSdk 29 (Android 10), target latest | Fastest native path; Keystore, sensors and services need native APIs | — |
-| D2 | **Three modules/apps:** `rider`, `check`, `sim`, plus a `shared` library | The verifier must be independent; Payout Sim gives real cross-app notifications | — |
+| D2 | ~~**Three modules/apps:** `rider`, `check`, `sim`, plus a `shared` library~~ **Superseded by D39** (one app, `rider` + `shared`) | The verifier must be independent; Payout Sim gives real cross-app notifications | — |
 | D3 | **Activity model: our own 1D-CNN, int8 LiteRT** | It's the on-device AI story and we control the classes | A gradient-boosted-trees baseline on handcrafted features (for comparison and as an emergency fallback) |
 | D4 | **Model classes = VEHICLE, WALKING, STATIONARY**; WAITING vs OFF_SHIFT is decided by shift logic, not the model | Waiting and resting look identical to sensors; the context separates them | — |
 | D5 | **LLM runtime: LiteRT-LM (Kotlin API) with a small Gemma model** (Gemma 3 1B IT int4 `.litertlm`, or the smallest Gemma 3n if 1B underperforms) | Stable Kotlin API, Google-supported, GPU/NPU backends | Qualcomm Genie (Llama 3.2 1B) as a Final-day stretch on the iQOO 16; regex-only parsing if the LLM fails |
@@ -56,9 +59,13 @@ Payout Sim (separate tiny app): posts sample payout notifications from samples/n
 | D14 | **Integrity = isMock + teleport + speed-vs-motion + unwitnessed-earnings flag** | Works on any sideloaded APK, offline | — |
 | D15 | **The rider app's core features need no internet.** Models are loaded from a folder the user picks, or from adb push | Strong privacy claim; works offline | The `dev` flavour with INTERNET for model download |
 | D16 | **Replay mode with demo tagging** | Judges can't ride; demo data must never pass as real | — |
-| D17 | **Kotlin packages and Gradle namespaces are `saakshi.shared`, `saakshi.rider`, `saakshi.check`, `saakshi.sim`.** applicationIds stay `in.saakshi.rider`, `in.saakshi.check`, `in.saakshi.payoutsim`; all flavours use the same applicationId (no suffix) | `in` is a hard Kotlin keyword; attestation pins `in.saakshi.rider` | — |
+| D17 | **Kotlin packages and Gradle namespaces are `saakshi.shared`, `saakshi.rider`.** The applicationId stays `in.saakshi.rider`; all flavours use the same applicationId (no suffix). The `saakshi.check` / `saakshi.sim` namespaces and the `in.saakshi.check` / `in.saakshi.payoutsim` applicationIds are **superseded by D39**; `in.saakshi.payoutsim` lives on only as Payout Sim's source id (D42) | `in` is a hard Kotlin keyword; attestation checks `in.saakshi.rider` | — |
 | D37 | **F11 explanations are accepted only if every number in the LLM reply appears in the facts given**; otherwise a template explanation is shown | Hard rule 2: the LLM explains, never invents figures | Template explanation |
 | D38 | **Statement import uses PdfBox-Android** (Bouncy Castle excluded); parsed rows become PENDING entries, narration text is never stored | Text extraction from bank PDFs, offline | Manual add |
+| D39 | **One app with roles** (RIDER, LENDER, TESTER; permissions RIDE, VERIFY, SIMULATE), chosen at first-run setup. The verifier lives in `saakshi.rider.lender`, Payout Sim in `saakshi.rider.sim`, roles in `saakshi.rider.role`. TESTER is offered only when `BuildConfig.TOOLS` (dev, demo), never in prod | One APK to install and sign; each user sees only the screens for their job | — |
+| D40 | **Switching role needs the phone's screen lock** (system BiometricPrompt: `BIOMETRIC_STRONG \| DEVICE_CREDENTIAL` on API 30+, device credential on 29). With no screen lock set, switching is refused | A borrowed or unlocked phone can't be flipped into another role without the owner | — |
+| D41 | **The verifier trusts its own signing certificate**: an attestation passes only if its app id is this app's package and its cert digest is one of this install's signing certs (read at runtime from PackageManager). No build-time pin | Rider and lender run the same APK, so the lender's own cert is the rider's cert | — |
+| D42 | **In-app Payout Sim is flagged by a notification extra**: it posts from the app's own package with `saakshi.sim = true` under fictional channel ids. The listener ignores the app's own notifications unless that flag is set and `BuildConfig.TOOLS`; flagged ones get source `in.saakshi.payoutsim` and `demo = true` | No second app to send cross-app notifications; prod can't feed itself payouts | — |
 
 ## 3. Components
 
@@ -85,7 +92,8 @@ Payout Sim (separate tiny app): posts sample payout notifications from samples/n
 - A **shift** runs from the first RIDING to the last RIDING of the day, with no gap > 45 min.
 
 ### 3.4 PayoutListener and PayoutParser
-- `NotificationListenerService` listens to packages in a user-editable allowlist (Settings > Earnings sources). In the `dev` and `demo` flavours the default list holds Payout Sim's package; in `prod` it is empty. Riders add their delivery apps by picking from installed apps.
+- `NotificationListenerService` listens to packages in a user-editable allowlist (Settings > Earnings sources). In the `dev` and `demo` flavours the default list holds Payout Sim's source id (`in.saakshi.payoutsim`); in `prod` it is empty. Riders add their delivery apps by picking from installed apps.
+- The app's own notifications are ignored, except Payout Sim's (extra `saakshi.sim = true`, only when `BuildConfig.TOOLS`), which get sourcePkg `in.saakshi.payoutsim` (D42).
 - Any payout whose sourcePkg is `in.saakshi.payoutsim` is stored with `demo = true`, in every flavour.
 - Pipeline: `NFKC(title) + "\n" + NFKC(text)` → **regex fast path** (amount patterns like `₹ 1,234.50`, `Rs.1234`, `INR 1234`; keywords in `shared/src/main/resources/earnings/keywords.json`) → no amount → NONE, no LLM → if confident, build the entry → else **LLM** with a strict prompt (`samples/README.md`); its amount is accepted only if it equals an amount found in the text → validate (NONE ⇔ amount 0, else 0 < paise ≤ 5,000,000) → **pending** until the rider taps confirm.
 - Notification text is never stored; only the parsed fields and the source package are.
@@ -120,9 +128,7 @@ Payout Sim (separate tiny app): posts sample payout notifications from samples/n
 ## 4. Repository layout
 
 ```
-rider/              Saakshi rider app (in.saakshi.rider)
-check/              Saakshi Check verifier (in.saakshi.check)
-sim/                Payout Sim (in.saakshi.payoutsim)
+rider/              the Saakshi app (in.saakshi.rider): role/, lender/ (verifier), sim/ (Payout Sim), shift/, earnings/, ...
 shared/             pure Kotlin: scoring, segmenter, parser, passport, verifier
 shared/test-vectors signed sample passports (valid + tampered)
 ml/                 scripts: prepare, train, evaluate, export, synth

@@ -1,0 +1,9 @@
+<resources>
+    <string name="sim_intro">Posts fictional payout alerts so Saakshi can read them. For testing only; no real money.</string>
+    <string name="sim_allow_notifications">Allow notifications</string>
+    <string name="sim_send_sample">Send sample payout</string>
+    <string name="sim_send_all">Send all</string>
+    <string name="sim_sending">Sending…</string>
+    <string name="sim_send">Send</string>
+    <string name="sim_title" translatable="false">Payout Sim</string>
+</resources>

@@ -43,7 +43,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.Role as SemanticsRole
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
@@ -52,6 +52,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import saakshi.rider.ui.openSettings
 import saakshi.rider.Graph
 import saakshi.rider.R
+import saakshi.rider.role.Role
 import saakshi.rider.settings.Language
 import saakshi.rider.shift.KeepScreen
 
@@ -64,11 +65,12 @@ private val LANGUAGES = listOf(
 private val BIG = Modifier.fillMaxWidth().heightIn(min = 56.dp)
 
 @Composable
-fun Onboarding(graph: Graph, onDone: () -> Unit) {
-    val all = remember { steps(Build.VERSION.SDK_INT) }
+fun Onboarding(graph: Graph, fixed: Role? = null, onDone: (Role) -> Unit) {
+    var role by rememberSaveable { mutableStateOf(fixed) }
+    val all = steps(Build.VERSION.SDK_INT, role, riderOnly = fixed != null)
     var step by rememberSaveable { mutableStateOf(all.first()) }
     var keep by rememberSaveable { mutableStateOf(false) }
-    val next = { all.after(step)?.let { step = it } ?: onDone() }
+    val next = { all.after(step)?.let { step = it } ?: onDone(role ?: Role.RIDER) }
     all.before(step)?.let { BackHandler { step = it } }
     Scaffold { pad ->
         Box(Modifier.padding(pad)) {
@@ -85,6 +87,7 @@ fun Onboarding(graph: Graph, onDone: () -> Unit) {
                     )
                     when (step) {
                         Step.LANGUAGE -> Languages(graph, next)
+                        Step.ROLE -> Roles(role, { role = it }, next)
                         Step.LOCATION -> Location(next)
                         Step.NOTIFY -> Notify(next)
                         Step.ACCESS -> Access(next)
@@ -104,7 +107,7 @@ private fun Languages(graph: Graph, next: () -> Unit) {
     Title(R.string.onboarding_language_title)
     LANGUAGES.forEach { (tag, name) ->
         Row(
-            BIG.selectable(tag == current, role = Role.RadioButton) {
+            BIG.selectable(tag == current, role = SemanticsRole.RadioButton) {
                 activity?.let { Language.set(it, graph.prefs, tag) }
             },
             verticalAlignment = Alignment.CenterVertically,
@@ -114,6 +117,25 @@ private fun Languages(graph: Graph, next: () -> Unit) {
         }
     }
     Button(next, BIG) { Text(stringResource(R.string.onboarding_next)) }
+}
+
+@Composable
+private fun Roles(role: Role?, pick: (Role) -> Unit, next: () -> Unit) {
+    Title(R.string.onboarding_role_title)
+    Text(stringResource(R.string.onboarding_role_why))
+    Role.offered().forEach { r ->
+        Row(
+            BIG.selectable(r == role, role = SemanticsRole.RadioButton) { pick(r) },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            RadioButton(r == role, onClick = null)
+            Column(Modifier.padding(start = 12.dp)) {
+                Text(stringResource(r.label), style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(r.about), style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+    }
+    Button(next, BIG, enabled = role != null) { Text(stringResource(R.string.onboarding_next)) }
 }
 
 @Composable

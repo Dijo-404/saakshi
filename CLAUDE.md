@@ -14,11 +14,11 @@
 8. `docs/plan.md` and `docs/round2.md`: who does what, by when
 
 ## Hard rules
-1. **Offline first.** The core loop works in airplane mode. The rider app's `demo` and `prod` flavours have **no INTERNET permission**.
+1. **Offline first.** The core loop works in airplane mode. The app's `demo` and `prod` flavours have **no INTERNET permission**.
 2. **The LLM never decides or computes money.** It only (a) parses notification text into the schema in `samples/README.md` and (b) explains numbers it is given. Scoring is deterministic Kotlin.
 3. **No floats in signed data.** Paise, minutes, epoch ms, per-mille.
 4. **Raw data stays on the phone.** Don't store raw coordinates, notification text or audio. The logger CSV has no lat/lon.
-5. **Demo data is always labelled.** Anything from Replay mode or sample history, and any payout from `in.saakshi.payoutsim`, has `demo = true`, and the passport and verifier must show it.
+5. **Demo data is always labelled.** Anything from Replay mode or sample history, and any payout from the in-app Payout Sim (source `in.saakshi.payoutsim`), has `demo = true`, and the passport and verifier must show it.
 6. **All code is written now** (from 16 Dec 2026). No copying from the team's older projects. Public libraries only; add each one to `ATTRIBUTION.md` in the same commit.
 7. **Battery and thermals matter.** Batched sensors, duty-cycled GPS, the LLM loaded only when needed, an accelerator with CPU fallback.
 8. **No secrets in git.** The keystore, passwords and the LLM and STT model files are kept out by `.gitignore`. The small activity model is committed.
@@ -28,21 +28,19 @@
 | Module | Package (applicationId) | Contains |
 |---|---|---|
 | `shared` | `saakshi.shared` | Pure Kotlin/JVM: canonical JSON, passport model, `Verifier`, `ScoringEngine`, `ShiftSegmenter`, `RegexParser`, voice intents. **No Android imports**, so it's unit-testable on the JVM |
-| `rider` | `saakshi.rider` (`in.saakshi.rider`) | Compose UI, ShiftService, PayoutListener, ActivityClassifier (LiteRT), LLM parser (LiteRT-LM), VoiceAssistant (sherpa-onnx + TTS), KeystoreSigner, EventStore (Room + SQLCipher), ReplayEngine, TelemetryHUD |
-| `check` | `saakshi.check` (`in.saakshi.check`) | CameraX + ML Kit scan, file open, attestation check, result screen |
-| `sim` | `saakshi.sim` (`in.saakshi.payoutsim`) | Posts notifications from `samples/notifications.json` (bundled as an asset) under fictional channel names |
+| `rider` | `saakshi.rider` (`in.saakshi.rider`) | The one app, launcher name "Saakshi". Compose UI, ShiftService, PayoutListener, ActivityClassifier (LiteRT), LLM parser (LiteRT-LM), VoiceAssistant (sherpa-onnx + TTS), KeystoreSigner, EventStore (Room + SQLCipher), ReplayEngine, TelemetryHUD; roles in `role/`; the lender verifier in `lender/` (CameraX + ML Kit scan, file open, paste, attestation check, result screen, PDF report); the in-app Payout Sim in `sim/` (posts `samples/notifications.json`, bundled in `dev` and `demo`, under fictional channel ids) |
 | `ml/` | Python | prepare, baseline, train_cnn, export, evaluate, synth |
 
-Packages drop `in` because it is a Kotlin keyword (D17). Paths: `shared/<pkg>/X.kt` means `shared/src/main/kotlin/saakshi/shared/<pkg>/X.kt`; tests in `shared/src/test/kotlin/...`; JSON and certs in `shared/src/main/resources/<pkg>/`. Source file names are 1–2 words (`Scoring.kt`, `RegexParser.kt`); comments minimal.
+Packages drop `in` because it is a Kotlin keyword (D17). The separate `check` and `sim` apps were merged into `rider` (D39). Paths: `shared/<pkg>/X.kt` means `shared/src/main/kotlin/saakshi/shared/<pkg>/X.kt`; tests in `shared/src/test/kotlin/...`; JSON and certs in `shared/src/main/resources/<pkg>/`. Source file names are 1–2 words (`Scoring.kt`, `RegexParser.kt`); comments minimal.
 
 ## Build order (do in this order; each step ends with tests passing)
 1. Gradle skeleton: four modules, `dev`/`demo` flavours for the rider, a version catalogue, CI (`.github/workflows/ci.yml`: tests, builds, lint, `scripts/manifest.sh`; ML tests)
 2. Logger debug screen + foreground service + CSV export (`docs/ml.md` §1). **Needed on day 1.**
 3. `shared`: canonical JSON → passport model → scoring → segmenter → regex parser, all with unit tests
-4. Keystore signer + QR generation + `.saakshi` export; `shared` Verifier + test vectors; Saakshi Check app
+4. Keystore signer + QR generation + `.saakshi` export; `shared` Verifier + test vectors; the verifier (now the Lender role, D39)
 5. ShiftService with the activity classifier (load the `.tflite` from assets; a heuristic classifier until Dijo's model lands) + live timeline
 6. IntegrityMonitor + signing gate
-7. Payout Sim + PayoutListener + confirm flow
+7. Payout Sim (now in-app, Tester role) + PayoutListener + confirm flow
 8. ReplayEngine + demo tagging
 9. LLM parser (LiteRT-LM) for regex misses
 10. Voice: sherpa-onnx STT → intents → TTS
@@ -59,10 +57,11 @@ Packages drop `in` because it is a Kotlin keyword (D17). Paths: `shared/<pkg>/X.
 
 ## Demo acceptance test (must pass before release)
 1. Airplane mode on.
-2. Replay `demo-ride.csv` at 20×: the timeline shows RIDING, DROP_OFF and WAITING segments.
-3. Payout Sim sends n01: a pending ₹1,240.50 PAYOUT appears; confirm it.
+2. In the Tester role, Settings → Replay sample ride at 20×: the timeline shows RIDING, DROP_OFF and WAITING segments.
+3. Settings → Payout Sim → Send sample payout (n01): a pending ₹1,240.50 PAYOUT (DEMO) appears; confirm it.
 4. Generate the passport: a QR with the DEMO label.
-5. Saakshi Check opens the `.saakshi` file first: VALID (green) with the DEMO DATA watermark. Then it scans the QR: green too. In release builds (with the pin), the verifier turns green only after it has checked the full `.saakshi` file once; a first QR-only scan shows yellow "SIGNATURE OK · KEY NOT VERIFIED" with the DEMO DATA watermark.
+5. Share the full passport (`.saakshi`) → Saakshi: the Check tab shows VALID (green) with the DEMO DATA watermark. Then scan the QR on a second phone in the Lender role: green only after that phone has checked the full `.saakshi` file once; before that, yellow "SIGNATURE OK · KEY NOT VERIFIED" with the DEMO DATA watermark.
 6. `shared/test-vectors/tampered-amount.qr.txt` → INVALID.
 7. Voice (en): "How much did I earn this week?" → spoken answer matching the ledger.
 8. With a mock-location app active, start a shift and wait 1 min → the passport refuses, with reason `MOCK_LOCATION_RECENT`. Run this step last; reset afterwards with Settings → Delete my data.
+9. Roles: in the Rider role there is no Check tab, and a shared passport asks to switch to Lender. Switching role asks for the screen lock.

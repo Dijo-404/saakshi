@@ -10,7 +10,7 @@ Deterministic, pure Kotlin in `shared/scoring`, 100% unit-tested. **No LLM, no f
 
 ## Inputs
 - `segments`: `{id, start, end, kind ∈ RIDING|DROP_OFF|WAITING|OFF_SHIFT, demo}`
-- `payouts`: confirmed entries only: `{id, time, amountPaise, kind ∈ PAYOUT|INCENTIVE|TIP|DEDUCTION, sourcePkg, demo}`. A payout from `in.saakshi.payoutsim` is always stored with demo = true.
+- `payouts`: confirmed entries only: `{id, time, amountPaise, kind ∈ PAYOUT|INCENTIVE|TIP|DEDUCTION, sourcePkg, demo}`. A payout from the in-app Payout Sim (source `in.saakshi.payoutsim`) is always stored with demo = true.
 - `pending`: unconfirmed payouts: `{id, time}` (`time` = notification time)
 - `integrity`: `{id, time, type ∈ MOCK_FIX|TELEPORT|MOTION_MISMATCH, minutes?, demo}`
 - `asOf`: the issue instant.

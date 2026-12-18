@@ -1,6 +1,6 @@
 # Payout samples and parser contract
 
-`notifications.json` holds 30 synthetic notifications (fictional platform names) with the expected parse. They cover English, Tamil and Hindi, payouts, incentives, tips, deductions, and **traps that must parse as NONE**: offers, targets, cash-to-deposit, loan ads and summaries. Payout Sim sends these; the parser tests use them.
+`notifications.json` holds 30 synthetic notifications (fictional platform names) with the expected parse. They cover English, Tamil and Hindi, payouts, incentives, tips, deductions, and **traps that must parse as NONE**: offers, targets, cash-to-deposit, loan ads and summaries. The in-app Payout Sim (Tester role; bundled in `dev` and `demo`) sends these; the parser tests use them.
 
 ## Output schema (what both the regex path and the LLM path return)
 ```json

@@ -2,6 +2,7 @@ package saakshi.rider.shift
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.net.Uri
 import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
@@ -20,6 +21,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import saakshi.rider.R
+import saakshi.rider.ui.openSettings
 
 private val OEMS = listOf(
     R.string.keep_vivo_title to R.string.keep_vivo,
@@ -41,10 +43,11 @@ fun KeepScreen(onBack: () -> Unit) {
         Text(stringResource(R.string.keep_intro))
         Button(
             {
+                val ask = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.fromParts("package", context.packageName, null))
                 try {
-                    context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+                    context.startActivity(ask)
                 } catch (e: ActivityNotFoundException) {
-                    context.startActivity(Intent(Settings.ACTION_SETTINGS))
+                    context.openSettings(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
                 }
             },
             Modifier.fillMaxWidth(),

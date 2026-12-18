@@ -33,8 +33,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import saakshi.rider.Prefs
 import saakshi.rider.R
+import saakshi.shared.model.SIM_PACKAGE
 
-fun label(pm: PackageManager, pkg: String): String = try {
+fun label(pm: PackageManager, pkg: String): String = if (pkg == SIM_PACKAGE) "Payout Sim" else try {
     pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString()
 } catch (e: PackageManager.NameNotFoundException) {
     pkg

@@ -66,6 +66,7 @@ android {
 
     sourceSets["main"].assets.directories += rootProject.file("ml/data/sample").path
     sourceSets["dev"].assets.directories += rootProject.file("samples").path
+    sourceSets["demo"].assets.directories += rootProject.file("samples").path
 }
 
 val sherpa = rootProject.layout.projectDirectory.file(".gradle/sherpa/sherpa-onnx-2.0.4.aar").asFile
@@ -101,6 +102,10 @@ dependencies {
     implementation(libs.sqlite)
     implementation(libs.sqlcipher)
     implementation(libs.zxing)
+    implementation(libs.camera.camera2)
+    implementation(libs.camera.lifecycle)
+    implementation(libs.camera.view)
+    implementation(libs.mlkit.barcode)
     implementation(libs.litert)
     implementation(libs.litertlm)
     implementation(files(sherpa).builtBy(fetchSherpa))

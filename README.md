@@ -37,20 +37,22 @@ Lenders already know gig workers repay. KarmaLife reports about 90% on-time repa
 
 ## What you can try (Round 2)
 
-| App | What it does |
-|---|---|
-| **Saakshi** (rider) | Shift timeline, earnings ledger, Income Passport QR, voice questions |
-| **Saakshi Check** (lender) | Scans a passport and shows verified income or *INVALID* |
-| **Payout Sim** (test tool) | Sends a sample payout notification so you can test without a delivery job |
+One app, **Saakshi**. You pick a role at first run; switching role later needs the phone's screen lock.
 
-Download the APKs from the [Releases](../../releases) page. [`docs/setup.md`](docs/setup.md#7-judge-quick-test) has a five-minute test that needs no riding.
+| Role | What it does |
+|---|---|
+| **Rider** | Shift timeline, earnings ledger, Income Passport QR, voice questions |
+| **Lender** | Scans a passport (or opens the file) and shows verified income or *INVALID* |
+| **Tester** (test builds only) | Everything above, plus Payout Sim, which sends a sample payout notification so you can test without a delivery job |
+
+Download `saakshi-round2.apk` from the [Releases](../../releases) page. [`docs/setup.md`](docs/setup.md#7-judge-quick-test) has a five-minute test that needs no riding.
 
 ## Build
 
 ```bash
-./gradlew test :rider:assembleDevDebug :check:assembleDebug :sim:assembleDebug
-scripts/manifest.sh    # demo/prod rider and the verifier have no INTERNET permission
-scripts/release.sh     # signed Round 2 APKs in dist/ (needs scripts/keystore.sh once)
+./gradlew test :rider:assembleDevDebug
+scripts/manifest.sh    # demo and prod builds have no INTERNET permission
+scripts/release.sh     # signed Round 2 APK in dist/ (needs scripts/keystore.sh once)
 ```
 
 Details, model files and CI: [`docs/setup.md`](docs/setup.md).

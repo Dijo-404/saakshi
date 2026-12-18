@@ -44,14 +44,19 @@ import kotlinx.coroutines.withContext
 import saakshi.rider.BuildConfig
 import saakshi.rider.Graph
 import saakshi.rider.R
+import saakshi.rider.lender.Check
 import saakshi.rider.logger.LogService
 import saakshi.rider.logger.LoggerScreen
 import saakshi.rider.models.ModelsScreen
+import saakshi.rider.role.Perm
+import saakshi.rider.role.RolePicker
 import saakshi.rider.shift.KeepScreen
 import saakshi.rider.shift.ShiftService
+import saakshi.rider.sim.SimScreen
 import saakshi.rider.telemetry.Telemetry
+import saakshi.rider.role.Role as AppRole
 
-private enum class Sub { LOGGER, KEEP, MODELS }
+private enum class Sub { LOGGER, KEEP, MODELS, SIM }
 
 private val LANGUAGES = listOf(
     "en" to R.string.settings_lang_en,
@@ -60,7 +65,7 @@ private val LANGUAGES = listOf(
 )
 
 @Composable
-fun SettingsScreen(graph: Graph) {
+fun SettingsScreen(graph: Graph, role: AppRole, onRole: (AppRole) -> Unit, check: Check) {
     var sub by rememberSaveable { mutableStateOf<Sub?>(null) }
     val back = { sub = null }
     when (sub) {
@@ -73,32 +78,59 @@ fun SettingsScreen(graph: Graph) {
             KeepScreen(back)
         }
         Sub.MODELS -> ModelsScreen(back)
-        null -> Main(graph) { sub = it }
+        Sub.SIM -> SimScreen(back)
+        null -> Main(graph, role, onRole, check) { sub = it }
     }
 }
 
 @Composable
-private fun Main(graph: Graph, open: (Sub) -> Unit) {
+private fun Main(graph: Graph, role: AppRole, onRole: (AppRole) -> Unit, check: Check, open: (Sub) -> Unit) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Languages(graph)
         HorizontalDivider()
-        if (BuildConfig.TOOLS) {
+        Roles(role, onRole)
+        HorizontalDivider()
+        if (role.can(Perm.SIMULATE)) {
+            OutlinedButton({ open(Sub.SIM) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.sim_title)) }
+        }
+        if (BuildConfig.TOOLS && role.can(Perm.RIDE)) {
             Demo(graph)
             HorizontalDivider()
             Tools()
             HorizontalDivider()
         }
-        if (BuildConfig.LOGGER) {
-            OutlinedButton({ open(Sub.LOGGER) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.settings_logger)) }
+        if (role.can(Perm.RIDE)) {
+            if (BuildConfig.LOGGER) {
+                OutlinedButton({ open(Sub.LOGGER) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.settings_logger)) }
+            }
+            OutlinedButton({ open(Sub.MODELS) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.settings_models)) }
+            OutlinedButton({ open(Sub.KEEP) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.settings_keep)) }
+            HorizontalDivider()
+            Delete(graph)
         }
-        OutlinedButton({ open(Sub.MODELS) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.settings_models)) }
-        OutlinedButton({ open(Sub.KEEP) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.settings_keep)) }
-        HorizontalDivider()
-        Delete(graph)
+        if (role.can(Perm.VERIFY)) Forget(check)
     }
+}
+
+@Composable
+private fun Roles(role: AppRole, onRole: (AppRole) -> Unit) {
+    var picking by remember { mutableStateOf(false) }
+    Text(stringResource(R.string.role_section), style = MaterialTheme.typography.titleMedium)
+    Text(stringResource(R.string.role_current, stringResource(role.label)))
+    OutlinedButton({ picking = true }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.role_switch)) }
+    if (picking) RolePicker(role, onRole) { picking = false }
+}
+
+@Composable
+private fun Forget(check: Check) {
+    var done by remember { mutableStateOf(false) }
+    OutlinedButton({ check.forget(); done = true }, Modifier.fillMaxWidth(), enabled = !done) {
+        Text(stringResource(R.string.lender_forget))
+    }
+    Text(stringResource(R.string.lender_forget_note), style = MaterialTheme.typography.bodySmall)
 }
 
 @Composable
@@ -205,6 +237,7 @@ private fun Delete(graph: Graph) {
                             graph.app.cacheDir.resolve("share").deleteRecursively()
                             graph.app.filesDir.resolve("logs").deleteRecursively()
                             graph.app.filesDir.resolve("telemetry").deleteRecursively()
+                            graph.app.filesDir.resolve("eval").deleteRecursively()
                         }
                         done = true
                     }
