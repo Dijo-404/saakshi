@@ -6,4 +6,9 @@
     <string name="sim_sending">Sending…</string>
     <string name="sim_send">Send</string>
     <string name="sim_title" translatable="false">Payout Sim</string>
+    <string name="sim_mock_title">Fake location</string>
+    <string name="sim_mock_why">Feeds a fake GPS fix so you can see the passport refuse with MOCK_LOCATION_RECENT. Start a shift, turn this on for a minute, then generate the passport. Delete my data afterwards.</string>
+    <string name="sim_mock_on">Sending a fake location</string>
+    <string name="sim_mock_setup">First choose Saakshi as the mock location app: Developer options → Select mock location app → Saakshi.</string>
+    <string name="sim_mock_open">Open Developer options</string>
 </resources>

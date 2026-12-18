@@ -1,0 +1,8 @@
+<resources>
+    <string name="lock_setting">साक्षी लॉक करें</string>
+    <string name="lock_setting_note">साक्षी खुलते समय फ़िंगरप्रिंट या स्क्रीन लॉक माँगे, ताकि आपका फ़ोन पकड़ने वाला कोई और आपकी कमाई न देख सके।</string>
+    <string name="lock_title">साक्षी लॉक है</string>
+    <string name="lock_unlock">अनलॉक करें</string>
+    <string name="lock_prompt">साक्षी अनलॉक करें</string>
+    <string name="lock_confirm_off">लॉक बंद करने के लिए पुष्टि करें कि यह आप हैं</string>
+</resources>

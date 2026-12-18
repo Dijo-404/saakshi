@@ -13,10 +13,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -29,12 +32,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import saakshi.rider.R
+import saakshi.rider.ui.openSettings
 
 @SuppressLint("MissingPermission")
 @Composable
@@ -55,6 +61,7 @@ fun SimScreen(onBack: () -> Unit) {
         TextButton(onBack) { Text(stringResource(R.string.sim_back)) }
         Text(stringResource(R.string.sim_title), style = MaterialTheme.typography.headlineMedium)
         Text(stringResource(R.string.sim_intro))
+        FakeLocation()
         if (!allowed) {
             Button(
                 {
@@ -90,6 +97,33 @@ fun SimScreen(onBack: () -> Unit) {
                         Text(s.text, style = MaterialTheme.typography.bodySmall)
                     }
                     TextButton({ send(s) }) { Text(stringResource(R.string.sim_send)) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FakeLocation() {
+    val context = LocalContext.current
+    val on by Mock.on.collectAsStateWithLifecycle()
+    var blocked by remember { mutableStateOf(false) }
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(
+                Modifier.fillMaxWidth().toggleable(on, role = Role.Switch) { want ->
+                    if (want) blocked = !Mock.start(context.applicationContext) else Mock.stop(context.applicationContext)
+                },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(stringResource(R.string.sim_mock_title), Modifier.weight(1f), fontWeight = FontWeight.Bold)
+                Switch(on, onCheckedChange = null)
+            }
+            Text(stringResource(if (on) R.string.sim_mock_on else R.string.sim_mock_why), style = MaterialTheme.typography.bodySmall)
+            if (blocked && !on) {
+                Text(stringResource(R.string.sim_mock_setup), color = MaterialTheme.colorScheme.error)
+                TextButton({ context.openSettings(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS) }) {
+                    Text(stringResource(R.string.sim_mock_open))
                 }
             }
         }

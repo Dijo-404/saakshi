@@ -1,0 +1,8 @@
+<resources>
+    <string name="lock_setting">சாக்ஷியைப் பூட்டு</string>
+    <string name="lock_setting_note">சாக்ஷி திறக்கும்போது கைரேகை அல்லது திரைப் பூட்டைக் கேட்கும்; உங்கள் போனை வைத்திருக்கும் மற்றவர்கள் உங்கள் வருமானத்தைப் பார்க்க முடியாது.</string>
+    <string name="lock_title">சாக்ஷி பூட்டப்பட்டுள்ளது</string>
+    <string name="lock_unlock">திற</string>
+    <string name="lock_prompt">சாக்ஷியைத் திற</string>
+    <string name="lock_confirm_off">பூட்டை அணைக்க இது நீங்கள்தான் என உறுதிசெய்யுங்கள்</string>
+</resources>

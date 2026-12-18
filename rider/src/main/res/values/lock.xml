@@ -1,0 +1,8 @@
+<resources>
+    <string name="lock_setting">Lock Saakshi</string>
+    <string name="lock_setting_note">Ask for your fingerprint or screen lock when Saakshi opens, so someone else holding your phone can\'t see your earnings.</string>
+    <string name="lock_title">Saakshi is locked</string>
+    <string name="lock_unlock">Unlock</string>
+    <string name="lock_prompt">Unlock Saakshi</string>
+    <string name="lock_confirm_off">Confirm it\'s you to turn off the lock</string>
+</resources>

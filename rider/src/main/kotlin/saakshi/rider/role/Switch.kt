@@ -88,7 +88,7 @@ fun ToLender(onRole: (Role) -> Unit, onDismiss: () -> Unit) {
 }
 
 @Composable
-private fun NoLock(onClose: () -> Unit) {
+fun NoLock(onClose: () -> Unit) {
     val activity = LocalActivity.current
     AlertDialog(
         onDismissRequest = onClose,

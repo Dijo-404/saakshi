@@ -3,6 +3,7 @@ package saakshi.rider
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.os.SystemClock
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -12,6 +13,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import saakshi.rider.lender.readShared
 import saakshi.rider.onboarding.Onboarding
+import saakshi.rider.role.Lock
+import saakshi.rider.role.Locked
 import saakshi.rider.role.Perm
 import saakshi.rider.role.Role
 import saakshi.rider.settings.Language
@@ -23,6 +26,8 @@ class MainActivity : ComponentActivity() {
     private var shared by mutableStateOf<String?>(null)
     private var role by mutableStateOf<Role?>(null)
     private var ready by mutableStateOf(false)
+    private var locked by mutableStateOf(false)
+    private var stoppedAt = 0L
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(Language.wrap(newBase))
@@ -36,6 +41,7 @@ class MainActivity : ComponentActivity() {
         // Installs set up before roles existed were riders.
         role = if (graph.prefs.onboarded) graph.prefs.role ?: Role.RIDER else null
         ready = graph.prefs.riderReady
+        locked = savedInstanceState?.getBoolean(LOCKED) ?: graph.prefs.appLock
         setContent {
             SaakshiTheme {
                 LaunchedEffect(incoming) {
@@ -46,6 +52,7 @@ class MainActivity : ComponentActivity() {
                 }
                 val r = role
                 when {
+                    locked -> Locked { locked = false }
                     r == null -> Onboarding(graph) {
                         choose(it)
                         graph.prefs.onboarded = true
@@ -61,9 +68,34 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        // A short grace period, so the share sheet or a settings screen does not lock the app behind the user.
+        if (graph.prefs.appLock && stoppedAt > 0 && SystemClock.elapsedRealtime() - stoppedAt > GRACE_MS) locked = true
+        if (locked && !Lock.secure(this)) {
+            graph.prefs.appLock = false
+            locked = false
+        }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        if (!isChangingConfigurations) stoppedAt = SystemClock.elapsedRealtime()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(LOCKED, locked)
+    }
+
     private fun choose(next: Role) {
         graph.prefs.role = next
         role = next
         ready = graph.prefs.riderReady
+    }
+
+    private companion object {
+        const val LOCKED = "locked"
+        const val GRACE_MS = 30_000L
     }
 }

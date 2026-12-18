@@ -43,18 +43,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role as SemanticsRole
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import saakshi.rider.ui.openSettings
 import saakshi.rider.Graph
 import saakshi.rider.R
 import saakshi.rider.role.Role
 import saakshi.rider.settings.Language
 import saakshi.rider.shift.KeepScreen
+import saakshi.rider.ui.openSettings
+import androidx.compose.ui.semantics.Role as SemanticsRole
 
 private val LANGUAGES = listOf(
     "en" to R.string.settings_lang_en,

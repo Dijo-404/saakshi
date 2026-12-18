@@ -8,8 +8,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
-import saakshi.rider.data.PayoutRow
 import saakshi.rider.BuildConfig
+import saakshi.rider.data.PayoutRow
 import saakshi.rider.graph
 import saakshi.rider.sim.SIM_EXTRA
 import saakshi.shared.earnings.RegexParser

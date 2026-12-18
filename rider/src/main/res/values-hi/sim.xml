@@ -5,4 +5,9 @@
     <string name="sim_send_all">सभी भेजें</string>
     <string name="sim_sending">भेजा जा रहा है…</string>
     <string name="sim_send">भेजें</string>
+    <string name="sim_mock_title">नकली लोकेशन</string>
+    <string name="sim_mock_why">नकली GPS लोकेशन भेजता है, ताकि आप पासपोर्ट को MOCK_LOCATION_RECENT के साथ मना करते देख सकें। शिफ़्ट शुरू करें, इसे एक मिनट चालू रखें, फिर पासपोर्ट बनाएँ। बाद में मेरा डेटा हटाएँ।</string>
+    <string name="sim_mock_on">नकली लोकेशन भेजी जा रही है</string>
+    <string name="sim_mock_setup">पहले साक्षी को mock location ऐप चुनें: डेवलपर विकल्प → Select mock location app → साक्षी।</string>
+    <string name="sim_mock_open">डेवलपर विकल्प खोलें</string>
 </resources>

@@ -1,8 +1,8 @@
 package saakshi.rider.settings
 
 import androidx.activity.compose.BackHandler
-import androidx.annotation.StringRes
 import androidx.activity.compose.LocalActivity
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -48,6 +48,8 @@ import saakshi.rider.lender.Check
 import saakshi.rider.logger.LogService
 import saakshi.rider.logger.LoggerScreen
 import saakshi.rider.models.ModelsScreen
+import saakshi.rider.role.Lock
+import saakshi.rider.role.NoLock
 import saakshi.rider.role.Perm
 import saakshi.rider.role.RolePicker
 import saakshi.rider.shift.KeepScreen
@@ -92,6 +94,7 @@ private fun Main(graph: Graph, role: AppRole, onRole: (AppRole) -> Unit, check: 
         Languages(graph)
         HorizontalDivider()
         Roles(role, onRole)
+        AppLock(graph)
         HorizontalDivider()
         if (role.can(Perm.SIMULATE)) {
             OutlinedButton({ open(Sub.SIM) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.sim_title)) }
@@ -122,6 +125,24 @@ private fun Roles(role: AppRole, onRole: (AppRole) -> Unit) {
     Text(stringResource(R.string.role_current, stringResource(role.label)))
     OutlinedButton({ picking = true }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.role_switch)) }
     if (picking) RolePicker(role, onRole) { picking = false }
+}
+
+@Composable
+private fun AppLock(graph: Graph) {
+    val activity = LocalActivity.current
+    var on by remember { mutableStateOf(graph.prefs.appLock) }
+    var noLock by remember { mutableStateOf(false) }
+    val confirmOff = stringResource(R.string.lock_confirm_off)
+    if (noLock) NoLock { noLock = false }
+    Toggle(R.string.lock_setting, on) { want ->
+        val a = activity ?: return@Toggle
+        when {
+            want && !Lock.secure(a) -> noLock = true
+            want -> { graph.prefs.appLock = true; on = true }
+            else -> Lock.ask(a, confirmOff) { graph.prefs.appLock = false; on = false }
+        }
+    }
+    Text(stringResource(R.string.lock_setting_note), style = MaterialTheme.typography.bodySmall)
 }
 
 @Composable

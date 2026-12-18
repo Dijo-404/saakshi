@@ -2,9 +2,9 @@ package saakshi.rider
 
 import android.content.Context
 import android.util.Base64
+import java.security.SecureRandom
 import saakshi.rider.role.Role
 import saakshi.shared.model.SIM_PACKAGE
-import java.security.SecureRandom
 
 class Prefs(context: Context) {
     private val sp = context.getSharedPreferences("saakshi", Context.MODE_PRIVATE)
@@ -25,6 +25,10 @@ class Prefs(context: Context) {
     var riderReady: Boolean
         get() = sp.getBoolean("riderReady", onboarded && !sp.contains("role"))
         set(v) = sp.edit().putBoolean("riderReady", v).apply()
+
+    var appLock: Boolean
+        get() = sp.getBoolean("appLock", false)
+        set(v) = sp.edit().putBoolean("appLock", v).apply()
 
     var sources: Set<String>
         get() = sp.getStringSet("sources", null) ?: if (BuildConfig.TOOLS) setOf(SIM_PACKAGE) else emptySet()
@@ -49,6 +53,12 @@ class Prefs(context: Context) {
     fun wipe() {
         val keep = role
         val ready = riderReady
-        sp.edit().clear().putBoolean("onboarded", true).putString("role", keep?.name).putBoolean("riderReady", ready).apply()
+        val lock = appLock
+        sp.edit().clear()
+            .putBoolean("onboarded", true)
+            .putString("role", keep?.name)
+            .putBoolean("riderReady", ready)
+            .putBoolean("appLock", lock)
+            .apply()
     }
 }
