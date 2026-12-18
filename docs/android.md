@@ -26,9 +26,11 @@ One app (`in.saakshi.rider`) with three roles (`architecture.md` D39). Rider per
 
 ### All roles
 - `USE_BIOMETRIC`: switching role opens the system BiometricPrompt (fingerprint, or the device PIN, pattern or password). With no screen lock set, switching is refused.
+- **App lock** (Settings → **Lock Saakshi**, off by default, any role) uses the same prompt: it asks when the app opens and when it comes back after more than 30 s in the background. Turning it off needs the lock too. If the phone no longer has a screen lock, the app lock turns itself off. The background time and the locked state are saved with the activity state, so a process kill does not skip the check. **Delete my data** keeps this setting.
 
 ### Payout Sim (Tester role)
 - `POST_NOTIFICATIONS`, asked from the **Allow notifications** button on the Payout Sim screen.
+- `ACCESS_MOCK_LOCATION`, declared only in `src/dev/AndroidManifest.xml` and `src/demo/AndroidManifest.xml`, for the **Fake location** switch (`sim/Mock.kt`). It adds a GPS test provider that reports a fixed public coordinate once a second. It works only after Saakshi is chosen in Developer options → Select mock location app, and only while the phone's location is on.
 
 ## 2. Manifest snippets (rider)
 
@@ -65,11 +67,12 @@ One app (`in.saakshi.rider`) with three roles (`architecture.md` D39). Rider per
 - Register the accelerometer and gyroscope with `samplingPeriodUs = 40_000` (25 Hz) and `maxReportLatencyUs = 10_000_000`. The sensor hub buffers events, and the app wakes every ~10 s.
 - The logger (debug screen) records at **50 Hz** for training data. The production service runs at **25 Hz**; training downsamples to match.
 - GPS: 10 s interval while VEHICLE, 60 s otherwise. Stop GPS entirely when the shift is off.
+- With the phone's location off, a shift still records motion but gets no GPS fixes, so the speed and fake-location checks see nothing. The Shift tab shows a warning with a **Turn on location** button (`Settings.ACTION_LOCATION_SOURCE_SETTINGS`).
 - Hold a `PARTIAL_WAKE_LOCK` while a shift or logger session runs: non-wakeup sensors stop when the CPU sleeps.
 - The service is `START_NOT_STICKY` and persists the shift state. Wrap `startForeground` in try/catch.
 - Run inference in batches when each sensor batch arrives, not per sample.
 - The LLM loads lazily on the first pending notification and unloads after 2 min idle.
-- Measure: battery % at start and end of a ≥ 60 min logged walk or ride, screen off. Report %/h.
+- Measure: battery % at start and end of a ≥ 60 min logged walk or ride, screen off. Report %/h. Not done yet. So far there is only an Android batterystats estimate on the Moto g32 (≈ 55 mAh/h ≈ 1.4 %/h, Saakshi only, 20 min, screen excluded, indoors; README "Measured numbers").
 
 ## 4. OEM background limits (vivo / iQOO OriginOS, Xiaomi, Oppo, Realme, Samsung)
 
@@ -108,9 +111,9 @@ KeyPairGenerator.getInstance(KeyProperties.KEY_ALGORITHM_EC, "AndroidKeyStore")
 - Room with SQLCipher; the database key is wrapped by a separate Keystore AES key.
 - Store: activity segments, a GNSS summary per segment (median speed in km/h, median accuracy in m, fix count; no coarse cell), payout entries, integrity events (MOCK_FIX and TELEPORT go here), passports issued.
 - Don't store: raw coordinates, notification text, audio.
-- **Delete my data** in Settings wipes the rider database and the signing key. It keeps the chosen role.
-- The Lender check history (last 200 checks: time, verdict, passport ID, weekly median, demo flag) is a `checks` table in the same encrypted database (DB v3). Delete my data and Forget trusted keys leave it; Lender Settings → Clear check history removes it.
-- Lender role: **Forget trusted keys** clears the set of subjects proven by a full `.saakshi` file (`passport.md` §5).
+- **Delete my data** (Settings, roles that ride) deletes the rider tables (segments, payouts, integrity events, passports, consents), then runs a WAL checkpoint and `VACUUM` so deleted rows do not stay in free pages. It also deletes the signing key, the shared passport files and the `logs`, `telemetry` and `eval` folders, and resets settings. It keeps the chosen role, first-run setup and the app lock setting.
+- The Lender check history is a `checks` table in the same encrypted database (DB v3, migration `MIGRATE_2_3`). Each completed check stores the time, status, reason, passport ID (at most 64 characters), weekly income median in paise (none for INVALID, since that figure could be forged) and the demo flag; the newest 200 are kept. Delete my data and Forget trusted keys leave it. Settings → **Clear check history** (roles that verify, after a confirm) removes it.
+- Lender role: **Forget trusted keys** clears the set of subjects proven by a full `.saakshi` file (`passport.md` §5). It does not touch the check history.
 
 ## 8. Build flavours
 
@@ -122,11 +125,13 @@ KeyPairGenerator.getInstance(KeyProperties.KEY_ALGORITHM_EC, "AndroidKeyStore")
 
 - INTERNET comes only from `src/dev/AndroidManifest.xml`.
 - All flavours use the same applicationId, `in.saakshi.rider` (no suffix); the verifier checks it in the attestation.
-- `BuildConfig.TOOLS` is true in `dev` and `demo`: the Tester role, Payout Sim and the bundled `samples/notifications.json` exist only there. Prod offers Rider and Lender only.
+- `BuildConfig.TOOLS` is true in `dev` and `demo`: the Tester role, Payout Sim (with Fake location) and the bundled `samples/notifications.json` exist only there. Prod offers Rider and Lender only, and its manifest has no `ACCESS_MOCK_LOCATION`.
 - Payout Sim is in the default earnings allowlist only in `dev` and `demo`.
 
-## Added 18 Dec
-- **App lock** (Settings → Lock Saakshi, any role): asks for fingerprint or the screen lock when the app opens or returns after 30 s in the background; turning it off needs the lock; dropped if the phone has no screen lock. The background time is saved with the activity state so a process kill does not skip it.
-- **Fake location** (Tester role, Payout Sim screen; `dev` and `demo` only): a GPS test provider. `ACCESS_MOCK_LOCATION` is declared only in the `dev` and `demo` manifests. Works only after Saakshi is chosen as the mock location app, and only while the phone's location is on.
-- **Location off warning** on the Shift tab: with the phone's location off a shift gets no GPS, so speed and fake-location checks see nothing; the tab says so and links to location settings.
-- **Earnings chart**: net income per IST week for the 13-week passport period, drawn with Canvas; weeks with demo payouts are striped.
+## 9. UI notes
+
+- **Earnings chart** (`earnings/Chart.kt`, `Ledger.kt` `bars()`): net confirmed income per IST week for the 13-week passport period, drawn with Canvas. Weeks with demo payouts are striped; a negative week is drawn at zero with a red mark. TalkBack reads a one-line summary (weeks, highest week, notes).
+- The passport screen shows weekly active time as "X h Y min". Below 60 min of median weekly active time it does not show earnings per active hour ("Not enough recorded work to compute"), and the explanation and the LLM facts leave the per-hour figure out (`passport/Explain.kt` `rated()`). The signed payload and scoring are unchanged.
+- Tapping the open tab again returns it to its top screen.
+- The HUD's Force CPU row is a switch and the logger's label buttons report their selected state, for TalkBack.
+- The DEMO DATA watermark uses the theme's error colour, so it stays readable in the dark theme.

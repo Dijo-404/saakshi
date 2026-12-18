@@ -5,7 +5,7 @@
 
 ## Read before coding
 1. `docs/prd.md`: features and priorities (P0/P1/P2)
-2. `docs/architecture.md`: components and **decisions D1–D17** (follow them; record any change there)
+2. `docs/architecture.md`: components and **decisions D1–D17 and D37–D46** (follow them; record any change there)
 3. `docs/android.md`: permissions, services, Keystore, flavours
 4. `docs/scoring.md`: exact formulas and required unit tests
 5. `docs/passport.md`: payload, canonical JSON, signing, QR, verification
@@ -28,13 +28,13 @@
 | Module | Package (applicationId) | Contains |
 |---|---|---|
 | `shared` | `saakshi.shared` | Pure Kotlin/JVM: canonical JSON, passport model, `Verifier`, `ScoringEngine`, `ShiftSegmenter`, `RegexParser`, voice intents. **No Android imports**, so it's unit-testable on the JVM |
-| `rider` | `saakshi.rider` (`in.saakshi.rider`) | The one app, launcher name "Saakshi". Compose UI, ShiftService, PayoutListener, ActivityClassifier (LiteRT), LLM parser (LiteRT-LM), VoiceAssistant (sherpa-onnx + TTS), KeystoreSigner, EventStore (Room + SQLCipher), ReplayEngine, TelemetryHUD; roles in `role/`; the lender verifier in `lender/` (CameraX + ML Kit scan, file open, paste, attestation check, result screen, PDF report); the in-app Payout Sim in `sim/` (posts `samples/notifications.json`, bundled in `dev` and `demo`, under fictional channel ids) |
+| `rider` | `saakshi.rider` (`in.saakshi.rider`) | The one app, launcher name "Saakshi". Compose UI, ShiftService, PayoutListener, ActivityClassifier (LiteRT), LLM parser (LiteRT-LM), VoiceAssistant (sherpa-onnx + TTS), KeystoreSigner, EventStore (Room + SQLCipher), ReplayEngine, TelemetryHUD; roles and the app lock in `role/`; the lender verifier in `lender/` (CameraX + ML Kit scan, file open, paste, attestation check, result screen, PDF report, Recent checks history); the in-app Payout Sim in `sim/` (posts `samples/notifications.json`, bundled in `dev` and `demo`, under fictional channel ids; the Fake location tool in `Mock.kt`) |
 | `ml/` | Python | prepare, baseline, train_cnn, export, evaluate, synth |
 
 Packages drop `in` because it is a Kotlin keyword (D17). The separate `check` and `sim` apps were merged into `rider` (D39). Paths: `shared/<pkg>/X.kt` means `shared/src/main/kotlin/saakshi/shared/<pkg>/X.kt`; tests in `shared/src/test/kotlin/...`; JSON and certs in `shared/src/main/resources/<pkg>/`. Source file names are 1–2 words (`Scoring.kt`, `RegexParser.kt`); comments minimal.
 
 ## Build order (do in this order; each step ends with tests passing)
-1. Gradle skeleton: four modules, `dev`/`demo` flavours for the rider, a version catalogue, CI (`.github/workflows/ci.yml`: tests, builds, lint, `scripts/manifest.sh`; ML tests)
+1. Gradle skeleton: four modules (now two, D39), `dev`/`demo` flavours for the rider, a version catalogue, CI (`.github/workflows/ci.yml`: tests, builds, lint, `scripts/manifest.sh`; ML tests)
 2. Logger debug screen + foreground service + CSV export (`docs/ml.md` §1). **Needed on day 1.**
 3. `shared`: canonical JSON → passport model → scoring → segmenter → regex parser, all with unit tests
 4. Keystore signer + QR generation + `.saakshi` export; `shared` Verifier + test vectors; the verifier (now the Lender role, D39)

@@ -34,11 +34,11 @@ adb install -r rider/build/outputs/apk/dev/debug/rider-dev-debug.apk
 ## 4. Model files
 | File | Size (approx.) | Where it goes |
 |---|---|---|
-| `activity_v*.tflite` + `norm.json` + `labels.json` | < 1 MB | **Committed** in `rider/src/main/assets/models/` (ships in the APK) |
+| `activity_v*.tflite` + `norm.json` + `labels.json` | < 1 MB (int8: 40 KB) | **Committed** in `rider/src/main/assets/models/` (ships in the APK) once a model trained on real data exists. None is committed yet: `pipeline.py --install` refuses a synthetic-trained model |
 | LLM `.litertlm` (Gemma 3 1B IT, int4) | ~0.6 GB | Phone: `/sdcard/Android/data/in.saakshi.rider/files/models/llm/` |
 | STT packs (Whisper-small ta, hi; Whisper-tiny en) | ~100–360 MB each | Phone: `.../files/models/stt/{en,ta,hi}/` |
 
-Until the activity model exists, the app runs a heuristic classifier (variance of |a| plus GNSS speed) and the HUD says so. The LLM and STT files are not in git. [`models.txt`](models.txt) says where to download them and how to load them, with **Settings → Models → Load from folder** or `adb push`; it ships in the release as `models-README.txt`. The team keeps a zip of the exact model files in Drive at `saakshi-data/models/`, linked from the release notes.
+Until the activity model is committed, the app runs a heuristic classifier (variance of |a| plus GNSS speed) and the HUD says so. The LLM and STT files are not in git. [`models.txt`](models.txt) says where to download them and how to load them, with **Settings → Models → Load from folder** or `adb push`; it ships in the release as `models-README.txt`. The team keeps a zip of the exact model files in Drive at `saakshi-data/models/`, linked from the release notes.
 
 ## 5. Signing keys
 - **Debug:** the default debug keystore.
@@ -81,9 +81,9 @@ Copy this section into the release notes.
 3. **Replay a ride:** Settings → Demo → **Replay sample ride** → 20× speed. Watch the shift timeline fill with riding, drop-off and waiting. (Everything made this way is marked DEMO.)
 4. **Payout:** Earnings → **Allow notification access** → enable Saakshi. Settings → **Payout Sim** → **Allow notifications** → **Send sample payout**. On Earnings, a pending DEMO payout appears; tap ✓ to confirm. If the notification-access switch is greyed out (Android 13+ sideload): Settings → Apps → Saakshi → ⋮ → **Allow restricted settings**, then try again.
 5. **Passport:** tap **Income Passport** → a QR appears with a DEMO label.
-6. **Verify:** Share the passport file (`.saakshi`) → **Saakshi**. The **Check** tab shows VALID (green) with a DEMO DATA watermark. On the second phone, choose the **Lender** role and **scan** the QR: it shows yellow "SIGNATURE OK · KEY NOT VERIFIED" with the DEMO DATA watermark, because that phone has not yet checked the full file. Send it the `.saakshi` file (Check → **Open file**, or share it to Saakshi): VALID, and from then on the QR scan is green too. (Pasting the QR text works like a scan.) Checking on the rider's own phone is for demos; a real lender checks on their own phone.
+6. **Verify:** Share the passport file (`.saakshi`) → **Saakshi**. The **Check** tab shows VALID (green) with a DEMO DATA watermark. On the second phone, choose the **Lender** role and **scan** the QR: it shows yellow "SIGNATURE OK · KEY NOT VERIFIED" with the DEMO DATA watermark, because that phone has not yet checked the full file. Send it the `.saakshi` file (Check → **Open file**, or share it to Saakshi): VALID, and from then on the QR scan is green too. (Pasting the QR text works like a scan.) Each check is added to **Recent checks** on the Check tab. Checking on the rider's own phone is for demos; a real lender checks on their own phone.
 7. **Voice (optional, needs the model files):** tap the mic and ask "How much did I earn this week?"
-8. **Spoof test (optional, run last):** turn the phone's location on. In Developer options → Select mock location app, choose **Saakshi**. In the Tester role, Settings → Payout Sim → turn on **Fake location**, start a shift for a minute, then tap Income Passport: Saakshi refuses to sign (fake location). Turn Fake location off, end the shift, then Settings → Delete my data.
+8. **Spoof test (optional, run last):** turn the phone's location on. In Developer options → Select mock location app, choose **Saakshi**. In the Tester role, Settings → Payout Sim → turn on **Fake location**, start a shift for a minute, then tap Income Passport: Saakshi refuses to sign (fake location). Turn Fake location off, end the shift, then Settings → Delete my data. (Delete my data removes the rider's records and signing key; the Lender's Recent checks stay until Settings → Clear check history.)
 
 **Known limit:** Play Protect may block a browser install. Fallback: `adb install <apk>`.
 

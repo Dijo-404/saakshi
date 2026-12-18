@@ -41,9 +41,11 @@ One app, **Saakshi**. You pick a role at first run; switching role later needs t
 
 | Role | What it does |
 |---|---|
-| **Rider** | Shift timeline, earnings ledger, Income Passport QR, voice questions |
-| **Lender** | Scans a passport (or opens the file) and shows verified income or *INVALID* |
-| **Tester** (test builds only) | Everything above, plus Payout Sim, which sends a sample payout notification so you can test without a delivery job |
+| **Rider** | Shift timeline, earnings ledger with a weekly income chart, Income Passport QR, voice questions |
+| **Lender** | Scans a passport (or opens the file) and shows verified income or *INVALID*; keeps a list of recent checks on the phone |
+| **Tester** (test builds only) | Everything above, plus Payout Sim, which sends a sample payout notification so you can test without a delivery job, and a Fake location switch for the spoof test |
+
+Any role can turn on **Lock Saakshi** in Settings, so the app asks for the fingerprint or screen lock when it opens.
 
 Download `saakshi-round2.apk` from the [Releases](../../releases) page. [`docs/setup.md`](docs/setup.md#7-judge-quick-test) has a five-minute test that needs no riding.
 
@@ -94,3 +96,9 @@ Details, model files and CI: [`docs/setup.md`](docs/setup.md).
 ## Status
 
 Round 1 idea shortlisted. The Round 2 prototype is being built from 16 to 20 Dec 2026. As the Cup rules require, all code is written during the Cup; we use only public libraries, credited in `ATTRIBUTION.md`.
+
+Still open for Round 2:
+- The activity model is trained on synthetic data only, so there is no real F1 yet. No model is committed, and the app uses its heuristic classifier until a real-data model exists. `demo-ride.csv` and `ml/REPORT.md` are synthetic and say so.
+- The iQOO numbers, a measured battery drain over ≥ 1 h, and the LLM and speech-to-text numbers (those models are not on a test phone yet).
+- The Tamil and Hindi text has been reviewed by a non-native speaker; a native-speaker check is still to do.
+- Play Integrity (F15) is not built: it needs a Play Console project and a server.

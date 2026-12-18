@@ -86,7 +86,7 @@ GlobalAvgPool → Dropout(0.3) → Linear(64→3)
 - Post-training **int8** (static, ~500 representative training windows) with **litert-quantizer**, keeping float32 input and output. litert-torch's own PT2E int8 path makes the input and output int8, which `Cnn.kt` cannot feed.
 - Every model is checked with the LiteRT interpreter: one float32 input `[1, 8, 125]` (already standardised), one float32 output `[1, 3]`.
 - Ship int8 if its val macro F1 is within 0.02 of float32, else float32. `export/export.json` records which.
-- Output: `activity_v{N}.tflite`, `norm.json`, `labels.json` → `ml/export/`. `--install` copies them to `rider/src/main/assets/models/` and refuses a model trained on synthetic data unless `--allow-synthetic`. This model is small (< 200 KB), is committed to git and ships inside the APK.
+- Output: `activity_v{N}.tflite`, `norm.json`, `labels.json` → `ml/export/`. `--install` copies them to `rider/src/main/assets/models/` and refuses a model trained on synthetic data unless `--allow-synthetic`. This model is small (< 200 KB; the current int8 export is 40 KB), is committed to git and ships inside the APK. So far only a synthetic-trained model exists, so none is committed and the app runs its heuristic classifier.
 
 ### 5.4 Pipeline (`ml/pipeline.py`)
 One command: `synth` (only with `--synthetic`) → `prepare` → coverage check → `baseline` → `train` → `export` → `evaluate` → gates. A stage is skipped when the hash of its inputs, code and config section is unchanged. It exits non-zero when a stage fails, a class has too few windows in a split, or (on real data only) a §3 coverage target is short, the shipped model's test macro F1 is below 0.85, or the shipped model scores below the GBT. `--coverage` stops after the coverage check (the daily check).
@@ -96,6 +96,7 @@ One command: `synth` (only with `--synthetic`) → `prepare` → coverage check 
 - Leave-one-person-out results for each person, plus the mean (GBT and CNN retrained per fold).
 - **End-to-end:** on the longest held-out session, minutes per motion class: labelled, predicted, and predicted after the 5-window majority vote the app's `Smoother` uses.
 - The generated part of `REPORT.md` sits between `<!-- generated:start -->` and `<!-- generated:end -->`. The on-device table below it (latency per accelerator from the HUD, parser accuracy, LLM tokens/s, battery) is filled in by hand and survives regeneration.
+- On-device latency so far (Moto g32, Snapdragon 680; the 40 KB int8 model trained on synthetic data, so only its speed means anything): CPU < 1 ms per window; GPU median 8 ms, p95 12 ms over 67 windows. For a model this small the CPU is faster than the GPU. The app still tries NPU → GPU → CPU by default (CLAUDE.md hard rule 7); the HUD's Force CPU switch compares them. The iQOO numbers and the LLM latency and tokens/s are still open (no LLM model on a test phone yet).
 - A report from synthetic data carries a SYNTHETIC banner.
 
 ## 7. Replay sample

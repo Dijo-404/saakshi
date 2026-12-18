@@ -74,7 +74,7 @@ Shared through the Android share sheet (Nearby Share, WhatsApp, email) as `appli
    - Check that the leaf certificate's public key equals `k`.
    - Parse the leaf's **KeyDescription** extension (OID `1.3.6.1.4.1.11129.2.1.17`): `attestationSecurityLevel` and `keyMintSecurityLevel` are TEE or StrongBox; **RootOfTrust** (tag 704, from `teeEnforced`, else `softwareEnforced`) is present with `deviceLocked = true` and `verifiedBootState = Verified` → else **INVALID (boot state)**; `attestationApplicationId` contains this app's own package name (`in.saakshi.rider`) and a **signing certificate SHA-256** that is one of this install's own signing certs (read at runtime from PackageManager signing info, D41; no build-time pin); the attestation challenge matches the format above (the verifier can't know installId, so only check its length = 32 bytes).
    - Because rider and lender run the same app, its own cert is the rider's cert. Dev builds verify their own passports green. **Consequence:** a lender must install the genuine app (same signing cert as the rider's); a repackaged app trusts only its own re-signed passports. Lenders and riders each verify on their own phones; a check on the rider's own phone proves nothing about the rider and is for demos only.
-   - All pass (VALID, attested now) → store `subject → verified` locally, so later QR-only scans of this subject show green. Nothing else is remembered. The Lender's **Forget trusted keys** clears this set.
+   - All pass (VALID, attested now) → store `subject → verified` locally, so later QR-only scans of this subject show green. No other key is remembered. The Lender's **Forget trusted keys** clears this set.
    - Any failed check → red **INVALID** naming the failed check, and no subject caching.
 6. Show:
    - **Green VALID** (signature OK and key attested now or earlier)
@@ -83,6 +83,7 @@ Shared through the Android share sheet (Nearby Share, WhatsApp, email) as `appli
    - **DEMO DATA** watermark if `p.demo == true`, in every state
 7. Render the summary: weekly income (₹), hours per week, days worked, band with a plain-language meaning, integrity counts, period, issue date, passport id.
 8. Warn if `issuedAt` is older than 30 days: "Issued more than 30 days ago".
+9. Add the check to **Recent checks** (§7).
 
 ## 6. Test vectors (`shared/test-vectors/`)
 Generated once by a separate Gradle task from a committed test-only software EC key (not Keystore), committed as files:
@@ -91,3 +92,10 @@ Generated once by a separate Gradle task from a committed test-only software EC 
 - `wrong-key.qr.txt` (`s` from key B, with `k` and `subject` from key A)
 - `demo.qr.txt`
 Verifier unit tests must return the expected state for each.
+
+## 7. Lender check history
+Every completed check, in any state, adds one row to the `checks` table of the app's encrypted database (`rider/lender/History.kt`). The Check tab lists them under **Recent checks**, newest first.
+- **Stored:** check time, status (VALID, UNVERIFIED, INVALID), reason, passport `id` (cut to 64 characters), `weeklyIncomeMedianPaise`, and `demo`.
+- **Not stored:** the QR text or file, the signature, the public key, `subject`, or any other payload field. An INVALID row has no income, because the figure could be forged.
+- The newest 200 rows are kept. **Delete my data** (rider records) and **Forget trusted keys** leave them; Settings → **Clear check history** deletes them all.
+- A failure to save the row is logged and does not change the verdict shown.

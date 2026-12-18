@@ -55,20 +55,27 @@
 | F12 | **Key attestation** check in the verifier (via the full passport file) | P1 | Verifier shows "Key in secure hardware: yes", with the app identity matched |
 | F13 | Statement PDF import | P2 | Parses `samples/statement.pdf` into 14 pending entries; narration text is never stored |
 | F14 | Consent log (who saw which passport, when) | P2 | Room `consents` table (DB v2); logs QR shown and file shared with an optional "shared with" note; cleared by Delete my data |
-| F15 | Play Integrity verdict | P2 | Needs Play Console setup and a server; skip unless everything else is done |
+| F15 | Play Integrity verdict | P2 | Needs Play Console setup and a server; skip unless everything else is done. Not built |
+| F16 | **Lender check history**: "Recent checks" on the Check tab (time, verdict, passport ID, weekly income, DEMO) | P1 | Built. Newest 200 kept, encrypted; INVALID rows store no income; survives the rider's Delete my data; Settings → Clear check history |
+| F17 | **Fake location tool** in Payout Sim (Tester role, dev and demo builds) | P1 | Built. Acceptance step 8 needs no third-party app or adb; the passport refuses with `MOCK_LOCATION_RECENT` |
+| F18 | **Location-off warning** on the Shift tab | P1 | Built. With the phone's location off, the tab says speed and fake-location checks can't run and offers Turn on location |
+| F19 | **Earnings chart**: net income per IST week for the 13-week passport period | P2 | Built. Demo weeks striped, negative weeks marked, TalkBack summary |
+| F20 | **App lock**: fingerprint or screen lock on open and after 30 s in the background | P2 | Built. Settings → Lock Saakshi; turning it off needs the lock |
 
 ## 4. Success metrics (measured and reported in README and deck)
 
-| Metric | Target |
-|---|---|
-| Activity model macro F1 (held-out sessions) | ≥ 0.85 |
-| Activity model latency per window (int8) | < 10 ms |
-| Notification parse accuracy (sample set) | ≥ 95% |
-| LLM decode speed (phone used) | report the measured number |
-| Passport generation time | < 2 s |
-| Verification time | < 1 s |
-| Spoof attempts blocked in testing | 100% of mock-location runs |
-| Battery drain during a logged shift | ≤ 3% per hour (measured over ≥ 1 h) |
+Status as of 19 Dec. Numbers are from the Moto g32 (README "Measured numbers"); the iQOO numbers are still open.
+
+| Metric | Target | Status |
+|---|---|---|
+| Activity model macro F1 (held-out sessions) | ≥ 0.85 | Not measured: the only model so far is trained on synthetic data |
+| Activity model latency per window (int8) | < 10 ms | Synthetic-trained int8 model (40 KB): CPU < 1 ms; GPU median 8 ms, p95 12 ms |
+| Notification parse accuracy (sample set) | ≥ 95% | Regex path ≥ 29/30 in a JVM unit test; on-device LLM path not measured |
+| LLM decode speed (phone used) | report the measured number | Not measured: no LLM model on a test phone yet |
+| Passport generation time | < 2 s | 156 ms |
+| Verification time | < 1 s | 25–54 ms |
+| Spoof attempts blocked in testing | 100% of mock-location runs | 1 of 1 run blocked: Moto g32, 18 Dec, in-app Fake location with phone location on (MOCK_LOCATION_RECENT). With phone location off no GPS reaches the app, so nothing can be checked (F18 warns) |
+| Battery drain during a logged shift | ≤ 3% per hour (measured over ≥ 1 h) | ≈ 1.4 %/h for Saakshi alone: an Android batterystats estimate over 20 min, screen excluded, indoors. A measured ≥ 1 h drain is still open |
 
 ## 5. Risks and mitigations
 

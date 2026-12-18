@@ -34,7 +34,7 @@ Screen recording plus a phone camera shot. No slides. Shows the product working 
 4. Ask in Tamil: "indha vaaram evvalavu sambadhichen?" The app answers aloud.
 5. Generate the Income Passport. Saakshi on a second phone, in the Lender role, checks the `.saakshi` file and scans the QR, and shows *VALID* with income and band.
 6. Change a digit in the payload of an exported passport file. The verifier says *INVALID*.
-7. Turn on a fake-GPS app. The passport refuses to sign and shows the reason.
+7. Turn on Fake location (Tester role, Settings → Payout Sim; Saakshi chosen as the mock location app). The passport refuses to sign and shows the reason.
 8. Show the telemetry HUD: latency, tokens/s, battery temperature, NPU/GPU vs CPU.
 
 ### 3. Team video: 60–120 s, unlisted YouTube or Drive
@@ -56,6 +56,15 @@ Script in `pitch.md`. All three members on camera. Murugan's story, 20 s of the 
 - [ ] **18 Dec**: passport QR plus verifier VALID/INVALID; mock-GPS block; Payout Sim plus parser v0
 - [ ] **19 Dec**: LLM parser on-device; voice query; HUD; Replay mode; first full demo run; deck draft
 - [ ] **20 Dec**: measurements, release APK, demo video, team video, deck final, **submit by 20:00**
+
+## Status on 19 Dec
+
+- [x] Measurements, partly: Moto g32 classifier latency, passport and verification times, an app-only battery estimate and thermal status (README "Measured numbers")
+- [ ] Measurements still open: the iQOO numbers, a measured battery drain over ≥ 1 h, LLM and speech-to-text numbers (models not on a test phone), F1 on real data
+- [x] Tamil and Hindi strings reviewed by a non-native reviewer (116 fixes)
+- [ ] Native-speaker check of the Tamil and Hindi text
+- [x] Added since the plan: Lender check history, app lock, Fake location tool, location-off warning, earnings chart (`prd.md` F16–F20)
+- [ ] Play Integrity (F15): not built
 
 ## Final submission check (do this together, 20 Dec)
 

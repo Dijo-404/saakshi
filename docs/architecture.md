@@ -15,7 +15,8 @@
 │  PayoutListener (NotificationListenerService)                                           │
 │   └─ PayoutParser: regex fast path → LiteRT-LM (Gemma, JSON) → validate → pending entry │
 │                                                                                         │
-│  EventStore (Room + SQLCipher): segments, GNSS summary, payouts, integrity events      │
+│  EventStore (Room + SQLCipher): segments, GNSS summary, payouts, integrity events,      │
+│   passports, consents; plus the Lender's checks table (D43)                             │
 │                                                                                         │
 │  ScoringEngine (pure Kotlin, deterministic) ──► PassportBuilder ──► KeystoreSigner      │
 │                                                                    (EC P-256, StrongBox │
@@ -31,12 +32,13 @@
 │  CameraX + ML Kit barcode → decode → canonicalise → ECDSA verify                         │
 │  → (full file) attestation chain to Google roots + this app's package + own cert        │
 │  → render VALID / INVALID, income, hours, band, integrity, DEMO watermark               │
+│  → add to Recent checks (checks table, newest 200)                                      │
 └─────────────────────────────────────────────────────────────────────────────────────────┘
 
 Roles (rider/role): RIDER (RIDE), LENDER (VERIFY), TESTER (all, dev and demo builds only).
-Switching role needs the phone's screen lock (BiometricPrompt).
+Switching role needs the phone's screen lock (BiometricPrompt); the optional app lock uses the same prompt.
 Payout Sim (rider/sim, Tester role): posts sample payout notifications from samples/notifications.json
-from the app's own package, flagged with the extra saakshi.sim
+from the app's own package, flagged with the extra saakshi.sim; its Fake location switch feeds a GPS test provider
 ```
 
 ## 2. Decisions (made; change only with a reason recorded here)
@@ -66,6 +68,10 @@ from the app's own package, flagged with the extra saakshi.sim
 | D40 | **Switching role needs the phone's screen lock** (system BiometricPrompt: `BIOMETRIC_STRONG \| DEVICE_CREDENTIAL` on API 30+, device credential on 29). With no screen lock set, switching is refused | A borrowed or unlocked phone can't be flipped into another role without the owner | — |
 | D41 | **The verifier trusts its own signing certificate**: an attestation passes only if its app id is this app's package and its cert digest is one of this install's signing certs (read at runtime from PackageManager). No build-time pin | Rider and lender run the same APK, so the lender's own cert is the rider's cert | — |
 | D42 | **In-app Payout Sim is flagged by a notification extra**: it posts from the app's own package with `saakshi.sim = true` under fictional channel ids. The listener ignores the app's own notifications unless that flag is set and `BuildConfig.TOOLS`; flagged ones get source `in.saakshi.payoutsim` and `demo = true` | No second app to send cross-app notifications; prod can't feed itself payouts | — |
+| D43 | **Lender check history lives apart from rider data**: a `checks` table (DB v3) with time, status, reason, passport ID, weekly income (not for INVALID) and the demo flag, newest 200. Rider **Delete my data** deletes only the rider tables; history has its own **Clear check history** | A lender's record of past checks is not the rider's data, and one person may use both roles on one phone | — |
+| D44 | **Optional app lock** (Settings → Lock Saakshi, any role): BiometricPrompt on open and after > 30 s in the background; turning it off needs the lock; it switches itself off if the phone has no screen lock | Someone else holding the phone shouldn't open the ledger or the passport | Off by default |
+| D45 | **Tester fake-location tool** (`sim/Mock.kt`, dev and demo only; `ACCESS_MOCK_LOCATION` only in those manifests): a GPS test provider at a fixed public coordinate, once Saakshi is the mock location app | The spoof test (acceptance step 8) takes one tap instead of a third-party app or adb | Any mock-location app |
+| D46 | **The Shift tab warns when the phone's location is off**, with a Turn on location button | Without GPS a shift has no speed or fake-location checks, and nothing else tells the rider | — |
 
 ## 3. Components
 
