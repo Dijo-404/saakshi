@@ -58,7 +58,10 @@ class MainActivity : ComponentActivity() {
                     r == null -> Onboarding(graph) {
                         choose(it)
                         graph.prefs.onboarded = true
-                        if (it.can(Perm.RIDE)) graph.prefs.riderReady = true
+                        if (it.can(Perm.RIDE)) {
+                            graph.prefs.riderReady = true
+                            ready = true
+                        }
                     }
                     r.can(Perm.RIDE) && !ready -> Onboarding(graph, fixed = r) {
                         graph.prefs.riderReady = true

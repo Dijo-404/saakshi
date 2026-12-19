@@ -14,14 +14,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,6 +36,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import saakshi.rider.R
+import saakshi.rider.ui.Cta
+import saakshi.rider.ui.Dots
+import saakshi.rider.ui.Ghost
+import saakshi.rider.ui.Link
 import saakshi.rider.ui.openSettings
 
 @SuppressLint("MissingPermission")
@@ -58,12 +58,12 @@ fun SimScreen(onBack: () -> Unit) {
     }
 
     Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        TextButton(onBack) { Text(stringResource(R.string.sim_back)) }
+        Link(onBack) { Text(stringResource(R.string.sim_back)) }
         Text(stringResource(R.string.sim_title), style = MaterialTheme.typography.headlineMedium)
         Text(stringResource(R.string.sim_intro))
         FakeLocation()
         if (!allowed) {
-            Button(
+            Cta(
                 {
                     context.startActivity(
                         Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
@@ -73,10 +73,10 @@ fun SimScreen(onBack: () -> Unit) {
             ) { Text(stringResource(R.string.sim_allow_notifications)) }
             return@Column
         }
-        Button({ send(poster.samples.first { it.id == "n01" }) }, Modifier.fillMaxWidth().height(72.dp)) {
+        Cta({ send(poster.samples.first { it.id == "n01" }) }, Modifier.fillMaxWidth().height(72.dp)) {
             Text(stringResource(R.string.sim_send_sample))
         }
-        OutlinedButton(
+        Ghost(
             {
                 sending = true
                 scope.launch {
@@ -87,7 +87,7 @@ fun SimScreen(onBack: () -> Unit) {
             Modifier.fillMaxWidth(),
             enabled = !sending,
         ) { Text(stringResource(if (sending) R.string.sim_sending else R.string.sim_send_all)) }
-        HorizontalDivider()
+        Dots()
         LazyColumn {
             items(poster.samples, key = { it.id }) { s ->
                 Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -96,7 +96,7 @@ fun SimScreen(onBack: () -> Unit) {
                         Text(s.title, fontWeight = FontWeight.Bold)
                         Text(s.text, style = MaterialTheme.typography.bodySmall)
                     }
-                    TextButton({ send(s) }) { Text(stringResource(R.string.sim_send)) }
+                    Link({ send(s) }) { Text(stringResource(R.string.sim_send)) }
                 }
             }
         }
@@ -108,7 +108,7 @@ private fun FakeLocation() {
     val context = LocalContext.current
     val on by Mock.on.collectAsStateWithLifecycle()
     var blocked by remember { mutableStateOf(false) }
-    Card(Modifier.fillMaxWidth()) {
+    OutlinedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(
                 Modifier.fillMaxWidth().toggleable(on, role = Role.Switch) { want ->
@@ -122,7 +122,7 @@ private fun FakeLocation() {
             Text(stringResource(if (on) R.string.sim_mock_on else R.string.sim_mock_why), style = MaterialTheme.typography.bodySmall)
             if (blocked && !on) {
                 Text(stringResource(R.string.sim_mock_setup), color = MaterialTheme.colorScheme.error)
-                TextButton({ context.openSettings(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS) }) {
+                Link({ context.openSettings(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS) }) {
                     Text(stringResource(R.string.sim_mock_open))
                 }
             }

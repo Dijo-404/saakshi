@@ -6,8 +6,10 @@ import android.text.format.DateUtils
 import android.view.WindowManager
 import androidx.activity.compose.LocalActivity
 import androidx.annotation.StringRes
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -20,15 +22,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -39,15 +37,19 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -56,10 +58,18 @@ import saakshi.rider.R
 import saakshi.rider.data.ConsentRow
 import saakshi.rider.data.PassportRow
 import saakshi.rider.earnings.rupees
+import saakshi.rider.ui.Cta
+import saakshi.rider.ui.Dots
+import saakshi.rider.ui.Flip
+import saakshi.rider.ui.Ghost
+import saakshi.rider.ui.Link
+import saakshi.rider.ui.Mark
+import saakshi.rider.ui.Round
+import saakshi.rider.ui.Tilt
+import saakshi.rider.ui.tokens
 import saakshi.shared.passport.Payload
 import saakshi.shared.scoring.Band
 import saakshi.shared.scoring.Refusal
-import java.io.File
 
 @StringRes
 private fun reasonText(reason: Refusal) = when (reason) {
@@ -79,7 +89,7 @@ fun PassportScreen(graph: Graph) {
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Button(
+        Cta(
             {
                 busy = true
                 scope.launch {
@@ -96,6 +106,7 @@ fun PassportScreen(graph: Graph) {
             is Issue.Issued -> Issued(graph, it)
             null -> Text(stringResource(if (result == null) R.string.passport_intro else R.string.passport_failed))
         }
+        Dots()
         Text(stringResource(R.string.passport_consents), style = MaterialTheme.typography.titleMedium)
         if (consents.isEmpty()) Text(stringResource(R.string.passport_consents_empty))
         consents.forEach { Consent(it) }
@@ -104,7 +115,7 @@ fun PassportScreen(graph: Graph) {
 
 @Composable
 private fun Refused(reason: Refusal) {
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
+    OutlinedCard(border = BorderStroke(1.dp, MaterialTheme.colorScheme.error)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.passport_refused), style = MaterialTheme.typography.titleMedium)
             Text(stringResource(reasonText(reason)))
@@ -129,7 +140,7 @@ private fun Issued(graph: Graph, issued: Issue.Issued) {
             stringResource(R.string.passport_demo),
             Modifier
                 .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.secondary, RoundedCornerShape(8.dp))
+                .background(MaterialTheme.colorScheme.secondary, Round)
                 .padding(8.dp),
             color = MaterialTheme.colorScheme.onSecondary,
             style = MaterialTheme.typography.titleLarge,
@@ -141,28 +152,58 @@ private fun Issued(graph: Graph, issued: Issue.Issued) {
         LaunchedEffect(issued.row.id) {
             graph.store.addConsent(ConsentRow(passportId = issued.row.id, action = ConsentRow.SHOWN_QR, time = System.currentTimeMillis()))
         }
-        Image(
-            bitmap.asImageBitmap(),
-            stringResource(R.string.passport_qr),
-            Modifier.fillMaxWidth().aspectRatio(1f),
-            filterQuality = FilterQuality.None,
-        )
-    } else {
-        Text(stringResource(R.string.passport_too_long))
     }
-    Text(p.id, style = MaterialTheme.typography.titleMedium)
-    Fact(R.string.passport_weeks, p.summary.weeksCovered.toString())
-    Fact(R.string.passport_weekly_income, rupees(p.summary.weeklyIncomeMedianPaise))
-    Fact(R.string.passport_weekly_hours, active(p.summary.weeklyActiveMinMedian))
-    Fact(
-        R.string.passport_per_hour,
-        if (rated(p.summary)) rupees(p.summary.earningsPerActiveHourPaise) else stringResource(R.string.passport_per_hour_none),
+    val t = tokens
+    val face = Modifier.border(1.dp, t.rule, OUTER).padding(4.dp).border(1.dp, t.rule, INNER).clip(INNER).background(t.canvas)
+    Tilt(Modifier.fillMaxWidth()) {
+        Flip(
+            stringResource(R.string.passport_flip_details),
+            stringResource(R.string.passport_flip_qr),
+            Modifier.fillMaxWidth(),
+            back = {
+                Column(
+                    face.fillMaxSize().padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
+                ) {
+                    CardHeader(p.demo)
+                    Text(p.id, style = MaterialTheme.typography.titleMedium)
+                    Fact(R.string.passport_weeks, p.summary.weeksCovered.toString())
+                    Fact(R.string.passport_weekly_income, rupees(p.summary.weeklyIncomeMedianPaise))
+                    Fact(R.string.passport_weekly_hours, active(p.summary.weeklyActiveMinMedian))
+                    Fact(
+                        R.string.passport_per_hour,
+                        if (rated(p.summary)) rupees(p.summary.earningsPerActiveHourPaise) else stringResource(R.string.passport_per_hour_none),
+                    )
+                    Fact(R.string.passport_days, p.summary.daysWorkedTotal.toString())
+                    Fact(R.string.passport_band, p.summary.stabilityBand.name)
+                }
+            },
+        ) {
+            Column(face.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                CardHeader(p.demo)
+                if (bitmap != null) {
+                    Image(
+                        bitmap.asImageBitmap(),
+                        stringResource(R.string.passport_qr),
+                        Modifier.fillMaxWidth().aspectRatio(1f).clip(Round).background(Color.White).padding(8.dp),
+                        filterQuality = FilterQuality.None,
+                    )
+                } else {
+                    Text(stringResource(R.string.passport_too_long))
+                }
+                Text(p.id, style = MaterialTheme.typography.bodySmall)
+            }
+        }
+    }
+    Text(
+        stringResource(R.string.passport_flip_hint),
+        Modifier.fillMaxWidth(),
+        style = MaterialTheme.typography.bodySmall,
+        textAlign = TextAlign.Center,
     )
-    Fact(R.string.passport_days, p.summary.daysWorkedTotal.toString())
-    Fact(R.string.passport_band, p.summary.stabilityBand.name)
     Explanation(p, ai)
     Text(stringResource(R.string.passport_generated_in, issued.ms), style = MaterialTheme.typography.bodySmall)
-    OutlinedButton({ asking = true }, Modifier.fillMaxWidth()) {
+    Ghost({ asking = true }, Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.passport_share))
     }
     if (asking) {
@@ -178,7 +219,7 @@ private fun Issued(graph: Graph, issued: Issue.Issued) {
                 )
             },
             confirmButton = {
-                TextButton({
+                Link({
                     asking = false
                     scope.launch {
                         val row = ConsentRow(
@@ -192,14 +233,25 @@ private fun Issued(graph: Graph, issued: Issue.Issued) {
                     }
                 }) { Text(stringResource(R.string.passport_share)) }
             },
-            dismissButton = { TextButton({ asking = false }) { Text(stringResource(R.string.passport_share_cancel)) } },
+            dismissButton = { Link({ asking = false }) { Text(stringResource(R.string.passport_share_cancel)) } },
         )
+    }
+}
+
+private val OUTER = RoundedCornerShape(24.dp)
+private val INNER = RoundedCornerShape(20.dp)
+
+@Composable
+private fun CardHeader(demo: Boolean) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(R.string.passport_card), Modifier.weight(1f), color = tokens.contrast, fontWeight = FontWeight.Bold)
+        if (demo) Mark(stringResource(R.string.shift_demo))
     }
 }
 
 @Composable
 private fun Explanation(p: Payload, ai: String?) {
-    Card {
+    OutlinedCard {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(ai ?: standard(p))
             Text(

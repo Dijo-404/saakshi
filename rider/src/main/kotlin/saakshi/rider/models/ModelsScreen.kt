@@ -13,14 +13,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -38,6 +35,9 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import saakshi.rider.R
+import saakshi.rider.ui.Cta
+import saakshi.rider.ui.Ghost
+import saakshi.rider.ui.Link
 
 private sealed interface Status {
     data class Copying(val done: Long, val total: Long) : Status
@@ -90,7 +90,7 @@ fun ModelsScreen(onBack: () -> Unit) {
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        TextButton(onBack) { Text(stringResource(R.string.models_back)) }
+        Link(onBack) { Text(stringResource(R.string.models_back)) }
         Text(stringResource(R.string.models_title), style = MaterialTheme.typography.headlineSmall)
         Text(stringResource(R.string.models_intro))
 
@@ -103,13 +103,13 @@ fun ModelsScreen(onBack: () -> Unit) {
                 Text(stringResource(t.label), Modifier.padding(start = 8.dp))
             }
         }
-        Button({ pick.launch(null) }, Modifier.fillMaxWidth(), enabled = job == null) { Text(stringResource(R.string.models_load)) }
+        Cta({ pick.launch(null) }, Modifier.fillMaxWidth(), enabled = job == null) { Text(stringResource(R.string.models_load)) }
 
         when (val s = status) {
             is Status.Copying -> {
                 LinearProgressIndicator({ if (s.total > 0) s.done.toFloat() / s.total else 0f }, Modifier.fillMaxWidth())
                 Text(stringResource(R.string.models_copying, size(s.done), size(s.total)))
-                OutlinedButton({ job?.cancel() }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.models_cancel)) }
+                Ghost({ job?.cancel() }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.models_cancel)) }
             }
             Status.Done -> Text(stringResource(R.string.models_done))
             Status.Missing -> Text(stringResource(R.string.models_missing), color = MaterialTheme.colorScheme.error)
@@ -128,7 +128,7 @@ fun ModelsScreen(onBack: () -> Unit) {
             files.forEach { f ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("${f.name} · ${size(f.length())}", Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
-                    TextButton({ f.delete(); version++ }, enabled = job == null) { Text(stringResource(R.string.models_delete)) }
+                    Link({ f.delete(); version++ }, enabled = job == null) { Text(stringResource(R.string.models_delete)) }
                 }
             }
         }

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_demo_build">टेस्ट बिल्ड · नमूना डेटा पर DEMO लिखा होता है</string>
+    <string name="passport_card">इनकम पासपोर्ट</string>
+    <string name="passport_flip_details">विवरण दिखाएँ</string>
+    <string name="passport_flip_qr">QR कोड दिखाएँ</string>
+    <string name="passport_flip_hint">कार्ड पलटने के लिए उसे छुएँ</string>
+</resources>

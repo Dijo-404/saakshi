@@ -1,10 +1,10 @@
 package saakshi.rider.lender
 
-import saakshi.rider.BuildConfig
-import saakshi.rider.R
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,13 +13,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
@@ -32,18 +30,25 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import saakshi.rider.BuildConfig
+import saakshi.rider.R
+import saakshi.rider.ui.Card
+import saakshi.rider.ui.Cta
+import saakshi.rider.ui.Ghost
+import saakshi.rider.ui.Unfold
 import saakshi.shared.passport.Payload
 import saakshi.shared.passport.Reason
 import saakshi.shared.passport.Status
 
-private val Green = Color(0xFF1F6F4A)
-private val Yellow = Color(0xFFE0A526)
-val Red = Color(0xFFB3261E)
+private val Green = Color(0xFF13862E)
+private val Yellow = Color(0xFFFBCA00)
+val Red = Color(0xFFC4271B)
 
 @Composable
 fun Result(outcome: Outcome?, onDone: () -> Unit) {
@@ -58,13 +63,13 @@ fun Result(outcome: Outcome?, onDone: () -> Unit) {
                 return@Column
             }
             val verdict = outcome.verdict
-            Banner(verdict.status, verdict.reason)
+            Unfold(Modifier.fillMaxWidth()) { Banner(verdict.status, verdict.reason) }
             if (verdict.stale) Text(stringResource(R.string.lender_stale), color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
             if (verdict.status == Status.UNVERIFIED) Text(stringResource(R.string.lender_unverified_key), fontWeight = FontWeight.Bold)
             if (verdict.status != Status.INVALID) verdict.payload?.let { Summary(it) }
             Text(stringResource(R.string.lender_verified_in, outcome.ms), style = MaterialTheme.typography.bodySmall)
             SavePdf(outcome)
-            Button(onDone, Modifier.fillMaxWidth()) { Text(stringResource(R.string.lender_check_another)) }
+            Cta(onDone, Modifier.fillMaxWidth()) { Text(stringResource(R.string.lender_check_another)) }
         }
         if (outcome?.verdict?.demo == true) {
             Text(
@@ -80,16 +85,25 @@ fun Result(outcome: Outcome?, onDone: () -> Unit) {
 
 @Composable
 private fun Banner(status: Status, reason: Reason?) {
-    Surface(color = tint(status), contentColor = Color.White, shape = MaterialTheme.shapes.large) {
-        Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                stringResource(headline(status)),
-                fontSize = if (status == Status.UNVERIFIED) 28.sp else 44.sp,
-                fontWeight = FontWeight.Black,
-                textAlign = TextAlign.Center,
-            )
-            Text(stringResource(detail(status, reason)), textAlign = TextAlign.Center)
-        }
+    val ink = if (status == Status.UNVERIFIED) Color.Black else Color.White
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .border(1.dp, tint(status), Card)
+            .padding(4.dp)
+            .background(tint(status), RoundedCornerShape(14.dp))
+            .padding(20.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(
+            stringResource(headline(status)),
+            color = ink,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+            textDecoration = TextDecoration.Underline,
+        )
+        Text(stringResource(detail(status, reason)), color = ink, textAlign = TextAlign.Center)
     }
 }
 
@@ -124,7 +138,7 @@ private fun SavePdf(outcome: Outcome) {
             Toast.makeText(context, if (saved) R.string.lender_pdf_saved else R.string.lender_pdf_failed, Toast.LENGTH_SHORT).show()
         }
     }
-    OutlinedButton({ save.launch(fileName(outcome.verdict, outcome.at)) }, Modifier.fillMaxWidth()) {
+    Ghost({ save.launch(fileName(outcome.verdict, outcome.at)) }, Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.lender_pdf_save))
     }
 }

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_demo_build">சோதனைப் பதிப்பு · மாதிரித் தரவில் DEMO எனக் குறிக்கப்படும்</string>
+    <string name="passport_card">வருமான பாஸ்போர்ட்</string>
+    <string name="passport_flip_details">விவரங்களைக் காட்டு</string>
+    <string name="passport_flip_qr">QR குறியீட்டைக் காட்டு</string>
+    <string name="passport_flip_hint">கார்டைத் திருப்ப அதைத் தொடவும்</string>
+</resources>

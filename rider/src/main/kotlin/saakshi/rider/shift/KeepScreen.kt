@@ -11,16 +11,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import saakshi.rider.R
+import saakshi.rider.ui.Cta
+import saakshi.rider.ui.Link
 import saakshi.rider.ui.openSettings
 
 private val OEMS = listOf(
@@ -38,10 +38,10 @@ fun KeepScreen(onBack: () -> Unit) {
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        TextButton(onBack) { Text(stringResource(R.string.keep_back)) }
+        Link(onBack) { Text(stringResource(R.string.keep_back)) }
         Text(stringResource(R.string.keep_title), style = MaterialTheme.typography.headlineSmall)
         Text(stringResource(R.string.keep_intro))
-        Button(
+        Cta(
             {
                 val ask = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.fromParts("package", context.packageName, null))
                 try {

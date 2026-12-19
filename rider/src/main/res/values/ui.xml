@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_demo_build">Test build · sample data is marked DEMO</string>
+    <string name="passport_card">Income Passport</string>
+    <string name="passport_flip_details">Show details</string>
+    <string name="passport_flip_qr">Show QR code</string>
+    <string name="passport_flip_hint">Tap the card to turn it over</string>
+</resources>

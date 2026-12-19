@@ -13,9 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,6 +32,8 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.launch
 import saakshi.rider.R
+import saakshi.rider.ui.Cta
+import saakshi.rider.ui.Ghost
 
 @Composable
 fun LenderScreen(check: Check, shared: String?, onShared: () -> Unit) {
@@ -76,8 +76,8 @@ private fun Home(check: Check, onScan: () -> Unit, onInput: (String) -> Unit) {
     ) {
         Text(stringResource(R.string.lender_title), style = MaterialTheme.typography.headlineMedium)
         Text(stringResource(R.string.lender_intro))
-        Button(onScan, Modifier.fillMaxWidth().height(72.dp)) { Text(stringResource(R.string.lender_scan_qr)) }
-        OutlinedButton({ open.launch(arrayOf("*/*")) }, Modifier.fillMaxWidth()) {
+        Cta(onScan, Modifier.fillMaxWidth().height(72.dp)) { Text(stringResource(R.string.lender_scan_qr)) }
+        Ghost({ open.launch(arrayOf("*/*")) }, Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.lender_open_file))
         }
         OutlinedTextField(
@@ -88,7 +88,7 @@ private fun Home(check: Check, onScan: () -> Unit, onInput: (String) -> Unit) {
             minLines = 3,
             maxLines = 6,
         )
-        OutlinedButton({ onInput(paste) }, Modifier.fillMaxWidth(), enabled = paste.isNotBlank()) {
+        Ghost({ onInput(paste) }, Modifier.fillMaxWidth(), enabled = paste.isNotBlank()) {
             Text(stringResource(R.string.lender_verify))
         }
         History(check)
@@ -116,7 +116,7 @@ private fun Scan(onCode: (String) -> Unit) {
     Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Text(stringResource(R.string.lender_camera_why))
         if (denied) Text(stringResource(R.string.lender_camera_denied), color = MaterialTheme.colorScheme.error)
-        Button({ ask.launch(Manifest.permission.CAMERA) }, Modifier.fillMaxWidth()) {
+        Cta({ ask.launch(Manifest.permission.CAMERA) }, Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.lender_allow_camera))
         }
     }

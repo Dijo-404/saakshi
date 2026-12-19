@@ -16,14 +16,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,6 +30,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import saakshi.rider.ui.Round
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -51,12 +49,16 @@ import saakshi.rider.models.ModelsScreen
 import saakshi.rider.role.Lock
 import saakshi.rider.role.NoLock
 import saakshi.rider.role.Perm
+import saakshi.rider.role.Role as AppRole
 import saakshi.rider.role.RolePicker
 import saakshi.rider.shift.KeepScreen
 import saakshi.rider.shift.ShiftService
 import saakshi.rider.sim.SimScreen
 import saakshi.rider.telemetry.Telemetry
-import saakshi.rider.role.Role as AppRole
+import saakshi.rider.ui.Cta
+import saakshi.rider.ui.Dots
+import saakshi.rider.ui.Ghost
+import saakshi.rider.ui.Link
 
 private enum class Sub { LOGGER, KEEP, MODELS, SIM }
 
@@ -92,26 +94,26 @@ private fun Main(graph: Graph, role: AppRole, onRole: (AppRole) -> Unit, check: 
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Languages(graph)
-        HorizontalDivider()
+        Dots()
         Roles(role, onRole)
         AppLock(graph)
-        HorizontalDivider()
+        Dots()
         if (role.can(Perm.SIMULATE)) {
-            OutlinedButton({ open(Sub.SIM) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.sim_title)) }
+            Ghost({ open(Sub.SIM) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.sim_title)) }
         }
         if (BuildConfig.TOOLS && role.can(Perm.RIDE)) {
             Demo(graph)
-            HorizontalDivider()
+            Dots()
             Tools()
-            HorizontalDivider()
+            Dots()
         }
         if (role.can(Perm.RIDE)) {
             if (BuildConfig.LOGGER) {
-                OutlinedButton({ open(Sub.LOGGER) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.settings_logger)) }
+                Ghost({ open(Sub.LOGGER) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.settings_logger)) }
             }
-            OutlinedButton({ open(Sub.MODELS) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.settings_models)) }
-            OutlinedButton({ open(Sub.KEEP) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.settings_keep)) }
-            HorizontalDivider()
+            Ghost({ open(Sub.MODELS) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.settings_models)) }
+            Ghost({ open(Sub.KEEP) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.settings_keep)) }
+            Dots()
             Delete(graph)
         }
         if (role.can(Perm.VERIFY)) {
@@ -126,7 +128,7 @@ private fun Roles(role: AppRole, onRole: (AppRole) -> Unit) {
     var picking by remember { mutableStateOf(false) }
     Text(stringResource(R.string.role_section), style = MaterialTheme.typography.titleMedium)
     Text(stringResource(R.string.role_current, stringResource(role.label)))
-    OutlinedButton({ picking = true }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.role_switch)) }
+    Ghost({ picking = true }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.role_switch)) }
     if (picking) RolePicker(role, onRole) { picking = false }
 }
 
@@ -151,7 +153,7 @@ private fun AppLock(graph: Graph) {
 @Composable
 private fun Forget(check: Check) {
     var done by remember { mutableStateOf(false) }
-    OutlinedButton({ check.forget(); done = true }, Modifier.fillMaxWidth(), enabled = !done) {
+    Ghost({ check.forget(); done = true }, Modifier.fillMaxWidth(), enabled = !done) {
         Text(stringResource(R.string.lender_forget))
     }
     Text(stringResource(R.string.lender_forget_note), style = MaterialTheme.typography.bodySmall)
@@ -162,7 +164,7 @@ private fun ClearHistory(check: Check) {
     val scope = rememberCoroutineScope()
     var asking by remember { mutableStateOf(false) }
     var done by remember { mutableStateOf(false) }
-    OutlinedButton({ asking = true }, Modifier.fillMaxWidth(), enabled = !done) {
+    Ghost({ asking = true }, Modifier.fillMaxWidth(), enabled = !done) {
         Text(stringResource(R.string.history_clear))
     }
     Text(stringResource(if (done) R.string.history_cleared else R.string.history_note), style = MaterialTheme.typography.bodySmall)
@@ -172,7 +174,7 @@ private fun ClearHistory(check: Check) {
             title = { Text(stringResource(R.string.history_clear)) },
             text = { Text(stringResource(R.string.history_clear_confirm)) },
             confirmButton = {
-                TextButton({
+                Link({
                     asking = false
                     scope.launch {
                         check.clearHistory()
@@ -180,7 +182,7 @@ private fun ClearHistory(check: Check) {
                     }
                 }) { Text(stringResource(R.string.history_clear_yes), color = MaterialTheme.colorScheme.error) }
             },
-            dismissButton = { TextButton({ asking = false }) { Text(stringResource(R.string.settings_cancel)) } },
+            dismissButton = { Link({ asking = false }) { Text(stringResource(R.string.settings_cancel)) } },
         )
     }
 }
@@ -214,14 +216,14 @@ private fun Demo(graph: Graph) {
 
     Text(stringResource(R.string.settings_demo), style = MaterialTheme.typography.titleMedium)
     Text(stringResource(R.string.settings_demo_note), style = MaterialTheme.typography.bodySmall)
-    Button({ graph.replay.start(20) }, Modifier.fillMaxWidth(), enabled = !replay.running) {
+    Cta({ graph.replay.start(20) }, Modifier.fillMaxWidth(), enabled = !replay.running) {
         Text(stringResource(R.string.settings_replay))
     }
     if (replay.running) {
         LinearProgressIndicator({ replay.percent / 100f }, Modifier.fillMaxWidth())
         Text(stringResource(R.string.settings_replay_progress, replay.percent))
     }
-    OutlinedButton(
+    Ghost(
         {
             loading = true
             scope.launch {
@@ -269,6 +271,7 @@ private fun Delete(graph: Graph) {
         { asking = true },
         Modifier.fillMaxWidth(),
         enabled = !busy,
+        shape = Round,
         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
     ) { Text(stringResource(R.string.settings_delete)) }
     if (busy) Text(stringResource(R.string.settings_delete_busy), style = MaterialTheme.typography.bodySmall)
@@ -279,7 +282,7 @@ private fun Delete(graph: Graph) {
             title = { Text(stringResource(R.string.settings_delete)) },
             text = { Text(stringResource(R.string.settings_delete_confirm)) },
             confirmButton = {
-                TextButton({
+                Link({
                     asking = false
                     scope.launch {
                         withContext(Dispatchers.IO) {
@@ -295,7 +298,7 @@ private fun Delete(graph: Graph) {
                     }
                 }) { Text(stringResource(R.string.settings_delete_yes), color = MaterialTheme.colorScheme.error) }
             },
-            dismissButton = { TextButton({ asking = false }) { Text(stringResource(R.string.settings_cancel)) } },
+            dismissButton = { Link({ asking = false }) { Text(stringResource(R.string.settings_cancel)) } },
         )
     }
 }

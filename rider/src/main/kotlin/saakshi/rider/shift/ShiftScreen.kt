@@ -10,6 +10,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
 import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,13 +22,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -56,6 +54,12 @@ import kotlinx.coroutines.flow.flowOn
 import saakshi.rider.Graph
 import saakshi.rider.R
 import saakshi.rider.data.SegmentRow
+import saakshi.rider.ui.Cta
+import saakshi.rider.ui.Frame
+import saakshi.rider.ui.Ghost
+import saakshi.rider.ui.Link
+import saakshi.rider.ui.Mark
+import saakshi.rider.ui.Round
 import saakshi.rider.ui.openSettings
 import saakshi.shared.model.SegmentKind
 import saakshi.shared.shift.Motion
@@ -138,20 +142,22 @@ private fun Shift(graph: Graph, onKeep: () -> Unit) {
             when {
                 running -> {
                     val minutes = ((now - shiftStart) / 60_000).coerceAtLeast(0)
-                    Text(stringResource(R.string.shift_duration, minutes / 60, minutes % 60), style = MaterialTheme.typography.headlineSmall)
-                    motion?.let { Text(stringResource(R.string.shift_motion, stringResource(motionLabel(it)))) }
+                    Frame(Modifier.fillMaxWidth(), double = true, fill = MaterialTheme.colorScheme.surfaceVariant) {
+                        Text(stringResource(R.string.shift_duration, minutes / 60, minutes % 60), style = MaterialTheme.typography.headlineSmall)
+                        motion?.let { Text(stringResource(R.string.shift_motion, stringResource(motionLabel(it)))) }
+                    }
                     Spacer(Modifier.height(8.dp))
-                    Button({ ShiftService.stop(context) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.shift_stop)) }
+                    Cta({ ShiftService.stop(context) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.shift_stop)) }
                 }
                 killed -> {
                     Text(stringResource(R.string.shift_killed), style = MaterialTheme.typography.titleMedium)
                     Text(stringResource(R.string.shift_killed_note))
                     Spacer(Modifier.height(8.dp))
-                    Button(begin, Modifier.fillMaxWidth()) { Text(stringResource(R.string.shift_resume)) }
-                    OutlinedButton({ ShiftService.stop(context) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.shift_stop)) }
+                    Cta(begin, Modifier.fillMaxWidth()) { Text(stringResource(R.string.shift_resume)) }
+                    Ghost({ ShiftService.stop(context) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.shift_stop)) }
                 }
                 else -> {
-                    Button(begin, Modifier.fillMaxWidth()) { Text(stringResource(R.string.shift_start)) }
+                    Cta(begin, Modifier.fillMaxWidth()) { Text(stringResource(R.string.shift_start)) }
                     if (!located(context)) Text(stringResource(R.string.shift_why_location))
                     if (needsNotify(context)) Text(stringResource(R.string.shift_why_notify))
                     if (denied) Text(stringResource(R.string.shift_denied), color = MaterialTheme.colorScheme.error)
@@ -159,11 +165,11 @@ private fun Shift(graph: Graph, onKeep: () -> Unit) {
             }
             if (!gpsOn) {
                 Text(stringResource(R.string.shift_gps_off), color = MaterialTheme.colorScheme.error)
-                OutlinedButton({ context.openSettings(Settings.ACTION_LOCATION_SOURCE_SETTINGS) }, Modifier.fillMaxWidth()) {
+                Ghost({ context.openSettings(Settings.ACTION_LOCATION_SOURCE_SETTINGS) }, Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.shift_gps_turn_on))
                 }
             }
-            TextButton(onKeep) { Text(stringResource(R.string.keep_title)) }
+            Link(onKeep) { Text(stringResource(R.string.keep_title)) }
         }
         item {
             val active = segments.filter { !it.provisional && it.kind != SegmentKind.OFF_SHIFT.name }
@@ -181,7 +187,7 @@ private fun Shift(graph: Graph, onKeep: () -> Unit) {
 private fun Timeline(entries: List<Entry>) {
     if (entries.isEmpty()) return
     val from = entries.first().start
-    Row(Modifier.fillMaxWidth().height(24.dp).clip(RoundedCornerShape(4.dp))) {
+    Row(Modifier.fillMaxWidth().height(24.dp).border(1.dp, MaterialTheme.colorScheme.outline, Round).padding(2.dp).clip(RoundedCornerShape(11.dp))) {
         var cursor = from
         entries.forEach { e ->
             if (e.start > cursor) Spacer(Modifier.weight((e.start - cursor).toFloat()))
@@ -195,12 +201,12 @@ private fun Timeline(entries: List<Entry>) {
 @Composable
 private fun Line(e: Entry) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Box(Modifier.size(12.dp).background(color(e)))
+        Box(Modifier.size(12.dp).background(color(e), CircleShape))
         val minutes = (e.end - e.start) / 60_000
         Text("${CLOCK.format(Instant.ofEpochMilli(e.start))}–${CLOCK.format(Instant.ofEpochMilli(e.end))}")
         Text(stringResource(label(e)), Modifier.weight(1f))
         Text(stringResource(R.string.shift_minutes, minutes))
-        if (e is Seg && e.row.demo) AssistChip({}, { Text(stringResource(R.string.shift_demo)) })
+        if (e is Seg && e.row.demo) Mark(stringResource(R.string.shift_demo))
     }
 }
 
@@ -212,7 +218,7 @@ private fun color(e: Entry): Color {
         SegmentKind.RIDING -> c.primary
         SegmentKind.DROP_OFF -> c.tertiary
         SegmentKind.WAITING -> if (e.row.provisional) c.secondary.copy(alpha = 0.5f) else c.secondary
-        SegmentKind.OFF_SHIFT -> c.outlineVariant
+        SegmentKind.OFF_SHIFT -> c.surfaceVariant
     }
 }
 

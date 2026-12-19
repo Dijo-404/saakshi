@@ -5,9 +5,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -19,13 +18,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import saakshi.rider.R
 import saakshi.rider.telemetry.Telemetry
+import saakshi.rider.ui.Ghost
 import saakshi.shared.earnings.RegexParser
-import java.io.File
 
 private suspend fun evaluate(context: Context, llm: Llm): Pair<Score, File> = withContext(Dispatchers.IO) {
     var llmReady = true
@@ -53,10 +53,10 @@ fun EvalCard(llm: Llm) {
     var running by remember { mutableStateOf(false) }
     var result by remember { mutableStateOf<Pair<Score, File>?>(null) }
 
-    Card(Modifier.fillMaxWidth()) {
+    OutlinedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.earnings_eval_title), style = MaterialTheme.typography.titleMedium)
-            OutlinedButton(
+            Ghost(
                 {
                     running = true
                     scope.launch {

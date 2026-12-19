@@ -23,11 +23,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -51,18 +50,19 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import java.util.Locale
+import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.concurrent.thread
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import saakshi.rider.Graph
 import saakshi.rider.R
 import saakshi.rider.earnings.rupees
+import saakshi.rider.ui.Cta
 import saakshi.shared.scoring.Refusal
 import saakshi.shared.voice.Intent
 import saakshi.shared.voice.Intents
-import java.util.Locale
-import java.util.concurrent.atomic.AtomicBoolean
-import kotlin.concurrent.thread
 
 private val LANGS = listOf("en" to R.string.settings_lang_en, "ta" to R.string.settings_lang_ta, "hi" to R.string.settings_lang_hi)
 
@@ -165,7 +165,7 @@ fun VoiceScreen(graph: Graph) {
                 micLabel,
                 Modifier.padding(16.dp),
                 color = ink,
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleLarge,
                 textAlign = TextAlign.Center,
             )
         }
@@ -179,7 +179,7 @@ fun VoiceScreen(graph: Graph) {
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
             keyboardActions = KeyboardActions(onSend = { if (typed.isNotBlank() && mic == Mic.IDLE) ask(typed.trim()) }),
         )
-        Button({ ask(typed.trim()) }, Modifier.fillMaxWidth(), enabled = typed.isNotBlank() && mic == Mic.IDLE) {
+        Cta({ ask(typed.trim()) }, Modifier.fillMaxWidth(), enabled = typed.isNotBlank() && mic == Mic.IDLE) {
             Text(stringResource(R.string.voice_ask))
         }
 
@@ -190,14 +190,14 @@ fun VoiceScreen(graph: Graph) {
 
 @Composable
 private fun Notice(text: String) {
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
+    OutlinedCard(colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
         Text(text, Modifier.padding(16.dp))
     }
 }
 
 @Composable
 private fun Answer(reply: Reply) {
-    Card(Modifier.fillMaxWidth()) {
+    OutlinedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.voice_you_asked, reply.question), style = MaterialTheme.typography.bodyMedium)
             reply.intent?.let { Text(stringResource(R.string.voice_understood, stringResource(intentLabel(it))), style = MaterialTheme.typography.bodyMedium) }

@@ -20,19 +20,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -51,24 +47,29 @@ import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import java.time.Instant
+import java.time.format.DateTimeFormatter
+import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import saakshi.rider.ui.openSettings
 import saakshi.rider.BuildConfig
 import saakshi.rider.Graph
 import saakshi.rider.R
 import saakshi.rider.data.PayoutRow
+import saakshi.rider.ui.Cta
+import saakshi.rider.ui.Ghost
+import saakshi.rider.ui.Link
+import saakshi.rider.ui.Mark
+import saakshi.rider.ui.openSettings
+import saakshi.rider.ui.tokens
 import saakshi.shared.earnings.Statement
 import saakshi.shared.earnings.StatementEntry
 import saakshi.shared.model.PayoutKind
 import saakshi.shared.time.Ist
-import java.time.Instant
-import java.time.format.DateTimeFormatter
-import java.util.UUID
 
 private val TIME = DateTimeFormatter.ofPattern("d MMM, HH:mm").withZone(Ist.ZONE)
 internal val DAY = DateTimeFormatter.ofPattern("d MMM")
@@ -117,7 +118,7 @@ fun EarningsScreen(graph: Graph) {
         item { Sources(graph.prefs) }
         if (BuildConfig.LOGGER) item { EvalCard(graph.llm) }
         item {
-            OutlinedButton({ pick.launch(arrayOf("application/pdf")) }, Modifier.fillMaxWidth(), enabled = !reading) {
+            Ghost({ pick.launch(arrayOf("application/pdf")) }, Modifier.fillMaxWidth(), enabled = !reading) {
                 Text(stringResource(if (reading) R.string.earnings_import_reading else R.string.earnings_import))
             }
         }
@@ -130,7 +131,7 @@ fun EarningsScreen(graph: Graph) {
                 FilledTonalButton({ setStatus(row, PayoutRow.CONFIRMED) }) {
                     Text("✓", Modifier.semantics { contentDescription = confirm })
                 }
-                TextButton({ setStatus(row, PayoutRow.REJECTED) }) {
+                Link({ setStatus(row, PayoutRow.REJECTED) }) {
                     Text("✗", Modifier.semantics { contentDescription = reject })
                 }
             }
@@ -138,7 +139,7 @@ fun EarningsScreen(graph: Graph) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.earnings_ledger), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
-                OutlinedButton({ adding = true }) { Text(stringResource(R.string.earnings_add_manual)) }
+                Ghost({ adding = true }) { Text(stringResource(R.string.earnings_add_manual)) }
             }
         }
         if (ledger.isEmpty()) item { Text(stringResource(R.string.earnings_ledger_empty)) } else item { Chart(chart) }
@@ -169,7 +170,7 @@ fun EarningsScreen(graph: Graph) {
     if (failed) {
         AlertDialog(
             onDismissRequest = { failed = false },
-            confirmButton = { TextButton({ failed = false }) { Text(stringResource(R.string.earnings_close)) } },
+            confirmButton = { Link({ failed = false }) { Text(stringResource(R.string.earnings_close)) } },
             text = { Text(stringResource(R.string.earnings_import_failed)) },
         )
     }
@@ -203,7 +204,7 @@ private fun Access() {
         on = context.packageName in NotificationManagerCompat.getEnabledListenerPackages(context)
         onPauseOrDispose {}
     }
-    Card(Modifier.fillMaxWidth()) {
+    OutlinedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.earnings_access_title), style = MaterialTheme.typography.titleMedium)
             Text(stringResource(R.string.earnings_access_why))
@@ -213,12 +214,12 @@ private fun Access() {
                 fontWeight = FontWeight.Bold,
             )
             if (!on) {
-                Button({ context.openSettings(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS) }, Modifier.fillMaxWidth()) {
+                Cta({ context.openSettings(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS) }, Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.earnings_allow_access))
                 }
                 if (Build.VERSION.SDK_INT >= 33) {
                     Text(stringResource(R.string.earnings_restricted_hint), style = MaterialTheme.typography.bodySmall)
-                    TextButton({
+                    Link({
                         context.startActivity(
                             Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)),
                         )
@@ -245,7 +246,8 @@ private fun Entry(row: PayoutRow, actions: @Composable () -> Unit = {}) {
             }
             Text("$source · ${TIME.format(Instant.ofEpochMilli(row.time))}", style = MaterialTheme.typography.bodySmall)
         }
-        Text(rupees(signed(row)), style = MaterialTheme.typography.titleMedium)
+        val amount = signed(row)
+        Text(rupees(amount), color = if (amount < 0) tokens.error else tokens.success, fontWeight = FontWeight.Bold)
         actions()
     }
 }
@@ -255,9 +257,9 @@ private fun Found(entries: List<StatementEntry>, known: Set<Int>, onDismiss: () 
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            if (entries.size > known.size) TextButton(onAdd) { Text(stringResource(R.string.earnings_import_add)) }
+            if (entries.size > known.size) Link(onAdd) { Text(stringResource(R.string.earnings_import_add)) }
         },
-        dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.earnings_cancel)) } },
+        dismissButton = { Link(onDismiss) { Text(stringResource(R.string.earnings_cancel)) } },
         title = { Text(stringResource(R.string.earnings_import_title)) },
         text = {
             Column(
@@ -288,14 +290,7 @@ private fun Found(entries: List<StatementEntry>, known: Set<Int>, onDismiss: () 
 
 @Composable
 private fun Demo() {
-    Text(
-        stringResource(R.string.earnings_demo),
-        Modifier
-            .background(MaterialTheme.colorScheme.secondary, RoundedCornerShape(4.dp))
-            .padding(horizontal = 6.dp),
-        color = MaterialTheme.colorScheme.onSecondary,
-        style = MaterialTheme.typography.labelSmall,
-    )
+    Mark(stringResource(R.string.earnings_demo))
 }
 
 @Composable
@@ -307,11 +302,11 @@ private fun Manual(onDismiss: () -> Unit, onSave: (Long, PayoutKind) -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            TextButton({ amount?.let { onSave(it, kind) } }, enabled = amount != null) {
+            Link({ amount?.let { onSave(it, kind) } }, enabled = amount != null) {
                 Text(stringResource(R.string.earnings_save))
             }
         },
-        dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.earnings_cancel)) } },
+        dismissButton = { Link(onDismiss) { Text(stringResource(R.string.earnings_cancel)) } },
         title = { Text(stringResource(R.string.earnings_add_manual)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

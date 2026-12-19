@@ -13,7 +13,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -22,9 +21,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role as SemanticsRole
 import androidx.compose.ui.unit.dp
 import saakshi.rider.R
-import androidx.compose.ui.semantics.Role as SemanticsRole
+import saakshi.rider.ui.Link
 
 // Every switch goes through the phone's screen lock, so holding an unlocked app is not enough to change role.
 @Composable
@@ -61,7 +61,7 @@ fun RolePicker(current: Role, onRole: (Role) -> Unit, onClose: () -> Unit) {
                     ) {
                         RadioButton(r == choice, onClick = null)
                         Column(Modifier.padding(start = 8.dp)) {
-                            Text(stringResource(r.label), style = MaterialTheme.typography.titleMedium)
+                            Text(stringResource(r.label), style = MaterialTheme.typography.titleLarge)
                             Text(stringResource(r.about), style = MaterialTheme.typography.bodySmall)
                         }
                     }
@@ -69,9 +69,9 @@ fun RolePicker(current: Role, onRole: (Role) -> Unit, onClose: () -> Unit) {
             }
         },
         confirmButton = {
-            TextButton({ choice?.let { switch(it, onClose) } }, enabled = choice != null) { Text(stringResource(R.string.role_switch)) }
+            Link({ choice?.let { switch(it, onClose) } }, enabled = choice != null) { Text(stringResource(R.string.role_switch)) }
         },
-        dismissButton = { TextButton(onClose) { Text(stringResource(R.string.role_cancel)) } },
+        dismissButton = { Link(onClose) { Text(stringResource(R.string.role_cancel)) } },
     )
 }
 
@@ -82,8 +82,8 @@ fun ToLender(onRole: (Role) -> Unit, onDismiss: () -> Unit) {
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.role_passport_title)) },
         text = { Text(stringResource(R.string.role_passport_body)) },
-        confirmButton = { TextButton({ switch(Role.LENDER) {} }) { Text(stringResource(R.string.role_to_lender)) } },
-        dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.role_cancel)) } },
+        confirmButton = { Link({ switch(Role.LENDER) {} }) { Text(stringResource(R.string.role_to_lender)) } },
+        dismissButton = { Link(onDismiss) { Text(stringResource(R.string.role_cancel)) } },
     )
 }
 
@@ -94,11 +94,11 @@ fun NoLock(onClose: () -> Unit) {
         onDismissRequest = onClose,
         text = { Text(stringResource(R.string.role_no_lock)) },
         confirmButton = {
-            TextButton({
+            Link({
                 activity?.startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS))
                 onClose()
             }) { Text(stringResource(R.string.role_set_lock)) }
         },
-        dismissButton = { TextButton(onClose) { Text(stringResource(R.string.role_cancel)) } },
+        dismissButton = { Link(onClose) { Text(stringResource(R.string.role_cancel)) } },
     )
 }

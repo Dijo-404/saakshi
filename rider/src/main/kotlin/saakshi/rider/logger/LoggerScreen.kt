@@ -16,13 +16,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -38,6 +35,9 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import saakshi.rider.Graph
 import saakshi.rider.R
+import saakshi.rider.ui.Cta
+import saakshi.rider.ui.Ghost
+import saakshi.rider.ui.Link
 
 @Composable
 fun LoggerScreen(graph: Graph, onBack: () -> Unit) {
@@ -62,14 +62,14 @@ fun LoggerScreen(graph: Graph, onBack: () -> Unit) {
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        TextButton(onBack) { Text(stringResource(R.string.logger_back)) }
+        Link(onBack) { Text(stringResource(R.string.logger_back)) }
         Text(stringResource(R.string.logger_title), style = MaterialTheme.typography.headlineSmall)
 
         Label.entries.forEach {
             val pick = { LogService.label(it) }
             val big = Modifier.fillMaxWidth().height(72.dp).semantics { selected = it == label }
-            if (it == label) Button(pick, big) { Text(stringResource(labelText(it)), style = MaterialTheme.typography.titleLarge) }
-            else OutlinedButton(pick, big) { Text(stringResource(labelText(it)), style = MaterialTheme.typography.titleLarge) }
+            if (it == label) Cta(pick, big) { Text(stringResource(labelText(it)), style = MaterialTheme.typography.titleLarge) }
+            else Ghost(pick, big) { Text(stringResource(labelText(it)), style = MaterialTheme.typography.titleLarge) }
         }
 
         Text(stringResource(R.string.logger_position))
@@ -91,12 +91,12 @@ fun LoggerScreen(graph: Graph, onBack: () -> Unit) {
 
         if (running) {
             Text(stringResource(R.string.logger_rows, rows))
-            Button({ LogService.stop(context) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.logger_stop)) }
+            Cta({ LogService.stop(context) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.logger_stop)) }
         } else {
-            Button({ ask.launch(permissions()) }, Modifier.fillMaxWidth(), enabled = session.phoneId.isNotEmpty()) {
+            Cta({ ask.launch(permissions()) }, Modifier.fillMaxWidth(), enabled = session.phoneId.isNotEmpty()) {
                 Text(stringResource(R.string.logger_start))
             }
-            OutlinedButton({ export(context) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.logger_export)) }
+            Ghost({ export(context) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.logger_export)) }
         }
     }
 }

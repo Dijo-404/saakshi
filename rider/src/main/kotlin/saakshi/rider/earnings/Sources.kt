@@ -12,12 +12,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,6 +31,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import saakshi.rider.Prefs
 import saakshi.rider.R
+import saakshi.rider.ui.Ghost
+import saakshi.rider.ui.Link
 import saakshi.shared.model.SIM_PACKAGE
 
 fun label(pm: PackageManager, pkg: String): String = if (pkg == SIM_PACKAGE) "Payout Sim" else try {
@@ -51,17 +51,17 @@ fun Sources(prefs: Prefs) {
         sources = next
     }
 
-    Card(Modifier.fillMaxWidth()) {
+    OutlinedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.earnings_sources), style = MaterialTheme.typography.titleMedium)
             if (sources.isEmpty()) Text(stringResource(R.string.earnings_no_sources))
             sources.sorted().forEach { pkg ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(remember(pkg) { label(pm, pkg) }, Modifier.weight(1f))
-                    TextButton({ save(sources - pkg) }) { Text(stringResource(R.string.earnings_remove)) }
+                    Link({ save(sources - pkg) }) { Text(stringResource(R.string.earnings_remove)) }
                 }
             }
-            OutlinedButton({ picking = true }) { Text(stringResource(R.string.earnings_add_source)) }
+            Ghost({ picking = true }) { Text(stringResource(R.string.earnings_add_source)) }
         }
     }
     if (picking) {
@@ -84,7 +84,7 @@ private fun Picker(pm: PackageManager, exclude: Set<String>, onPick: (String) ->
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {},
-        dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.earnings_cancel)) } },
+        dismissButton = { Link(onDismiss) { Text(stringResource(R.string.earnings_cancel)) } },
         title = { Text(stringResource(R.string.earnings_pick_app)) },
         text = {
             val list = apps

@@ -20,18 +20,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role as SemanticsRole
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
@@ -53,8 +52,12 @@ import saakshi.rider.R
 import saakshi.rider.role.Role
 import saakshi.rider.settings.Language
 import saakshi.rider.shift.KeepScreen
+import saakshi.rider.ui.Cta
+import saakshi.rider.ui.Ghost
+import saakshi.rider.ui.Link
+import saakshi.rider.ui.Wire
 import saakshi.rider.ui.openSettings
-import androidx.compose.ui.semantics.Role as SemanticsRole
+import saakshi.rider.ui.tokens
 
 private val LANGUAGES = listOf(
     "en" to R.string.settings_lang_en,
@@ -81,6 +84,7 @@ fun Onboarding(graph: Graph, fixed: Role? = null, onDone: (Role) -> Unit) {
                     Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
+                    if (step == all.first()) Wire(Modifier.fillMaxWidth().height(180.dp))
                     Text(
                         stringResource(R.string.onboarding_progress, all.indexOf(step) + 1, all.size),
                         style = MaterialTheme.typography.labelLarge,
@@ -116,7 +120,7 @@ private fun Languages(graph: Graph, next: () -> Unit) {
             Text(stringResource(name), Modifier.padding(start = 12.dp), style = MaterialTheme.typography.titleLarge)
         }
     }
-    Button(next, BIG) { Text(stringResource(R.string.onboarding_next)) }
+    Cta(next, BIG) { Text(stringResource(R.string.onboarding_next)) }
 }
 
 @Composable
@@ -135,7 +139,7 @@ private fun Roles(role: Role?, pick: (Role) -> Unit, next: () -> Unit) {
             }
         }
     }
-    Button(next, BIG, enabled = role != null) { Text(stringResource(R.string.onboarding_next)) }
+    Cta(next, BIG, enabled = role != null) { Text(stringResource(R.string.onboarding_next)) }
 }
 
 @Composable
@@ -171,7 +175,7 @@ private fun Access(next: () -> Unit) {
             Text(stringResource(R.string.onboarding_access_steps))
             if (Build.VERSION.SDK_INT >= 33) {
                 Text(stringResource(R.string.onboarding_access_restricted))
-                OutlinedButton(
+                Ghost(
                     {
                         context.startActivity(
                             Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)),
@@ -197,8 +201,8 @@ private fun Mic(next: () -> Unit) {
 private fun Keep(open: () -> Unit, next: () -> Unit) {
     Title(R.string.onboarding_keep_title)
     Text(stringResource(R.string.onboarding_keep_why), style = MaterialTheme.typography.bodyLarge)
-    OutlinedButton(open, BIG) { Text(stringResource(R.string.onboarding_keep_open)) }
-    Button(next, BIG) { Text(stringResource(R.string.onboarding_finish)) }
+    Ghost(open, BIG) { Text(stringResource(R.string.onboarding_keep_open)) }
+    Cta(next, BIG) { Text(stringResource(R.string.onboarding_finish)) }
 }
 
 @Composable
@@ -216,15 +220,14 @@ private fun Ask(
     if (on) {
         Text(
             stringResource(R.string.onboarding_allowed),
-            color = MaterialTheme.colorScheme.primary,
+            color = tokens.success,
             fontWeight = FontWeight.Bold,
-            style = MaterialTheme.typography.titleMedium,
         )
-        Button(next, BIG) { Text(stringResource(R.string.onboarding_next)) }
+        Cta(next, BIG) { Text(stringResource(R.string.onboarding_next)) }
     } else {
-        Button(onAllow, BIG) { Text(stringResource(allow)) }
+        Cta(onAllow, BIG) { Text(stringResource(allow)) }
         hint()
-        TextButton(next, BIG) { Text(stringResource(R.string.onboarding_skip)) }
+        Link(next, BIG) { Text(stringResource(R.string.onboarding_skip)) }
     }
 }
 
