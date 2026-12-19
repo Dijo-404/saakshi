@@ -1,9 +1,11 @@
 package saakshi.rider.lender
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import saakshi.rider.R
 import saakshi.shared.passport.AppInfo
 import saakshi.shared.passport.Payload
 import saakshi.shared.passport.Period
@@ -69,5 +71,26 @@ class HistoryTest {
     fun longIdIsCapped() {
         val r = row(Verdict(Status.VALID, payload = payload.copy(id = "x".repeat(500))))
         assertEquals(MAX_ID, r.passportId!!.length)
+    }
+
+    @Test
+    fun fullFileWithoutProofIsToldApartFromQr() {
+        val v = Verdict(Status.UNVERIFIED, Reason.NOT_ATTESTED, payload = payload)
+        assertEquals("NOT_ATTESTED", historyRow(Outcome(v, 1, at, file = false)).reason)
+        assertEquals("NOT_ATTESTED_FILE", historyRow(Outcome(v, 1, at, file = true)).reason)
+        assertEquals(R.string.lender_reason_no_proof, detail(Status.UNVERIFIED, Reason.NOT_ATTESTED, file = true))
+        assertEquals(R.string.lender_reason_not_attested, detail(Status.UNVERIFIED, Reason.NOT_ATTESTED, file = false))
+    }
+
+    @Test
+    fun unreadableInputIsNotAPassport() {
+        assertTrue(Outcome(Verdict(Status.INVALID, Reason.UNREADABLE), 1, at).notPassport)
+        assertFalse(Outcome(Verdict(Status.INVALID, Reason.TAMPERED), 1, at).notPassport)
+    }
+
+    @Test
+    fun periodDatesReadLikeTheRestOfTheApp() {
+        assertEquals("16 Nov 2026", day("2026-11-16"))
+        assertEquals("not-a-date", day("not-a-date"))
     }
 }

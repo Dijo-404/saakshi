@@ -13,7 +13,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -34,8 +33,10 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import saakshi.rider.BuildConfig
 import saakshi.rider.R
 import saakshi.rider.ui.Cta
+import saakshi.rider.ui.Dots
 import saakshi.rider.ui.Ghost
 import saakshi.rider.ui.Link
 
@@ -119,7 +120,7 @@ fun ModelsScreen(onBack: () -> Unit) {
             null -> {}
         }
 
-        HorizontalDivider()
+        Dots()
         Text(stringResource(R.string.models_installed), style = MaterialTheme.typography.titleMedium)
         Target.entries.forEach { t ->
             val files = remember(version, job) { Models.dir(context, t.kind).listFiles()?.filter { it.isFile }.orEmpty() }
@@ -133,13 +134,16 @@ fun ModelsScreen(onBack: () -> Unit) {
             }
         }
 
-        HorizontalDivider()
-        Text(stringResource(R.string.models_adb), style = MaterialTheme.typography.titleMedium)
-        SelectionContainer {
-            Text(
-                Target.entries.joinToString("\n") { "adb push <file> ${Models.dir(context, it.kind).absolutePath}/" },
-                style = MaterialTheme.typography.bodySmall,
-            )
+        // Developer route: only in test builds.
+        if (BuildConfig.TOOLS) {
+            Dots()
+            Text(stringResource(R.string.models_adb), style = MaterialTheme.typography.titleMedium)
+            SelectionContainer {
+                Text(
+                    Target.entries.joinToString("\n") { "adb push <file> ${Models.dir(context, it.kind).absolutePath}/" },
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
         }
     }
 }

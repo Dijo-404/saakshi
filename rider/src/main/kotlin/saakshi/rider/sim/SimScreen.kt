@@ -3,6 +3,7 @@ package saakshi.rider.sim
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.provider.Settings
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -50,7 +51,12 @@ fun SimScreen(onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     var allowed by remember { mutableStateOf(poster.allowed()) }
     var sending by remember { mutableStateOf(false) }
-    val send = { s: Sample -> if (poster.allowed()) poster.send(s) }
+    val send = { s: Sample ->
+        if (poster.allowed()) {
+            poster.send(s)
+            Toast.makeText(context, R.string.sim_sent, Toast.LENGTH_SHORT).show()
+        }
+    }
     BackHandler(onBack = onBack)
     LifecycleResumeEffect(Unit) {
         allowed = poster.allowed()

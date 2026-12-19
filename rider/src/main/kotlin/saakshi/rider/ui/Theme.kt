@@ -14,14 +14,14 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-// One job per accent: orange for the main action, blue for links and chosen options,
+// One accent for everything you can press or have chosen (orange, dark enough for text),
 // yellow for announcements, the highlight for DEMO, green for money and VALID.
 @Immutable
 data class Tokens(
@@ -30,7 +30,7 @@ data class Tokens(
     val soft: Color,
     val reverse: Color,
     val onReverse: Color,
-    val linkSoft: Color,
+    val noteSoft: Color,
     val rule: Color,
     val hairline: Color,
     val ink: Color,
@@ -50,7 +50,7 @@ val Light = Tokens(
     soft = Color(0xFFEBEBEB),
     reverse = Color(0xFF111111),
     onReverse = Color(0xFFFAFAFA),
-    linkSoft = Color(0xFFDDF2FF),
+    noteSoft = Color(0xFFFFF1E8),
     rule = Color(0xFF414141),
     hairline = Color(0xFFC1C1C1),
     ink = Color(0xFF414141),
@@ -58,7 +58,7 @@ val Light = Tokens(
     muted = Color(0xFF737373),
     link = Color(0xFF0B6EC5),
     success = Color(0xFF13862E),
-    orange = Color(0xFFF35815),
+    orange = Color(0xFFC8460D),
     yellow = Color(0xFFFBCA00),
     highlight = Color(0xFFFED54A),
     error = Color(0xFFC4271B),
@@ -70,7 +70,7 @@ val Dark = Tokens(
     soft = Color(0xFF262626),
     reverse = Color(0xFFFAFAFA),
     onReverse = Color(0xFF111111),
-    linkSoft = Color(0xFF0D2A40),
+    noteSoft = Color(0xFF2A1A10),
     rule = Color(0xFFB0B0B0),
     hairline = Color(0xFF4A4A4A),
     ink = Color(0xFFD0D0D0),
@@ -78,7 +78,7 @@ val Dark = Tokens(
     muted = Color(0xFF959595),
     link = Color(0xFF5AB0F5),
     success = Color(0xFF3FBF5F),
-    orange = Color(0xFFF36A2E),
+    orange = Color(0xFFF08048),
     yellow = Color(0xFFFBCA00),
     highlight = Color(0xFFFED54A),
     error = Color(0xFFFF6B5E),
@@ -92,14 +92,14 @@ val tokens: Tokens
 private fun scheme(t: Tokens, dark: Boolean): ColorScheme {
     val base = if (dark) darkColorScheme() else lightColorScheme()
     return base.copy(
-        primary = t.link,
-        onPrimary = t.field,
-        primaryContainer = t.linkSoft,
+        primary = t.orange,
+        onPrimary = Color.White,
+        primaryContainer = t.noteSoft,
         onPrimaryContainer = t.contrast,
         secondary = t.highlight,
         onSecondary = Color.Black,
-        secondaryContainer = t.link,
-        onSecondaryContainer = t.field,
+        secondaryContainer = t.orange,
+        onSecondaryContainer = Color.White,
         tertiary = t.success,
         onTertiary = t.field,
         background = t.canvas,
@@ -118,7 +118,7 @@ private fun scheme(t: Tokens, dark: Boolean): ColorScheme {
         surfaceContainerHighest = t.soft,
         inverseSurface = t.reverse,
         inverseOnSurface = t.onReverse,
-        inversePrimary = t.link,
+        inversePrimary = t.orange,
         outline = t.rule,
         outlineVariant = t.rule,
         error = t.error,
@@ -130,8 +130,9 @@ private fun scheme(t: Tokens, dark: Boolean): ColorScheme {
 }
 
 // One family, one size, one line height: hierarchy comes from weight and colour only.
-private fun type(t: Tokens): Typography {
-    val body = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 16.sp, lineHeight = 24.sp, letterSpacing = 0.sp)
+private fun type(t: Tokens, mono: Boolean): Typography {
+    // Tamil and Devanagari have no monospace face; mixing them with monospace spaces stretches the words.
+    val body = TextStyle(fontFamily = if (mono) FontFamily.Monospace else FontFamily.Default, fontSize = 16.sp, lineHeight = 24.sp, letterSpacing = 0.sp)
     val bold = body.copy(fontWeight = FontWeight.Bold)
     return Typography(
         displayLarge = bold,
@@ -141,7 +142,7 @@ private fun type(t: Tokens): Typography {
         headlineMedium = bold,
         headlineSmall = bold,
         titleLarge = bold,
-        titleMedium = bold.copy(textDecoration = TextDecoration.Underline),
+        titleMedium = bold,
         titleSmall = body.copy(fontWeight = FontWeight.SemiBold),
         bodyLarge = body,
         bodyMedium = body,
@@ -172,7 +173,8 @@ val Badge = RoundedCornerShape(6.dp)
 fun SaakshiTheme(content: @Composable () -> Unit) {
     val dark = isSystemInDarkTheme()
     val t = if (dark) Dark else Light
+    val mono = LocalConfiguration.current.locales[0].language !in setOf("ta", "hi")
     CompositionLocalProvider(LocalTokens provides t) {
-        MaterialTheme(colorScheme = scheme(t, dark), typography = type(t), shapes = Soft, content = content)
+        MaterialTheme(colorScheme = scheme(t, dark), typography = type(t, mono), shapes = Soft, content = content)
     }
 }

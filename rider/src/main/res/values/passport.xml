@@ -1,10 +1,10 @@
 <resources>
     <string name="passport_generate">Generate Income Passport</string>
-    <string name="passport_intro">Your passport sums up your last 12 weeks of work and earnings, signed on this phone. A lender scans the QR to check it.</string>
+    <string name="passport_intro">Your passport sums up your last 13 weeks of work and earnings, signed on this phone. A lender scans the QR to check it.</string>
     <string name="passport_failed">Could not make the passport. Please try again.</string>
     <string name="passport_refused">Passport not signed</string>
     <string name="passport_refused_mock">A fake-location app was active. Turn it off and wait 24 hours.</string>
-    <string name="passport_refused_history">No work history yet. Record a shift and confirm your earnings first.</string>
+    <string name="passport_refused_history">No work time counted yet. Saakshi counts riding, waiting between orders and drop-offs, not time standing still. Earnings count only in weeks with work time.</string>
     <string name="passport_refused_pending">Some earnings have waited more than 7 days. Open Earnings and tap ✓ to confirm or ✗ to reject each one.</string>
     <string name="passport_demo">DEMO DATA: not real earnings</string>
     <string name="passport_qr">Income Passport QR code</string>

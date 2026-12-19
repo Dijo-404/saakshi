@@ -2,7 +2,7 @@
     <string name="role_rider">राइडर</string>
     <string name="role_rider_about">मेरा काम डिलीवरी या गाड़ी चलाना है। शिफ़्ट और कमाई दर्ज करें और अपना इनकम पासपोर्ट बनाएँ।</string>
     <string name="role_lender">लोन देने वाला</string>
-    <string name="role_lender_about">मेरा काम राइडरों के इनकम पासपोर्ट जाँचना है। इस फ़ोन पर कोई राइडर डेटा नहीं रखा जाता।</string>
+    <string name="role_lender_about">मेरा काम राइडरों के इनकम पासपोर्ट जाँचना है। इस फ़ोन पर सिर्फ़ पिछली जाँचों की छोटी सूची एन्क्रिप्ट करके रखी जाती है।</string>
     <string name="role_tester">टेस्टर</string>
     <string name="role_tester_about">डेमो और टेस्टिंग: सभी स्क्रीन, साथ में Payout Sim। यहाँ बना सब कुछ डेमो है।</string>
     <string name="onboarding_role_title">आप साक्षी का इस्तेमाल कैसे करेंगे?</string>

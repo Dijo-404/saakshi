@@ -39,8 +39,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -69,6 +67,7 @@ import saakshi.rider.ui.tokens
 import saakshi.shared.earnings.Statement
 import saakshi.shared.earnings.StatementEntry
 import saakshi.shared.model.PayoutKind
+import saakshi.shared.replay.History
 import saakshi.shared.time.Ist
 
 private val TIME = DateTimeFormatter.ofPattern("d MMM, HH:mm").withZone(Ist.ZONE)
@@ -92,6 +91,7 @@ fun EarningsScreen(graph: Graph) {
     val ledger = remember(rows) { weeks(rows.filter { it.status == PayoutRow.CONFIRMED }) }
     val chart = remember(rows) { bars(rows.filter { it.status == PayoutRow.CONFIRMED }, Ist.date(System.currentTimeMillis())) }
     var adding by remember { mutableStateOf(false) }
+    var removing by remember { mutableStateOf<PayoutRow?>(null) }
     var reading by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
     var found by remember { mutableStateOf<Pair<List<StatementEntry>, Boolean>?>(null) }
@@ -129,15 +129,15 @@ fun EarningsScreen(graph: Graph) {
                 val confirm = stringResource(R.string.earnings_confirm)
                 val reject = stringResource(R.string.earnings_reject)
                 FilledTonalButton({ setStatus(row, PayoutRow.CONFIRMED) }) {
-                    Text("✓", Modifier.semantics { contentDescription = confirm })
+                    Text("✓ $confirm", maxLines = 1)
                 }
                 Link({ setStatus(row, PayoutRow.REJECTED) }) {
-                    Text("✗", Modifier.semantics { contentDescription = reject })
+                    Text(reject, maxLines = 1)
                 }
             }
         }
         item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.earnings_ledger), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
                 Ghost({ adding = true }) { Text(stringResource(R.string.earnings_add_manual)) }
             }
@@ -154,7 +154,10 @@ fun EarningsScreen(graph: Graph) {
                     Text(rupees(week.totalPaise), fontWeight = FontWeight.Bold)
                 }
             }
-            items(week.rows, key = { it.id }) { Entry(it) }
+            items(week.rows, key = { it.id }) { row ->
+                // Only entries the rider typed can be taken back; witnessed payouts stay as recorded.
+                if (row.manual) Entry(row) { Link({ removing = row }) { Text(stringResource(R.string.earnings_remove)) } } else Entry(row)
+            }
         }
     }
 
@@ -175,6 +178,19 @@ fun EarningsScreen(graph: Graph) {
         )
     }
 
+    removing?.let { row ->
+        AlertDialog(
+            onDismissRequest = { removing = null },
+            text = { Text(stringResource(R.string.earnings_remove_confirm)) },
+            confirmButton = {
+                Link({
+                    setStatus(row, PayoutRow.REJECTED)
+                    removing = null
+                }) { Text(stringResource(R.string.earnings_remove)) }
+            },
+            dismissButton = { Link({ removing = null }) { Text(stringResource(R.string.passport_share_cancel)) } },
+        )
+    }
     if (adding) {
         Manual(onDismiss = { adding = false }) { amount, kind ->
             adding = false
@@ -210,7 +226,7 @@ private fun Access() {
             Text(stringResource(R.string.earnings_access_why))
             Text(
                 stringResource(if (on) R.string.earnings_access_on else R.string.earnings_access_off),
-                color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                color = if (on) tokens.success else MaterialTheme.colorScheme.error,
                 fontWeight = FontWeight.Bold,
             )
             if (!on) {
@@ -236,6 +252,7 @@ private fun Entry(row: PayoutRow, actions: @Composable () -> Unit = {}) {
     val source = when {
         row.manual -> stringResource(R.string.earnings_manual)
         row.sourcePkg == STATEMENT_SOURCE -> stringResource(R.string.earnings_statement)
+        row.sourcePkg == History.SOURCE -> stringResource(R.string.earnings_sample_history)
         else -> remember(row.sourcePkg) { label(pm, row.sourcePkg) }
     }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {

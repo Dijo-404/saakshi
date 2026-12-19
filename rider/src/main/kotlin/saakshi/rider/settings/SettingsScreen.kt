@@ -30,7 +30,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import saakshi.rider.ui.Round
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -59,6 +58,7 @@ import saakshi.rider.ui.Cta
 import saakshi.rider.ui.Dots
 import saakshi.rider.ui.Ghost
 import saakshi.rider.ui.Link
+import saakshi.rider.ui.Round
 
 private enum class Sub { LOGGER, KEEP, MODELS, SIM }
 
@@ -96,7 +96,7 @@ private fun Main(graph: Graph, role: AppRole, onRole: (AppRole) -> Unit, check: 
         Languages(graph)
         Dots()
         Roles(role, onRole)
-        AppLock(graph)
+        AppLock(graph, role.can(Perm.RIDE))
         Dots()
         if (role.can(Perm.SIMULATE)) {
             Ghost({ open(Sub.SIM) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.sim_title)) }
@@ -118,7 +118,7 @@ private fun Main(graph: Graph, role: AppRole, onRole: (AppRole) -> Unit, check: 
         }
         if (role.can(Perm.VERIFY)) {
             Forget(check)
-            ClearHistory(check)
+            ClearHistory(check, role.can(Perm.RIDE))
         }
     }
 }
@@ -133,7 +133,7 @@ private fun Roles(role: AppRole, onRole: (AppRole) -> Unit) {
 }
 
 @Composable
-private fun AppLock(graph: Graph) {
+private fun AppLock(graph: Graph, rider: Boolean) {
     val activity = LocalActivity.current
     var on by remember { mutableStateOf(graph.prefs.appLock) }
     var noLock by remember { mutableStateOf(false) }
@@ -147,7 +147,7 @@ private fun AppLock(graph: Graph) {
             else -> Lock.ask(a, confirmOff) { graph.prefs.appLock = false; on = false }
         }
     }
-    Text(stringResource(R.string.lock_setting_note), style = MaterialTheme.typography.bodySmall)
+    Text(stringResource(if (rider) R.string.lock_setting_note else R.string.lock_setting_note_lender), style = MaterialTheme.typography.bodySmall)
 }
 
 @Composable
@@ -160,19 +160,19 @@ private fun Forget(check: Check) {
 }
 
 @Composable
-private fun ClearHistory(check: Check) {
+private fun ClearHistory(check: Check, rider: Boolean) {
     val scope = rememberCoroutineScope()
     var asking by remember { mutableStateOf(false) }
     var done by remember { mutableStateOf(false) }
     Ghost({ asking = true }, Modifier.fillMaxWidth(), enabled = !done) {
         Text(stringResource(R.string.history_clear))
     }
-    Text(stringResource(if (done) R.string.history_cleared else R.string.history_note), style = MaterialTheme.typography.bodySmall)
+    Text(stringResource(if (done) R.string.history_cleared else if (rider) R.string.history_note else R.string.history_note_lender), style = MaterialTheme.typography.bodySmall)
     if (asking) {
         AlertDialog(
             onDismissRequest = { asking = false },
             title = { Text(stringResource(R.string.history_clear)) },
-            text = { Text(stringResource(R.string.history_clear_confirm)) },
+            text = { Text(stringResource(if (rider) R.string.history_clear_confirm else R.string.history_clear_confirm_lender)) },
             confirmButton = {
                 Link({
                     asking = false
@@ -216,12 +216,18 @@ private fun Demo(graph: Graph) {
 
     Text(stringResource(R.string.settings_demo), style = MaterialTheme.typography.titleMedium)
     Text(stringResource(R.string.settings_demo_note), style = MaterialTheme.typography.bodySmall)
+    if (replay.running) {
+        // Above the button, so it is not hidden behind the tab bar.
+        Text(stringResource(R.string.settings_replay_progress, replay.percent))
+        LinearProgressIndicator(
+            { replay.percent / 100f },
+            Modifier.fillMaxWidth(),
+            color = MaterialTheme.colorScheme.primary,
+            trackColor = MaterialTheme.colorScheme.surfaceVariant,
+        )
+    }
     Cta({ graph.replay.start(20) }, Modifier.fillMaxWidth(), enabled = !replay.running) {
         Text(stringResource(R.string.settings_replay))
-    }
-    if (replay.running) {
-        LinearProgressIndicator({ replay.percent / 100f }, Modifier.fillMaxWidth())
-        Text(stringResource(R.string.settings_replay_progress, replay.percent))
     }
     Ghost(
         {
@@ -287,6 +293,7 @@ private fun Delete(graph: Graph) {
                     scope.launch {
                         withContext(Dispatchers.IO) {
                             graph.store.wipe()
+                            graph.issuer.last.value = null
                             graph.signer.reset()
                             graph.prefs.wipe()
                             graph.app.cacheDir.resolve("share").deleteRecursively()

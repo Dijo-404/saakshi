@@ -21,7 +21,7 @@
     <string name="shift_drop_off">டெலிவரி</string>
     <string name="shift_waiting">காத்திருப்பு</string>
     <string name="shift_waiting_maybe">காத்திருப்பு?</string>
-    <string name="shift_off">ஷிஃப்ட் இல்லை</string>
+    <string name="shift_off">நகரவில்லை (கணக்கில் இல்லை)</string>
     <string name="shift_paused">போன் பதிவை இடைநிறுத்தியது</string>
     <string name="shift_minutes">%1$d நிமி</string>
     <string name="shift_demo">டெமோ</string>

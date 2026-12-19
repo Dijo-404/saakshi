@@ -48,13 +48,15 @@ fun rememberSwitch(onRole: (Role) -> Unit): (Role, () -> Unit) -> Unit {
 @Composable
 fun RolePicker(current: Role, onRole: (Role) -> Unit, onClose: () -> Unit) {
     val switch = rememberSwitch(onRole)
-    var choice by remember { mutableStateOf<Role?>(null) }
+    val options = Role.offered().filter { it != current }
+    // With one other role there is nothing to choose: preselect it.
+    var choice by remember { mutableStateOf(options.singleOrNull()) }
     AlertDialog(
         onDismissRequest = onClose,
         title = { Text(stringResource(R.string.role_pick)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Role.offered().filter { it != current }.forEach { r ->
+                options.forEach { r ->
                     Row(
                         Modifier.fillMaxWidth().selectable(r == choice, role = SemanticsRole.RadioButton) { choice = r },
                         verticalAlignment = Alignment.CenterVertically,

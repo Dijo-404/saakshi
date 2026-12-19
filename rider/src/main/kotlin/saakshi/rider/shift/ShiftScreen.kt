@@ -1,7 +1,10 @@
 package saakshi.rider.shift
 
 import android.Manifest
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.location.LocationManager
 import android.os.Build
@@ -41,6 +44,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -126,8 +130,16 @@ private fun Shift(graph: Graph, onKeep: () -> Unit) {
     // With location off the shift gets no GPS, so speed and fake-location checks see nothing.
     var gpsOn by remember { mutableStateOf(true) }
     LifecycleResumeEffect(Unit) {
-        gpsOn = context.getSystemService(LocationManager::class.java).isLocationEnabled
-        onPauseOrDispose {}
+        val manager = context.getSystemService(LocationManager::class.java)
+        gpsOn = manager.isLocationEnabled
+        // Also follow the quick-settings toggle, which does not pause the app.
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(c: Context, i: Intent) {
+                gpsOn = manager.isLocationEnabled
+            }
+        }
+        ContextCompat.registerReceiver(context, receiver, IntentFilter(LocationManager.PROVIDERS_CHANGED_ACTION), ContextCompat.RECEIVER_NOT_EXPORTED)
+        onPauseOrDispose { context.unregisterReceiver(receiver) }
     }
 
     val gaps = liveGaps.map { Gap(it.first, it.last) } +
@@ -142,7 +154,7 @@ private fun Shift(graph: Graph, onKeep: () -> Unit) {
             when {
                 running -> {
                     val minutes = ((now - shiftStart) / 60_000).coerceAtLeast(0)
-                    Frame(Modifier.fillMaxWidth(), double = true, fill = MaterialTheme.colorScheme.surfaceVariant) {
+                    Frame(Modifier.fillMaxWidth(), fill = MaterialTheme.colorScheme.surfaceVariant) {
                         Text(stringResource(R.string.shift_duration, minutes / 60, minutes % 60), style = MaterialTheme.typography.headlineSmall)
                         motion?.let { Text(stringResource(R.string.shift_motion, stringResource(motionLabel(it)))) }
                     }
@@ -202,9 +214,12 @@ private fun Timeline(entries: List<Entry>) {
 private fun Line(e: Entry) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Box(Modifier.size(12.dp).background(color(e), CircleShape))
-        val minutes = (e.end - e.start) / 60_000
-        Text("${CLOCK.format(Instant.ofEpochMilli(e.start))}–${CLOCK.format(Instant.ofEpochMilli(e.end))}")
-        Text(stringResource(label(e)), Modifier.weight(1f))
+        // Rounded like the clock times beside it, so 21:58–22:01 reads as 3 min.
+        val minutes = (e.end / 60_000) - (e.start / 60_000)
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(label(e)), fontWeight = FontWeight.SemiBold)
+            Text("${CLOCK.format(Instant.ofEpochMilli(e.start))}–${CLOCK.format(Instant.ofEpochMilli(e.end))}", style = MaterialTheme.typography.bodySmall)
+        }
         Text(stringResource(R.string.shift_minutes, minutes))
         if (e is Seg && e.row.demo) Mark(stringResource(R.string.shift_demo))
     }

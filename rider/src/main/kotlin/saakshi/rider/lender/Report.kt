@@ -1,5 +1,7 @@
 package saakshi.rider.lender
 
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import saakshi.rider.R
 import saakshi.shared.passport.Payload
 import saakshi.shared.passport.Reason
@@ -19,7 +21,8 @@ fun report(outcome: Outcome, version: String, str: (Int, Array<out Any>) -> Stri
     val lines = buildList {
         add(Line(Kind.TITLE, s(R.string.lender_pdf_title)))
         add(Line(Kind.STATUS, s(headline(v.status))))
-        add(Line(Kind.NOTE, s(detail(v.status, v.reason))))
+        add(Line(Kind.NOTE, s(detail(v.status, v.reason, outcome.file))))
+        if (v.status == Status.INVALID) add(Line(Kind.WARN, s(R.string.lender_invalid_action)))
         if (v.stale) add(Line(Kind.WARN, s(R.string.lender_stale)))
         if (v.status == Status.UNVERIFIED) add(Line(Kind.WARN, s(R.string.lender_unverified_key)))
         if (v.status != Status.INVALID) v.payload?.let { addAll(summary(it, str)) }
@@ -48,7 +51,7 @@ fun summary(p: Payload, str: (Int, Array<out Any>) -> String): List<Line> {
         row(R.string.lender_motion_mismatch, i.motionMismatchMin.toString()),
         row(R.string.lender_unwitnessed, sum.unwitnessedWeeks.toString()),
         Line(Kind.RULE),
-        row(R.string.lender_period, "${p.period.from.take(32)} – ${p.period.to.take(32)}"),
+        row(R.string.lender_period, "${day(p.period.from)} – ${day(p.period.to)}"),
         row(R.string.lender_weeks, sum.weeksCovered.toString()),
         row(R.string.lender_issued, istDate(p.issuedAt)),
         row(R.string.lender_passport_id, p.id.take(64)),
@@ -67,9 +70,15 @@ fun headline(status: Status) = when (status) {
     Status.INVALID -> R.string.lender_invalid
 }
 
-fun detail(status: Status, reason: Reason?) = when {
+// ISO dates from the payload, shown like every other date in the app; anything odd is shown as given.
+fun day(iso: String): String = runCatching { DAY.format(LocalDate.parse(iso)) }.getOrDefault(iso.take(32))
+
+private val DAY = DateTimeFormatter.ofPattern("d MMM yyyy")
+
+fun detail(status: Status, reason: Reason?, file: Boolean = false) = when {
     status == Status.VALID -> R.string.lender_valid_detail
     status == Status.UNVERIFIED && reason == Reason.CERT_NOT_PINNED -> R.string.lender_reason_cert_not_pinned
+    status == Status.UNVERIFIED && file -> R.string.lender_reason_no_proof
     status == Status.UNVERIFIED -> R.string.lender_reason_not_attested
     else -> reasonText(reason ?: Reason.UNREADABLE)
 }

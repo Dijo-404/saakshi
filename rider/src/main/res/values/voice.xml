@@ -23,4 +23,5 @@
     <string name="voice_passport_ready">Yes. You can make your passport now.</string>
     <string name="voice_passport_not_ready">Not yet. %1$s</string>
     <string name="voice_demo_suffix">(Includes demo data.)</string>
+    <string name="voice_model_missing_plain">Voice questions are not ready on this phone yet. You can type your question below.</string>
 </resources>

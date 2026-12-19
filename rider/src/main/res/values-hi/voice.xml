@@ -23,4 +23,5 @@
     <string name="voice_passport_ready">हाँ। आप अभी अपना पासपोर्ट बना सकते हैं।</string>
     <string name="voice_passport_not_ready">अभी नहीं। %1$s</string>
     <string name="voice_demo_suffix">(इसमें डेमो डेटा है।)</string>
+    <string name="voice_model_missing_plain">इस फ़ोन पर आवाज़ से सवाल अभी तैयार नहीं हैं। आप नीचे अपना सवाल टाइप कर सकते हैं।</string>
 </resources>

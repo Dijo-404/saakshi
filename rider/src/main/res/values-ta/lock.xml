@@ -5,4 +5,5 @@
     <string name="lock_unlock">திற</string>
     <string name="lock_prompt">சாக்ஷியைத் திற</string>
     <string name="lock_confirm_off">பூட்டை அணைக்க இது நீங்கள்தான் என உறுதிசெய்யுங்கள்</string>
+    <string name="lock_setting_note_lender">சாக்ஷி திறக்கும்போது கைரேகை அல்லது திரைப் பூட்டைக் கேட்கும்; உங்கள் போனை வைத்திருக்கும் மற்றவர்கள் நீங்கள் சரிபார்த்த பாஸ்போர்ட்களைப் பார்க்க முடியாது.</string>
 </resources>

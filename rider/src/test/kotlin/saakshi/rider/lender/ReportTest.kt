@@ -49,7 +49,7 @@ class ReportTest {
         assertEquals("2", r.value(R.string.lender_teleports))
         assertEquals("5", r.value(R.string.lender_motion_mismatch))
         assertEquals("1", r.value(R.string.lender_unwitnessed))
-        assertEquals("2026-11-16 – 2026-12-13", r.value(R.string.lender_period))
+        assertEquals("16 Nov 2026 – 13 Dec 2026", r.value(R.string.lender_period))
         assertEquals("PSP-7Q2K9M", r.value(R.string.lender_passport_id))
         assertFalse(r.has(R.string.lender_unverified_key))
         assertFalse(r.has(R.string.lender_stale))

@@ -5,4 +5,5 @@
     <string name="lock_unlock">अनलॉक करें</string>
     <string name="lock_prompt">साक्षी अनलॉक करें</string>
     <string name="lock_confirm_off">लॉक बंद करने के लिए पुष्टि करें कि यह आप हैं</string>
+    <string name="lock_setting_note_lender">साक्षी खुलते समय फ़िंगरप्रिंट या स्क्रीन लॉक माँगे, ताकि आपका फ़ोन पकड़ने वाला कोई और आपके जाँचे हुए पासपोर्ट न देख सके।</string>
 </resources>

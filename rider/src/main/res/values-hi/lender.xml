@@ -54,4 +54,11 @@
     <string name="lender_pdf_title">इनकम पासपोर्ट जाँच रिपोर्ट</string>
     <string name="lender_pdf_verified_on">%1$s को साक्षी %2$s द्वारा ऑफ़लाइन जाँचा गया</string>
     <string name="lender_pdf_footer">साक्षी हस्ताक्षरित रिकॉर्ड बताता है; फ़ैसला लोन देने वाला करता है।</string>
+    <string name="lender_reason_no_proof">इस फ़ाइल में इस बात का सबूत नहीं है कि इसकी कुंजी किसी असली फ़ोन पर साक्षी ऐप ने बनाई। आँकड़े साइन किए हुए हैं, पर सावधानी से देखें।</string>
+    <string name="lender_invalid_action">यह पासपोर्ट स्वीकार न करें। इसे बदला गया है, या यह असली साक्षी ऐप से नहीं आया।</string>
+    <string name="lender_not_passport_title">यह साक्षी पासपोर्ट नहीं है</string>
+    <string name="lender_not_passport">यह फ़ाइल साक्षी पासपोर्ट नहीं है, इसलिए कुछ नहीं जाँचा गया। राइडर की भेजी .saakshi फ़ाइल चुनें, या उनका QR स्कैन करें।</string>
+    <string name="lender_camera_settings">सेटिंग्स खोलें</string>
+    <string name="lender_camera_blocked">साक्षी के लिए कैमरा बंद है। सेटिंग्स → अनुमतियाँ → कैमरा में इसे चालू करें।</string>
+    <string name="lender_cancel">रद्द करें</string>
 </resources>

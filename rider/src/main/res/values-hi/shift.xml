@@ -21,7 +21,7 @@
     <string name="shift_drop_off">डिलीवरी</string>
     <string name="shift_waiting">इंतज़ार</string>
     <string name="shift_waiting_maybe">इंतज़ार?</string>
-    <string name="shift_off">शिफ़्ट बंद</string>
+    <string name="shift_off">रुके हुए (गिना नहीं गया)</string>
     <string name="shift_paused">फ़ोन ने रिकॉर्डिंग रोक दी</string>
     <string name="shift_minutes">%1$d मिनट</string>
     <string name="shift_demo">डेमो</string>

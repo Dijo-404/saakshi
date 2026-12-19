@@ -21,7 +21,7 @@
     <string name="shift_drop_off">Drop-off</string>
     <string name="shift_waiting">Waiting</string>
     <string name="shift_waiting_maybe">Waiting?</string>
-    <string name="shift_off">Off shift</string>
+    <string name="shift_off">Not moving (not counted)</string>
     <string name="shift_paused">Recording paused by the phone</string>
     <string name="shift_minutes">%1$d min</string>
     <string name="shift_demo">DEMO</string>

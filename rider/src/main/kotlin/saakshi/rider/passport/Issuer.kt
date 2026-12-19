@@ -1,7 +1,9 @@
 package saakshi.rider.passport
 
 import android.os.SystemClock
+import java.security.SecureRandom
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.withContext
 import saakshi.rider.BuildConfig
 import saakshi.rider.Graph
@@ -14,7 +16,6 @@ import saakshi.shared.passport.Payload
 import saakshi.shared.scoring.Gate
 import saakshi.shared.scoring.Refusal
 import saakshi.shared.scoring.Scoring
-import java.security.SecureRandom
 
 sealed interface Issue {
     data class Refused(val reasons: List<Refusal>) : Issue
@@ -22,6 +23,9 @@ sealed interface Issue {
 }
 
 class Issuer(private val graph: Graph) {
+    /** The last attempt, kept for the app's life so the passport stays on screen across tabs. */
+    val last = MutableStateFlow<Result<Issue>?>(null)
+
     suspend fun issue(): Issue = withContext(Dispatchers.IO) {
         val started = SystemClock.elapsedRealtime()
         val now = System.currentTimeMillis()

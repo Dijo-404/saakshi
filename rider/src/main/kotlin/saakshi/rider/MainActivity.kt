@@ -20,6 +20,7 @@ import saakshi.rider.role.Role
 import saakshi.rider.settings.Language
 import saakshi.rider.ui.Root
 import saakshi.rider.ui.SaakshiTheme
+import saakshi.rider.ui.Tab
 
 class MainActivity : ComponentActivity() {
     private var incoming by mutableStateOf<Intent?>(null)
@@ -27,6 +28,8 @@ class MainActivity : ComponentActivity() {
     private var role by mutableStateOf<Role?>(null)
     private var ready by mutableStateOf(false)
     private var locked by mutableStateOf(false)
+    // Kept here, not in Root, so unlocking returns to the tab the user left.
+    private var tab by mutableStateOf<Tab?>(null)
     private var stoppedAt = 0L
 
     override fun attachBaseContext(newBase: Context) {
@@ -44,6 +47,7 @@ class MainActivity : ComponentActivity() {
         locked = savedInstanceState?.getBoolean(LOCKED) ?: graph.prefs.appLock
         // Kept across process death, so a restored activity still runs the background check in onStart.
         stoppedAt = savedInstanceState?.getLong(STOPPED) ?: 0L
+        tab = savedInstanceState?.getString(TAB)?.let { name -> Tab.entries.firstOrNull { it.name == name } }
         setContent {
             SaakshiTheme {
                 LaunchedEffect(incoming) {
@@ -67,7 +71,7 @@ class MainActivity : ComponentActivity() {
                         graph.prefs.riderReady = true
                         ready = true
                     }
-                    else -> Root(graph, r, ::choose, shared) { shared = null }
+                    else -> Root(graph, r, ::choose, shared, { shared = null }, tab) { tab = it }
                 }
             }
         }
@@ -93,17 +97,21 @@ class MainActivity : ComponentActivity() {
         super.onSaveInstanceState(outState)
         outState.putBoolean(LOCKED, locked)
         outState.putLong(STOPPED, stoppedAt)
+        tab?.let { outState.putString(TAB, it.name) }
     }
 
     private fun choose(next: Role) {
         graph.prefs.role = next
         role = next
+        // A new role opens on its own first tab.
+        tab = null
         ready = graph.prefs.riderReady
     }
 
     private companion object {
         const val LOCKED = "locked"
         const val STOPPED = "stoppedAt"
+        const val TAB = "tab"
         const val GRACE_MS = 30_000L
     }
 }

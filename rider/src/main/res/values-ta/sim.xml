@@ -10,4 +10,5 @@
     <string name="sim_mock_on">போலி இருப்பிடம் அனுப்பப்படுகிறது</string>
     <string name="sim_mock_setup">முதலில் சாக்ஷியை mock location ஆப்பாகத் தேர்வு செய்யுங்கள்: டெவலப்பர் விருப்பங்கள் → Select mock location app → சாக்ஷி.</string>
     <string name="sim_mock_open">டெவலப்பர் விருப்பங்களைத் திற</string>
+    <string name="sim_sent">மாதிரி பேஅவுட் அனுப்பப்பட்டது. உறுதிசெய்ய வருமானம் தாவலைத் திறக்கவும்.</string>
 </resources>

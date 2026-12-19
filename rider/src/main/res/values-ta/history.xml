@@ -11,4 +11,6 @@
     <string name="history_clear_yes">அழி</string>
     <string name="history_cleared">சரிபார்ப்பு வரலாறு அழிக்கப்பட்டது.</string>
     <string name="history_note">கடைசி 200 சரிபார்ப்புகள் இந்த போனில் மறையாக்கப்பட்டு வைக்கப்படும். \"என் தரவை நீக்கு\" அவற்றை நீக்காது.</string>
+    <string name="history_clear_confirm_lender">இந்த போனில் உள்ள பழைய சரிபார்ப்புகளின் பட்டியலை அழிக்கவா? நம்பிய சாவிகள் அப்படியே இருக்கும்.</string>
+    <string name="history_note_lender">கடைசி 200 சரிபார்ப்புகள் இந்த போனில் மறையாக்கப்பட்டு வைக்கப்படும்.</string>
 </resources>

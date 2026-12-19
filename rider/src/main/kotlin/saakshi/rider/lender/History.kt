@@ -5,8 +5,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -18,11 +18,14 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import saakshi.rider.R
 import saakshi.rider.data.CheckRow
+import saakshi.rider.ui.Mark
+import saakshi.rider.ui.tokens
 import saakshi.shared.passport.Reason
 import saakshi.shared.passport.Status
 
 const val KEEP_CHECKS = 200
 const val MAX_ID = 64
+private const val FILE_NOT_ATTESTED = "NOT_ATTESTED_FILE"
 
 // Only what a lender needs to recall a check: no passport text, no subject key.
 fun historyRow(o: Outcome): CheckRow {
@@ -30,7 +33,7 @@ fun historyRow(o: Outcome): CheckRow {
     return CheckRow(
         time = o.at,
         status = v.status.name,
-        reason = v.reason?.name,
+        reason = if (o.file && v.reason == Reason.NOT_ATTESTED) FILE_NOT_ATTESTED else v.reason?.name,
         passportId = v.payload?.id?.take(MAX_ID),
         weeklyPaise = v.payload?.summary?.weeklyIncomeMedianPaise?.takeIf { v.status != Status.INVALID },
         demo = v.demo,
@@ -48,18 +51,20 @@ fun History(check: Check) {
 @Composable
 private fun Entry(row: CheckRow) {
     val status = Status.valueOf(row.status)
-    OutlinedCard(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    // A plain record, not a card: history rows cannot be opened again (no passport text is kept).
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        HorizontalDivider(color = tokens.hairline)
+        Column(Modifier.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(stringResource(label(status)), color = tint(status), fontWeight = FontWeight.Bold)
-                if (row.demo) Text(stringResource(R.string.history_demo), color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
+                Text(stringResource(label(status)), color = ink(status), fontWeight = FontWeight.Bold)
+                if (row.demo) Mark(stringResource(R.string.history_demo))
             }
             Text(istTime(row.time), style = MaterialTheme.typography.bodySmall)
             Text(row.passportId?.let { stringResource(R.string.history_id, it) } ?: stringResource(R.string.history_no_id))
             row.weeklyPaise?.let { Text(stringResource(R.string.history_weekly, rupees(it))) }
             if (status != Status.VALID) {
-                val reason = row.reason?.let { name -> Reason.entries.firstOrNull { it.name == name } }
-                Text(stringResource(detail(status, reason)), style = MaterialTheme.typography.bodySmall)
+                val reason = row.reason?.let { name -> Reason.entries.firstOrNull { it.name == name } } ?: Reason.NOT_ATTESTED.takeIf { row.reason == FILE_NOT_ATTESTED }
+                Text(stringResource(detail(status, reason, file = row.reason == FILE_NOT_ATTESTED)), style = MaterialTheme.typography.bodySmall)
             }
         }
     }

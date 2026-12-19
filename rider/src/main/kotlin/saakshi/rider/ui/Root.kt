@@ -46,21 +46,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role as A11y
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -92,21 +90,20 @@ enum class Tab(@param:StringRes val label: Int, val perm: Perm?) {
 fun tabs(role: Role) = Tab.entries.filter { it.perm == null || role.can(it.perm) }
 
 @Composable
-fun Root(graph: Graph, role: Role, onRole: (Role) -> Unit, shared: String?, onShared: () -> Unit) {
+fun Root(graph: Graph, role: Role, onRole: (Role) -> Unit, shared: String?, onShared: () -> Unit, picked: Tab?, onPick: (Tab) -> Unit) {
     val context = LocalContext.current
     val check = remember { Check(context.applicationContext) { graph.store } }
     val shown = tabs(role)
-    var picked by rememberSaveable { mutableStateOf(shown.first()) }
-    val tab = picked.takeIf { it in shown } ?: shown.first()
+    val tab = picked?.takeIf { it in shown } ?: shown.first()
     // Tapping the open tab again returns it to its top screen.
     var again by remember { mutableIntStateOf(0) }
     val hud by Telemetry.hud.collectAsStateWithLifecycle()
 
-    LaunchedEffect(shared, role) { if (shared != null && role.can(Perm.VERIFY)) picked = Tab.VERIFY }
+    LaunchedEffect(shared, role) { if (shared != null && role.can(Perm.VERIFY)) onPick(Tab.VERIFY) }
 
     Scaffold(
         topBar = { Header(tab, role) },
-        bottomBar = { Tabs(shown, tab) { if (it == tab) again++ else picked = it } },
+        bottomBar = { Tabs(shown, tab) { if (it == tab) again++ else onPick(it) } },
     ) { pad ->
         Column(Modifier.padding(pad)) {
             if (BuildConfig.TOOLS && hud && role.can(Perm.RIDE)) Hud()

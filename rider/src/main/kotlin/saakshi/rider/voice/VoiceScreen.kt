@@ -56,6 +56,7 @@ import kotlin.concurrent.thread
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import saakshi.rider.BuildConfig
 import saakshi.rider.Graph
 import saakshi.rider.R
 import saakshi.rider.earnings.rupees
@@ -111,7 +112,7 @@ fun VoiceScreen(graph: Graph) {
                 FilterChip(selected = tag == lang, onClick = { lang = tag }, label = { Text(stringResource(label)) })
             }
         }
-        if (!sttReady) Notice(stringResource(R.string.voice_model_missing, lang))
+        if (!sttReady) Notice(if (BuildConfig.TOOLS) stringResource(R.string.voice_model_missing, lang) else stringResource(R.string.voice_model_missing_plain))
         if (sttReady && !granted) Notice(stringResource(R.string.voice_mic_why))
 
         val enabled = sttReady && mic == Mic.IDLE

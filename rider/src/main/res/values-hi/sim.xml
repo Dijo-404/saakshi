@@ -10,4 +10,5 @@
     <string name="sim_mock_on">नकली लोकेशन भेजी जा रही है</string>
     <string name="sim_mock_setup">पहले साक्षी को mock location ऐप चुनें: डेवलपर विकल्प → Select mock location app → साक्षी।</string>
     <string name="sim_mock_open">डेवलपर विकल्प खोलें</string>
+    <string name="sim_sent">नमूना पेआउट भेजा गया। पुष्टि के लिए कमाई टैब खोलें।</string>
 </resources>

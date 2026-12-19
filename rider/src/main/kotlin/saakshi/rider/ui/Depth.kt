@@ -251,7 +251,7 @@ fun Wire(modifier: Modifier = Modifier) {
                     listOf(on(u + w, v), on(u + w, v + h), on(u, v + h)).forEach { lineTo(it.x, it.y) }
                     close()
                 }
-                drawPath(quad, if (cell == 4) t.link else t.contrast)
+                drawPath(quad, if (cell == 4) t.orange else t.contrast)
             }
             listOf(-0.2f to 0.6f, -0.4f to 0.6f, -0.6f to 0.35f).forEach { (v, w) -> drawLine(t.muted, on(-0.6f, v), on(-0.6f + w * 2, v), line) }
         }

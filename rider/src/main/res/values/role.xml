@@ -2,7 +2,7 @@
     <string name="role_rider">Rider</string>
     <string name="role_rider_about">I deliver or drive. Record shifts and earnings and make my Income Passport.</string>
     <string name="role_lender">Lender</string>
-    <string name="role_lender_about">I check riders\' Income Passports. No rider data is kept on this phone.</string>
+    <string name="role_lender_about">I check riders\' Income Passports. Only a short list of past checks is kept, encrypted, on this phone.</string>
     <string name="role_tester">Tester</string>
     <string name="role_tester_about">Demo and testing: every screen, plus Payout Sim. Everything made here is DEMO.</string>
     <string name="onboarding_role_title">How will you use Saakshi?</string>

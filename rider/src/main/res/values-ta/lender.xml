@@ -54,4 +54,11 @@
     <string name="lender_pdf_title">வருமான பாஸ்போர்ட் சரிபார்ப்பு அறிக்கை</string>
     <string name="lender_pdf_verified_on">%1$s அன்று சாக்ஷி %2$s மூலம் ஆஃப்லைனில் சரிபார்க்கப்பட்டது</string>
     <string name="lender_pdf_footer">சாக்ஷி கையொப்பமிட்ட பதிவைத் தருகிறது; முடிவு கடன் வழங்குநருடையது.</string>
+    <string name="lender_reason_no_proof">இதன் சாவி உண்மையான போனில் சாக்ஷி ஆப்பால் உருவாக்கப்பட்டது என்பதற்கு இந்தக் கோப்பில் சான்று இல்லை. எண்கள் கையொப்பமிடப்பட்டவை, ஆனால் கவனமாகக் கையாளவும்.</string>
+    <string name="lender_invalid_action">இந்த பாஸ்போர்ட்டை ஏற்க வேண்டாம். இது மாற்றப்பட்டுள்ளது, அல்லது உண்மையான சாக்ஷி ஆப்பிலிருந்து வரவில்லை.</string>
+    <string name="lender_not_passport_title">இது சாக்ஷி பாஸ்போர்ட் அல்ல</string>
+    <string name="lender_not_passport">இந்தக் கோப்பு சாக்ஷி பாஸ்போர்ட் அல்ல, எனவே எதுவும் சரிபார்க்கப்படவில்லை. ரைடர் பகிர்ந்த .saakshi கோப்பைத் தேர்ந்தெடுங்கள், அல்லது அவரது QR-ஐ ஸ்கேன் செய்யுங்கள்.</string>
+    <string name="lender_camera_settings">அமைப்புகளைத் திற</string>
+    <string name="lender_camera_blocked">சாக்ஷிக்கு கேமரா அணைக்கப்பட்டுள்ளது. அமைப்புகள் → அனுமதிகள் → கேமரா என்பதில் இயக்குங்கள்.</string>
+    <string name="lender_cancel">ரத்து</string>
 </resources>

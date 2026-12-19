@@ -51,4 +51,6 @@
     <string name="earnings_chart_desc">हफ़्तेवार कमाई, पिछले %1$d हफ़्ते। सबसे ज़्यादा %2$s, %3$s वाले हफ़्ते में।</string>
     <string name="earnings_chart_demo">धारीदार पट्टियों में डेमो पेआउट शामिल हैं।</string>
     <string name="earnings_chart_negative">लाल निशान: उस हफ़्ते कटौती कमाई से ज़्यादा थी।</string>
+    <string name="earnings_sample_history">नमूना इतिहास</string>
+    <string name="earnings_remove_confirm">यह एंट्री हटाएँ? यह अब आपके कुल जोड़ और पासपोर्ट में नहीं गिनी जाएगी।</string>
 </resources>

@@ -28,9 +28,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
@@ -40,19 +40,33 @@ import saakshi.rider.BuildConfig
 import saakshi.rider.R
 import saakshi.rider.ui.Card
 import saakshi.rider.ui.Cta
+import saakshi.rider.ui.Frame
 import saakshi.rider.ui.Ghost
+import saakshi.rider.ui.Mark
 import saakshi.rider.ui.Unfold
+import saakshi.rider.ui.tokens
 import saakshi.shared.passport.Payload
 import saakshi.shared.passport.Reason
 import saakshi.shared.passport.Status
 
 private val Green = Color(0xFF13862E)
 private val Yellow = Color(0xFFFBCA00)
+private val Amber = Color(0xFF8A6D00)
 val Red = Color(0xFFC4271B)
 
 @Composable
 fun Result(outcome: Outcome?, onDone: () -> Unit) {
     Box(Modifier.fillMaxSize()) {
+        // Drawn first, so it sits behind the figures; the banner carries the DEMO label for TalkBack.
+        if (outcome?.verdict?.demo == true && !outcome.notPassport) {
+            Text(
+                stringResource(R.string.lender_demo_data),
+                Modifier.align(Alignment.Center).rotate(-30f).clearAndSetSemantics {},
+                color = MaterialTheme.colorScheme.error.copy(alpha = 0.35f),
+                fontSize = 64.sp,
+                fontWeight = FontWeight.Black,
+            )
+        }
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -63,7 +77,14 @@ fun Result(outcome: Outcome?, onDone: () -> Unit) {
                 return@Column
             }
             val verdict = outcome.verdict
-            Unfold(Modifier.fillMaxWidth()) { Banner(verdict.status, verdict.reason) }
+            if (outcome.notPassport) {
+                NotPassport(onDone)
+                return@Column
+            }
+            Unfold(Modifier.fillMaxWidth()) { Banner(verdict.status, verdict.reason, outcome.file, verdict.demo) }
+            if (verdict.status == Status.INVALID) {
+                Text(stringResource(R.string.lender_invalid_action), color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
+            }
             if (verdict.stale) Text(stringResource(R.string.lender_stale), color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
             if (verdict.status == Status.UNVERIFIED) Text(stringResource(R.string.lender_unverified_key), fontWeight = FontWeight.Bold)
             if (verdict.status != Status.INVALID) verdict.payload?.let { Summary(it) }
@@ -71,20 +92,20 @@ fun Result(outcome: Outcome?, onDone: () -> Unit) {
             SavePdf(outcome)
             Cta(onDone, Modifier.fillMaxWidth()) { Text(stringResource(R.string.lender_check_another)) }
         }
-        if (outcome?.verdict?.demo == true) {
-            Text(
-                stringResource(R.string.lender_demo_data),
-                Modifier.align(Alignment.Center).rotate(-30f),
-                color = MaterialTheme.colorScheme.error.copy(alpha = 0.4f),
-                fontSize = 64.sp,
-                fontWeight = FontWeight.Black,
-            )
-        }
     }
 }
 
 @Composable
-private fun Banner(status: Status, reason: Reason?) {
+private fun NotPassport(onDone: () -> Unit) {
+    Frame(Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.lender_not_passport_title), color = tokens.contrast, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.lender_not_passport))
+    }
+    Cta(onDone, Modifier.fillMaxWidth()) { Text(stringResource(R.string.lender_check_another)) }
+}
+
+@Composable
+private fun Banner(status: Status, reason: Reason?, file: Boolean, demo: Boolean) {
     val ink = if (status == Status.UNVERIFIED) Color.Black else Color.White
     Column(
         Modifier
@@ -101,9 +122,9 @@ private fun Banner(status: Status, reason: Reason?) {
             color = ink,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
-            textDecoration = TextDecoration.Underline,
         )
-        Text(stringResource(detail(status, reason)), color = ink, textAlign = TextAlign.Center)
+        Text(stringResource(detail(status, reason, file)), color = ink, textAlign = TextAlign.Center)
+        if (demo) Mark(stringResource(R.string.lender_demo_data))
     }
 }
 
@@ -113,7 +134,7 @@ private fun Summary(p: Payload) {
     summary(p) { id, args -> res.getString(id, *args) }.forEach { line ->
         when (line.kind) {
             Kind.ROW -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(line.text, Modifier.weight(1f))
+                Text(line.text, Modifier.weight(1f).padding(end = 12.dp))
                 Text(line.value, fontWeight = FontWeight.Bold)
             }
             Kind.RULE -> HorizontalDivider()
@@ -142,6 +163,9 @@ private fun SavePdf(outcome: Outcome) {
         Text(stringResource(R.string.lender_pdf_save))
     }
 }
+
+/** Status colour for text on a light page: the banner yellow is too pale for that. */
+fun ink(status: Status) = if (status == Status.UNVERIFIED) Amber else tint(status)
 
 fun tint(status: Status) = when (status) {
     Status.VALID -> Green

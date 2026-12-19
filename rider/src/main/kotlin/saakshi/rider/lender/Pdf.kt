@@ -67,7 +67,7 @@ private fun draw(canvas: Canvas, report: Report) {
 
 private fun style(kind: Kind, report: Report) = when (kind) {
     Kind.TITLE -> paint(20f, bold = true)
-    Kind.STATUS -> paint(26f, tint(report.status).toArgb(), bold = true)
+    Kind.STATUS -> paint(26f, ink(report.status).toArgb(), bold = true)
     Kind.WARN -> paint(12f, Red.toArgb(), bold = true)
     Kind.HEADING -> paint(13f, bold = true)
     Kind.FOOTER -> paint(10f, GREY)

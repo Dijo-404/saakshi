@@ -54,4 +54,11 @@
     <string name="lender_pdf_title">Income Passport verification report</string>
     <string name="lender_pdf_verified_on">Checked on %1$s by Saakshi %2$s, offline</string>
     <string name="lender_pdf_footer">Saakshi reports the signed record; the lender decides.</string>
+    <string name="lender_reason_no_proof">This file has no proof that its key was made by the Saakshi app on a real phone. The figures are signed, but treat them with care.</string>
+    <string name="lender_invalid_action">Do not accept this passport. It was changed, or it did not come from the genuine Saakshi app.</string>
+    <string name="lender_not_passport_title">Not a Saakshi passport</string>
+    <string name="lender_not_passport">This file is not a Saakshi passport, so nothing was checked. Pick the .saakshi file the rider shared with you, or scan their QR.</string>
+    <string name="lender_camera_settings">Open settings</string>
+    <string name="lender_camera_blocked">The camera is turned off for Saakshi. Turn it on in Settings → Permissions → Camera.</string>
+    <string name="lender_cancel">Cancel</string>
 </resources>

@@ -2,7 +2,6 @@ package saakshi.rider.passport
 
 import android.content.Context
 import android.content.Intent
-import android.text.format.DateUtils
 import android.view.WindowManager
 import androidx.activity.compose.LocalActivity
 import androidx.annotation.StringRes
@@ -58,6 +57,8 @@ import saakshi.rider.R
 import saakshi.rider.data.ConsentRow
 import saakshi.rider.data.PassportRow
 import saakshi.rider.earnings.rupees
+import saakshi.rider.lender.day
+import saakshi.rider.lender.ist
 import saakshi.rider.ui.Cta
 import saakshi.rider.ui.Dots
 import saakshi.rider.ui.Flip
@@ -81,7 +82,7 @@ private fun reasonText(reason: Refusal) = when (reason) {
 @Composable
 fun PassportScreen(graph: Graph) {
     val scope = rememberCoroutineScope()
-    var result by remember { mutableStateOf<Result<Issue>?>(null) }
+    val result by graph.issuer.last.collectAsStateWithLifecycle()
     var busy by remember { mutableStateOf(false) }
     val consents by remember { graph.store.consents() }.collectAsStateWithLifecycle(emptyList())
 
@@ -93,7 +94,7 @@ fun PassportScreen(graph: Graph) {
             {
                 busy = true
                 scope.launch {
-                    result = runCatching { graph.issuer.issue() }
+                    graph.issuer.last.value = runCatching { graph.issuer.issue() }
                     busy = false
                 }
             },
@@ -281,8 +282,8 @@ private fun standard(p: Payload): String {
         stringResource(
             R.string.passport_explain_summary,
             s.weeksCovered,
-            p.period.from,
-            p.period.to,
+            day(p.period.from),
+            day(p.period.to),
             rupees(s.weeklyIncomeMedianPaise),
             active(s.weeklyActiveMinMedian),
             s.daysWorkedTotal,
@@ -299,8 +300,7 @@ private fun active(minutes: Int) = stringResource(R.string.lender_hours_min, min
 
 @Composable
 private fun Consent(row: ConsentRow) {
-    val context = LocalContext.current
-    val time = DateUtils.formatDateTime(context, row.time, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_ABBREV_MONTH)
+    val time = ist("d MMM, HH:mm", row.time)
     Column {
         Text(
             stringResource(if (row.action == ConsentRow.SHOWN_QR) R.string.passport_consent_qr else R.string.passport_consent_file),

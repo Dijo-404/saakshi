@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.util.Log
 import androidx.core.content.edit
+import java.security.MessageDigest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
@@ -16,9 +17,11 @@ import saakshi.shared.passport.Reason
 import saakshi.shared.passport.Status
 import saakshi.shared.passport.Verdict
 import saakshi.shared.passport.Verifier
-import java.security.MessageDigest
 
-data class Outcome(val verdict: Verdict, val ms: Long, val at: Long)
+data class Outcome(val verdict: Verdict, val ms: Long, val at: Long, val file: Boolean = false)
+
+/** Input that could not be read at all: a picking mistake, not a forged passport. */
+val Outcome.notPassport get() = verdict.reason == Reason.UNREADABLE
 
 // One app signs and verifies, so "the genuine app" is whatever package and signing cert this install has.
 class Check(private val context: Context, private val store: () -> Store) {
@@ -35,7 +38,9 @@ class Check(private val context: Context, private val store: () -> Store) {
             .getOrElse { Verdict(Status.INVALID, Reason.UNREADABLE) }
         val ms = (System.nanoTime() - start) / 1_000_000
         if (verdict.status == Status.VALID && verdict.attestedNow) verdict.subject?.let(::remember)
-        Outcome(verdict, ms, at).also { o ->
+        // A full .saakshi file is JSON; a QR carries the compact form.
+        Outcome(verdict, ms, at, file = text.trimStart().startsWith("{")).also { o ->
+            if (o.notPassport) return@also
             // History is a convenience: a storage failure must not hide the verdict.
             runCatching { store().addCheck(historyRow(o), KEEP_CHECKS) }.onFailure { Log.w("Check", "history not saved", it) }
         }

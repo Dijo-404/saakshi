@@ -11,4 +11,5 @@
     <string name="sim_mock_on">Sending a fake location</string>
     <string name="sim_mock_setup">First choose Saakshi as the mock location app: Developer options → Select mock location app → Saakshi.</string>
     <string name="sim_mock_open">Open Developer options</string>
+    <string name="sim_sent">Sample payout sent. Open Earnings to confirm it.</string>
 </resources>
