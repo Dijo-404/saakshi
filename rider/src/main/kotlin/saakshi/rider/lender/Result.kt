@@ -86,7 +86,7 @@ fun Result(outcome: Outcome?, onDone: () -> Unit) {
                 Text(stringResource(R.string.lender_invalid_action), color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
             }
             if (verdict.stale) Text(stringResource(R.string.lender_stale), color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
-            if (verdict.status == Status.UNVERIFIED) Text(stringResource(R.string.lender_unverified_key), fontWeight = FontWeight.Bold)
+            if (verdict.status == Status.UNVERIFIED && !outcome.file) Text(stringResource(R.string.lender_unverified_key), fontWeight = FontWeight.Bold)
             if (verdict.status != Status.INVALID) verdict.payload?.let { Summary(it) }
             Text(stringResource(R.string.lender_verified_in, outcome.ms), style = MaterialTheme.typography.bodySmall)
             SavePdf(outcome)

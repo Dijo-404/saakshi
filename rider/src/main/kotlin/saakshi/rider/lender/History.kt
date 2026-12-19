@@ -1,5 +1,6 @@
 package saakshi.rider.lender
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -56,7 +57,7 @@ private fun Entry(row: CheckRow) {
         HorizontalDivider(color = tokens.hairline)
         Column(Modifier.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(stringResource(label(status)), color = ink(status), fontWeight = FontWeight.Bold)
+                Text(stringResource(label(status)), color = if (isSystemInDarkTheme()) tint(status) else ink(status), fontWeight = FontWeight.Bold)
                 if (row.demo) Mark(stringResource(R.string.history_demo))
             }
             Text(istTime(row.time), style = MaterialTheme.typography.bodySmall)

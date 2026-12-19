@@ -94,7 +94,12 @@ fun PassportScreen(graph: Graph) {
             {
                 busy = true
                 scope.launch {
-                    graph.issuer.last.value = runCatching { graph.issuer.issue() }
+                    val made = runCatching { graph.issuer.issue() }
+                    graph.issuer.last.value = made
+                    // Logged once per passport, when its QR first goes on screen, not on every visit to this tab.
+                    (made.getOrNull() as? Issue.Issued)?.takeIf { qr(it.row.qr) != null }?.let {
+                        graph.store.addConsent(ConsentRow(passportId = it.row.id, action = ConsentRow.SHOWN_QR, time = System.currentTimeMillis()))
+                    }
                     busy = false
                 }
             },
@@ -148,12 +153,7 @@ private fun Issued(graph: Graph, issued: Issue.Issued) {
             fontWeight = FontWeight.Bold,
         )
     }
-    if (bitmap != null) {
-        FullBrightness()
-        LaunchedEffect(issued.row.id) {
-            graph.store.addConsent(ConsentRow(passportId = issued.row.id, action = ConsentRow.SHOWN_QR, time = System.currentTimeMillis()))
-        }
-    }
+    if (bitmap != null) FullBrightness()
     val t = tokens
     val face = Modifier.border(1.dp, t.rule, OUTER).padding(4.dp).border(1.dp, t.rule, INNER).clip(INNER).background(t.canvas)
     Tilt(Modifier.fillMaxWidth()) {

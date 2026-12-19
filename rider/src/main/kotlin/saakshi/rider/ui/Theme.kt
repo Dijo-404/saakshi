@@ -98,7 +98,7 @@ private fun scheme(t: Tokens, dark: Boolean): ColorScheme {
         onPrimaryContainer = t.contrast,
         secondary = t.highlight,
         onSecondary = Color.Black,
-        secondaryContainer = t.orange,
+        secondaryContainer = Light.orange,
         onSecondaryContainer = Color.White,
         tertiary = t.success,
         onTertiary = t.field,

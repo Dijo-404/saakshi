@@ -52,5 +52,5 @@
     <string name="earnings_chart_demo">Striped bars include DEMO payouts.</string>
     <string name="earnings_chart_negative">A red mark means deductions were more than income that week.</string>
     <string name="earnings_sample_history">Sample history</string>
-    <string name="earnings_remove_confirm">Remove this entry? It will no longer count in your totals or your passport.</string>
+    <string name="earnings_remove_confirm">Remove %1$s? It will no longer count in your totals or your passport.</string>
 </resources>

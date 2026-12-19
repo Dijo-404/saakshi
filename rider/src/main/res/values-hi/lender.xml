@@ -12,7 +12,7 @@
     <string name="lender_valid">मान्य</string>
     <string name="lender_invalid">अमान्य</string>
     <string name="lender_valid_detail">असली साक्षी ऐप ने सुरक्षित हार्डवेयर में हस्ताक्षर किए, और उसके बाद कुछ नहीं बदला।</string>
-    <string name="lender_reason_not_attested">कुंजी अभी सत्यापित नहीं: पूरी पासपोर्ट फ़ाइल एक बार स्कैन करें</string>
+    <string name="lender_reason_not_attested">कुंजी अभी सत्यापित नहीं: पूरी पासपोर्ट फ़ाइल (.saakshi) एक बार खोलें</string>
     <string name="lender_reason_cert_not_pinned">ऐप प्रमाणपत्र पिन नहीं है</string>
     <string name="lender_reason_unreadable">यह पढ़ने योग्य साक्षी पासपोर्ट नहीं है।</string>
     <string name="lender_reason_unsupported">यह पासपोर्ट वर्ज़न या फ़ॉर्मैट समर्थित नहीं है।</string>

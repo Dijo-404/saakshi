@@ -70,9 +70,9 @@ import saakshi.shared.model.PayoutKind
 import saakshi.shared.replay.History
 import saakshi.shared.time.Ist
 
-private val TIME = DateTimeFormatter.ofPattern("d MMM, HH:mm").withZone(Ist.ZONE)
-internal val DAY = DateTimeFormatter.ofPattern("d MMM")
-private val DATE = DateTimeFormatter.ofPattern("d MMM yyyy").withZone(Ist.ZONE)
+private val TIME get() = DateTimeFormatter.ofPattern("d MMM, HH:mm").withZone(Ist.ZONE)
+internal val DAY get() = DateTimeFormatter.ofPattern("d MMM")
+private val DATE get() = DateTimeFormatter.ofPattern("d MMM yyyy").withZone(Ist.ZONE)
 
 @StringRes
 private fun kindLabel(kind: PayoutKind) = when (kind) {
@@ -125,14 +125,14 @@ fun EarningsScreen(graph: Graph) {
         item { Text(stringResource(R.string.earnings_pending), style = MaterialTheme.typography.titleLarge) }
         if (pending.isEmpty()) item { Text(stringResource(R.string.earnings_none_pending)) }
         items(pending, key = { it.id }) { row ->
-            Entry(row) {
-                val confirm = stringResource(R.string.earnings_confirm)
-                val reject = stringResource(R.string.earnings_reject)
-                FilledTonalButton({ setStatus(row, PayoutRow.CONFIRMED) }) {
-                    Text("✓ $confirm", maxLines = 1)
-                }
-                Link({ setStatus(row, PayoutRow.REJECTED) }) {
-                    Text(reject, maxLines = 1)
+            // Actions on their own line, so the label, source and amount keep the full width.
+            Column {
+                Entry(row)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
+                    Link({ setStatus(row, PayoutRow.REJECTED) }) { Text(stringResource(R.string.earnings_reject), maxLines = 1) }
+                    FilledTonalButton({ setStatus(row, PayoutRow.CONFIRMED) }) {
+                        Text("✓ " + stringResource(R.string.earnings_confirm), maxLines = 1)
+                    }
                 }
             }
         }
@@ -181,12 +181,12 @@ fun EarningsScreen(graph: Graph) {
     removing?.let { row ->
         AlertDialog(
             onDismissRequest = { removing = null },
-            text = { Text(stringResource(R.string.earnings_remove_confirm)) },
+            text = { Text(stringResource(R.string.earnings_remove_confirm, rupees(row.amountPaise))) },
             confirmButton = {
                 Link({
                     setStatus(row, PayoutRow.REJECTED)
                     removing = null
-                }) { Text(stringResource(R.string.earnings_remove)) }
+                }) { Text(stringResource(R.string.earnings_remove), color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = { Link({ removing = null }) { Text(stringResource(R.string.passport_share_cancel)) } },
         )

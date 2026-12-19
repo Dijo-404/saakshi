@@ -14,7 +14,7 @@
     <string name="shift_motion">இப்போது: %1$s</string>
     <string name="shift_motion_vehicle">பயணத்தில்</string>
     <string name="shift_motion_walking">நடக்கிறீர்கள்</string>
-    <string name="shift_motion_still">அசைவின்றி</string>
+    <string name="shift_motion_still">நகரவில்லை</string>
     <string name="shift_active_today">இன்று செயலில்: %1$d மணி %2$d நிமி</string>
     <string name="shift_empty">இன்று இன்னும் எதுவும் பதிவாகவில்லை.</string>
     <string name="shift_riding">ஓட்டுதல்</string>

@@ -12,7 +12,7 @@
     <string name="lender_valid">செல்லுபடி</string>
     <string name="lender_invalid">செல்லாது</string>
     <string name="lender_valid_detail">உண்மையான சாக்ஷி ஆப் பாதுகாப்பான வன்பொருளில் கையொப்பமிட்டது; அதன் பின் மாற்றப்படவில்லை.</string>
-    <string name="lender_reason_not_attested">சாவி இன்னும் சரிபார்க்கப்படவில்லை: முழு பாஸ்போர்ட் கோப்பை ஒருமுறை ஸ்கேன் செய்யவும்</string>
+    <string name="lender_reason_not_attested">சாவி இன்னும் சரிபார்க்கப்படவில்லை: முழு பாஸ்போர்ட் கோப்பை (.saakshi) ஒருமுறை திறக்கவும்</string>
     <string name="lender_reason_cert_not_pinned">ஆப் சான்றிதழ் பின் செய்யப்படவில்லை</string>
     <string name="lender_reason_unreadable">இது படிக்கக்கூடிய சாக்ஷி பாஸ்போர்ட் அல்ல.</string>
     <string name="lender_reason_unsupported">இந்த பாஸ்போர்ட்டின் பதிப்பு அல்லது வடிவம் ஆதரிக்கப்படவில்லை.</string>

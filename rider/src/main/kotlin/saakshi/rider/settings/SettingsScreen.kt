@@ -30,6 +30,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -57,6 +58,7 @@ import saakshi.rider.telemetry.Telemetry
 import saakshi.rider.ui.Cta
 import saakshi.rider.ui.Dots
 import saakshi.rider.ui.Ghost
+import saakshi.rider.ui.Light
 import saakshi.rider.ui.Link
 import saakshi.rider.ui.Round
 
@@ -278,7 +280,7 @@ private fun Delete(graph: Graph) {
         Modifier.fillMaxWidth(),
         enabled = !busy,
         shape = Round,
-        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+        colors = ButtonDefaults.buttonColors(containerColor = Light.error, contentColor = Color.White),
     ) { Text(stringResource(R.string.settings_delete)) }
     if (busy) Text(stringResource(R.string.settings_delete_busy), style = MaterialTheme.typography.bodySmall)
     if (done) Text(stringResource(R.string.settings_deleted))

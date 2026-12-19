@@ -12,7 +12,7 @@
     <string name="lender_valid">VALID</string>
     <string name="lender_invalid">INVALID</string>
     <string name="lender_valid_detail">Signed in secure hardware by the genuine Saakshi app, and not changed since.</string>
-    <string name="lender_reason_not_attested">Key not yet verified: scan the full passport file once</string>
+    <string name="lender_reason_not_attested">Key not yet verified: open the full passport file (.saakshi) once</string>
     <string name="lender_reason_cert_not_pinned">App certificate not pinned</string>
     <string name="lender_reason_unreadable">This is not a readable Saakshi passport.</string>
     <string name="lender_reason_unsupported">This passport version or format is not supported.</string>

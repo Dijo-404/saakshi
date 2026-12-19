@@ -52,5 +52,5 @@
     <string name="earnings_chart_demo">கோடிட்ட பட்டைகளில் டெமோ பணவரவு உள்ளது.</string>
     <string name="earnings_chart_negative">சிவப்பு குறி: அந்த வாரம் கழிவுகள் வருமானத்தை விட அதிகம்.</string>
     <string name="earnings_sample_history">மாதிரி வரலாறு</string>
-    <string name="earnings_remove_confirm">இந்தப் பதிவை நீக்கவா? இது இனி உங்கள் மொத்தத்திலும் பாஸ்போர்ட்டிலும் கணக்கிடப்படாது.</string>
+    <string name="earnings_remove_confirm">%1$s-ஐ நீக்கவா? இது இனி உங்கள் மொத்தத்திலும் பாஸ்போர்ட்டிலும் கணக்கிடப்படாது.</string>
 </resources>

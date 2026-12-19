@@ -24,7 +24,7 @@ fun report(outcome: Outcome, version: String, str: (Int, Array<out Any>) -> Stri
         add(Line(Kind.NOTE, s(detail(v.status, v.reason, outcome.file))))
         if (v.status == Status.INVALID) add(Line(Kind.WARN, s(R.string.lender_invalid_action)))
         if (v.stale) add(Line(Kind.WARN, s(R.string.lender_stale)))
-        if (v.status == Status.UNVERIFIED) add(Line(Kind.WARN, s(R.string.lender_unverified_key)))
+        if (v.status == Status.UNVERIFIED && !outcome.file) add(Line(Kind.WARN, s(R.string.lender_unverified_key)))
         if (v.status != Status.INVALID) v.payload?.let { addAll(summary(it, str)) }
         add(Line(Kind.RULE))
         add(Line(Kind.NOTE, s(R.string.lender_pdf_verified_on, istTime(outcome.at), version)))
@@ -73,7 +73,8 @@ fun headline(status: Status) = when (status) {
 // ISO dates from the payload, shown like every other date in the app; anything odd is shown as given.
 fun day(iso: String): String = runCatching { DAY.format(LocalDate.parse(iso)) }.getOrDefault(iso.take(32))
 
-private val DAY = DateTimeFormatter.ofPattern("d MMM yyyy")
+// Built per use, so month names follow the app language after a switch.
+private val DAY get() = DateTimeFormatter.ofPattern("d MMM yyyy")
 
 fun detail(status: Status, reason: Reason?, file: Boolean = false) = when {
     status == Status.VALID -> R.string.lender_valid_detail

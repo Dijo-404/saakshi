@@ -40,7 +40,7 @@ fun Cta(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = t
         enabled = enabled,
         shape = Round,
         colors = ButtonDefaults.buttonColors(
-            containerColor = t.orange,
+            containerColor = Light.orange,
             contentColor = Color.White,
             disabledContainerColor = t.soft,
             disabledContentColor = t.muted,
