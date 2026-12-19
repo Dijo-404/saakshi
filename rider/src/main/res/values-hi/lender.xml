@@ -61,4 +61,7 @@
     <string name="lender_camera_settings">सेटिंग्स खोलें</string>
     <string name="lender_camera_blocked">साक्षी के लिए कैमरा बंद है। सेटिंग्स → अनुमतियाँ → कैमरा में इसे चालू करें।</string>
     <string name="lender_cancel">रद्द करें</string>
+    <string name="lender_integrity_clean">कोई चेतावनी संकेत नहीं। लोकेशन असली थी और पूरे समय हलचल रफ़्तार से मेल खाती रही।</string>
+    <string name="lender_integrity_some">चेतावनी संकेत मिले। एक-दो कमज़ोर GPS सिग्नल से आ सकते हैं; ज़्यादा हों तो रिकॉर्ड नकली हो सकता है। राइडर से इनके बारे में पूछें।</string>
+    <string name="lender_integrity_help">हर संख्या बताती है कि राइडर की शिफ़्ट रिकॉर्ड होते समय वह संकेत कितनी बार दिखा। 0 सबसे अच्छा है।</string>
 </resources>

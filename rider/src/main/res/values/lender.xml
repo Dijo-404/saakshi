@@ -61,4 +61,7 @@
     <string name="lender_camera_settings">Open settings</string>
     <string name="lender_camera_blocked">The camera is turned off for Saakshi. Turn it on in Settings → Permissions → Camera.</string>
     <string name="lender_cancel">Cancel</string>
+    <string name="lender_integrity_clean">No warning signs. The location was real and movement matched speed the whole time.</string>
+    <string name="lender_integrity_some">Warning signs found. One or two can come from a weak GPS signal; many suggest the record was faked. Ask the rider about them.</string>
+    <string name="lender_integrity_help">Each number counts how often that sign was seen while the rider\'s shifts were recorded. 0 is best.</string>
 </resources>

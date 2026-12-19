@@ -61,4 +61,7 @@
     <string name="lender_camera_settings">அமைப்புகளைத் திற</string>
     <string name="lender_camera_blocked">சாக்ஷிக்கு கேமரா அணைக்கப்பட்டுள்ளது. அமைப்புகள் → அனுமதிகள் → கேமரா என்பதில் இயக்குங்கள்.</string>
     <string name="lender_cancel">ரத்து</string>
+    <string name="lender_integrity_clean">எச்சரிக்கை அறிகுறிகள் இல்லை. இருப்பிடம் உண்மையானது; முழு நேரமும் அசைவு வேகத்துடன் பொருந்தியது.</string>
+    <string name="lender_integrity_some">எச்சரிக்கை அறிகுறிகள் உள்ளன. ஒன்றிரண்டு பலவீனமான GPS சிக்னலால் வரலாம்; பல இருந்தால் பதிவு போலியாக இருக்கலாம். இதுபற்றி ரைடரிடம் கேளுங்கள்.</string>
+    <string name="lender_integrity_help">ஒவ்வொரு எண்ணும், ரைடரின் ஷிஃப்ட்கள் பதிவானபோது அந்த அறிகுறி எத்தனை முறை தென்பட்டது என்பதைக் காட்டும். 0 என்பதே சிறந்தது.</string>
 </resources>

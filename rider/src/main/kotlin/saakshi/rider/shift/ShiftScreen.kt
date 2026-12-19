@@ -99,7 +99,8 @@ private fun Shift(graph: Graph, onKeep: () -> Unit) {
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) {
         while (true) {
-            delay(30_000)
+            // Tick on the minute, so the clock and the timeline change together.
+            delay(60_000 - System.currentTimeMillis() % 60_000)
             now = System.currentTimeMillis()
         }
     }
@@ -153,7 +154,8 @@ private fun Shift(graph: Graph, onKeep: () -> Unit) {
         item {
             when {
                 running -> {
-                    val minutes = ((now - shiftStart) / 60_000).coerceAtLeast(0)
+                    // Counted in clock minutes, the same way as the timeline rows.
+                    val minutes = (now / 60_000 - shiftStart / 60_000).coerceAtLeast(0)
                     Frame(Modifier.fillMaxWidth(), fill = MaterialTheme.colorScheme.surfaceVariant) {
                         Text(stringResource(R.string.shift_duration, minutes / 60, minutes % 60), style = MaterialTheme.typography.headlineSmall)
                         motion?.let { Text(stringResource(R.string.shift_motion, stringResource(motionLabel(it)))) }

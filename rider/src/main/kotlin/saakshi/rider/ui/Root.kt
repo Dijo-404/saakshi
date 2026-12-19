@@ -1,5 +1,6 @@
 package saakshi.rider.ui
 
+import android.content.res.Configuration
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterTransition
@@ -24,22 +25,27 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -53,11 +59,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role as A11y
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -105,30 +115,33 @@ fun Root(graph: Graph, role: Role, onRole: (Role) -> Unit, shared: String?, onSh
         topBar = { Header(tab, role) },
         bottomBar = { Tabs(shown, tab) { if (it == tab) again++ else onPick(it) } },
     ) { pad ->
-        Column(Modifier.padding(pad)) {
-            if (BuildConfig.TOOLS && hud && role.can(Perm.RIDE)) Hud()
-            val still = reducedMotion()
-            AnimatedContent(
-                tab to again,
-                Modifier.weight(1f),
-                transitionSpec = {
-                    if (still) {
-                        EnterTransition.None togetherWith ExitTransition.None
-                    } else {
-                        val dir = if (shown.indexOf(targetState.first) >= shown.indexOf(initialState.first)) 1 else -1
-                        (fadeIn(tween(220, delayMillis = 60)) + slideInHorizontally(tween(280)) { it / 10 * dir }) togetherWith
-                            fadeOut(tween(120))
+        // On wide screens (landscape, tablets) content keeps a readable width, centred like the header and tab bar.
+        Box(Modifier.padding(pad).fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+            Column(Modifier.widthIn(max = MAX).fillMaxSize()) {
+                if (BuildConfig.TOOLS && hud && role.can(Perm.RIDE)) Hud()
+                val still = reducedMotion()
+                AnimatedContent(
+                    tab to again,
+                    Modifier.weight(1f),
+                    transitionSpec = {
+                        if (still) {
+                            EnterTransition.None togetherWith ExitTransition.None
+                        } else {
+                            val dir = if (shown.indexOf(targetState.first) >= shown.indexOf(initialState.first)) 1 else -1
+                            (fadeIn(tween(220, delayMillis = 60)) + slideInHorizontally(tween(280)) { it / 10 * dir }) togetherWith
+                                fadeOut(tween(120))
+                        }
+                    },
+                    label = "tab",
+                ) { (shownTab, _) ->
+                    when (shownTab) {
+                        Tab.SHIFT -> ShiftScreen(graph)
+                        Tab.EARNINGS -> EarningsScreen(graph)
+                        Tab.PASSPORT -> PassportScreen(graph)
+                        Tab.ASK -> VoiceScreen(graph)
+                        Tab.VERIFY -> LenderScreen(check, shared, onShared)
+                        Tab.SETTINGS -> SettingsScreen(graph, role, onRole, check)
                     }
-                },
-                label = "tab",
-            ) { (shownTab, _) ->
-                when (shownTab) {
-                    Tab.SHIFT -> ShiftScreen(graph)
-                    Tab.EARNINGS -> EarningsScreen(graph)
-                    Tab.PASSPORT -> PassportScreen(graph)
-                    Tab.ASK -> VoiceScreen(graph)
-                    Tab.VERIFY -> LenderScreen(check, shared, onShared)
-                    Tab.SETTINGS -> SettingsScreen(graph, role, onRole, check)
                 }
             }
         }
@@ -153,7 +166,12 @@ private fun Header(tab: Tab, role: Role) {
             )
         }
         Row(
-            Modifier.fillMaxWidth().background(t.canvas).padding(start = 24.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
+            Modifier
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+                .align(Alignment.CenterHorizontally)
+                .widthIn(max = MAX)
+                .fillMaxWidth()
+                .padding(start = 24.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -165,6 +183,7 @@ private fun Header(tab: Tab, role: Role) {
     }
 }
 
+private val MAX = 720.dp
 private val Pill = RoundedCornerShape(24.dp)
 private val Slot = RoundedCornerShape(19.dp)
 
@@ -172,56 +191,75 @@ private val Slot = RoundedCornerShape(19.dp)
 private fun Tabs(shown: List<Tab>, tab: Tab, onPick: (Tab) -> Unit) {
     val t = tokens
     val still = reducedMotion()
-    BoxWithConstraints(
-        Modifier
-            .navigationBarsPadding()
-            .padding(horizontal = 12.dp, vertical = 8.dp)
-            .fillMaxWidth()
-            .height(68.dp)
-            .clip(Pill)
-            .background(t.field)
-            .border(1.dp, t.hairline, Pill)
-            .padding(5.dp),
-    ) {
-        val cell = maxWidth / shown.size
-        // The dark pill slides to the open tab.
-        val x = animateDpAsState(
-            cell * shown.indexOf(tab),
-            if (still) snap() else spring(dampingRatio = 0.78f, stiffness = Spring.StiffnessMediumLow),
-            label = "pill",
-        )
-        Box(Modifier.offset { IntOffset(x.value.roundToPx(), 0) }.width(cell).fillMaxHeight().clip(Slot).background(t.reverse))
-        Row(Modifier.fillMaxSize().selectableGroup()) {
-            shown.forEach {
-                val on = it == tab
-                val color by animateColorAsState(if (on) t.onReverse else t.muted, tween(if (still) 0 else 220), label = "ink")
-                val grow by animateFloatAsState(if (on) 1.1f else 1f, tween(if (still) 0 else 220), label = "grow")
-                Column(
-                    Modifier
+    // Landscape has little height: a slimmer bar with the label beside the icon.
+    val wide = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val labels = shown.map { stringResource(it.label) }
+    val measurer = rememberTextMeasurer()
+    val base = LocalTextStyle.current.copy(fontWeight = FontWeight.Bold)
+    val density = LocalDensity.current
+    Box(Modifier.fillMaxWidth().navigationBarsPadding(), contentAlignment = Alignment.Center) {
+        BoxWithConstraints(
+            Modifier
+                .padding(horizontal = 12.dp, vertical = 8.dp)
+                .widthIn(max = MAX)
+                .fillMaxWidth()
+                .height(if (wide) 52.dp else 68.dp)
+                .clip(Pill)
+                .background(t.field)
+                .border(1.dp, t.hairline, Pill)
+                .padding(5.dp),
+        ) {
+            val cell = maxWidth / shown.size
+            // One size for every label: the largest at which the longest label still fits its cell.
+            val room = with(density) { (cell - if (wide) 40.dp else 8.dp).toPx() }
+            val labelSize = remember(labels, room, base) {
+                var sp = 11f
+                while (sp > 7f && labels.any { measurer.measure(it, base.copy(fontSize = sp.sp), softWrap = false, maxLines = 1).size.width > room }) sp -= 0.5f
+                sp.sp
+            }
+            // The dark pill slides to the open tab.
+            val x = animateDpAsState(
+                cell * shown.indexOf(tab),
+                if (still) snap() else spring(dampingRatio = 0.78f, stiffness = Spring.StiffnessMediumLow),
+                label = "pill",
+            )
+            Box(Modifier.offset { IntOffset(x.value.roundToPx(), 0) }.width(cell).fillMaxHeight().clip(Slot).background(t.reverse))
+            Row(Modifier.fillMaxSize().selectableGroup()) {
+                shown.forEach {
+                    val on = it == tab
+                    val color by animateColorAsState(if (on) t.onReverse else t.muted, tween(if (still) 0 else 220), label = "ink")
+                    val grow by animateFloatAsState(if (on) 1.1f else 1f, tween(if (still) 0 else 220), label = "grow")
+                    val cellModifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
                         .clip(Slot)
-                        .selectable(on, role = A11y.Tab) { onPick(it) },
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
-                ) {
-                    Icon(
-                        icon(it),
-                        null,
-                        Modifier.size(22.dp).graphicsLayer {
-                            scaleX = grow
-                            scaleY = grow
-                        },
-                        tint = color,
-                    )
-                    Text(
-                        stringResource(it.label),
-                        Modifier.padding(horizontal = 2.dp),
-                        color = color,
-                        fontWeight = if (on) FontWeight.Bold else FontWeight.Medium,
-                        maxLines = 1,
-                        autoSize = TextAutoSize.StepBased(7.sp, 11.sp),
-                    )
+                        .selectable(on, role = A11y.Tab) { onPick(it) }
+                    val content: @Composable () -> Unit = {
+                        Icon(
+                            icon(it),
+                            null,
+                            Modifier.size(22.dp).graphicsLayer {
+                                scaleX = grow
+                                scaleY = grow
+                            },
+                            tint = color,
+                        )
+                        Text(
+                            stringResource(it.label),
+                            Modifier.padding(horizontal = 2.dp),
+                            color = color,
+                            fontSize = labelSize,
+                            fontWeight = if (on) FontWeight.Bold else FontWeight.Medium,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    if (wide) {
+                        Row(cellModifier, horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) { content() }
+                    } else {
+                        Column(cellModifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) { content() }
+                    }
                 }
             }
         }
