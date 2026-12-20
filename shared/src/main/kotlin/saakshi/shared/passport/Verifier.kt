@@ -7,7 +7,7 @@ import java.security.cert.CertificateFactory
 import java.security.cert.X509Certificate
 import java.util.Date
 
-enum class Status { VALID, UNVERIFIED, INVALID }
+enum class Status { VALID, UNVERIFIED, EXPIRED, INVALID }
 
 enum class Reason {
     UNREADABLE,
@@ -49,7 +49,7 @@ class Verifier(
             return Verdict(Status.INVALID, Reason.UNREADABLE)
         }
         val payload = runCatching { Passport.JSON.decodeFromJsonElement(Payload.serializer(), envelope.p) }.getOrNull()
-        if (payload == null || payload.v != 1 || Passport.json(payload) != envelope.p) {
+        if (payload == null || !payload.wellFormed() || Passport.json(payload) != envelope.p) {
             return Verdict(Status.INVALID, Reason.UNSUPPORTED)
         }
         val base = Verdict(
@@ -57,7 +57,7 @@ class Verifier(
             payload = payload,
             subject = payload.subject,
             demo = payload.demo,
-            stale = now - payload.issuedAt > STALE_MS,
+            stale = payload.v == 1 && now - payload.issuedAt > STALE_MS,
         )
         val k = runCatching { B64.dec(envelope.k) }.getOrNull()
         val sig = runCatching { B64.dec(envelope.s) }.getOrNull()
@@ -67,8 +67,12 @@ class Verifier(
         if (payload.subject != Crypto.subject(k)) return base.copy(reason = Reason.SUBJECT)
         val chained = envelope.chain.isNotEmpty()
         if (chained) attest(envelope.chain, k, now)?.let { return base.copy(reason = it) }
+        val attested = chained && certDigests.isNotEmpty()
+        // Checked last, so a forged or broken passport is INVALID rather than merely expired.
+        val expired = payload.expiresAt.let { it != null && now > it }
         return when {
-            chained && certDigests.isNotEmpty() -> base.copy(status = Status.VALID, attestedNow = true)
+            expired -> base.copy(status = Status.EXPIRED, attestedNow = attested)
+            attested -> base.copy(status = Status.VALID, attestedNow = true)
             chained -> base.copy(status = Status.UNVERIFIED, reason = Reason.CERT_NOT_PINNED)
             known(payload.subject) -> base.copy(status = Status.VALID)
             else -> base.copy(status = Status.UNVERIFIED, reason = Reason.NOT_ATTESTED)

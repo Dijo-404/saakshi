@@ -2,6 +2,7 @@ package saakshi.shared.passport
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
+import saakshi.shared.scoring.Expenses
 import saakshi.shared.scoring.IntegrityCounts
 import saakshi.shared.scoring.Summary
 
@@ -22,7 +23,29 @@ data class Payload(
     val integrity: IntegrityCounts,
     val demo: Boolean,
     val app: AppInfo,
+    val expiresAt: Long? = null,
+    val disclosure: Disclosure? = null,
+    val expenses: Expenses? = null,
 )
+
+val Payload.band: Boolean get() = disclosure == Disclosure.BAND
+
+// Each version has one exact field set; serialization alone would let optional fields drift between them.
+internal fun Payload.wellFormed(): Boolean {
+    val s = summary
+    val exact = s.weeklyIncomeMedianPaise != null && s.earningsPerActiveHourPaise != null && s.weeklyIncomeBandPaise == null
+    return when (v) {
+        1 -> exact && expiresAt == null && disclosure == null && expenses == null
+        2 -> expiresAt != null && expiresAt > issuedAt && when (disclosure) {
+            Disclosure.FULL -> exact && expenses.let { it == null || (it.weeklyNetMedianPaise != null && it.weeklyNetBandPaise == null) }
+            Disclosure.BAND ->
+                s.weeklyIncomeMedianPaise == null && s.earningsPerActiveHourPaise == null && s.weeklyIncomeBandPaise in Bands.ALL &&
+                    expenses.let { it == null || (it.weeklyNetMedianPaise == null && it.weeklyNetBandPaise in Bands.ALL) }
+            null -> false
+        }
+        else -> false
+    }
+}
 
 data class Envelope(
     val p: JsonObject,

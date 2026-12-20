@@ -24,6 +24,21 @@ fun main() {
 
     val wrongSig = Fixtures.sign(b.private, Canonical.encode(valid.p).toByteArray())
     write("wrong-key.qr.txt", Codec.qr(valid.copy(s = B64.enc(wrongSig))))
+
+    val v2 = Passport.seal(Fixtures.payloadV2(), signer, withChain = false)
+    write("valid-v2.qr.txt", Codec.qr(v2))
+    write("valid-v2.saakshi", Codec.file(v2))
+    write("attested-v2.saakshi", Codec.file(Passport.seal(Fixtures.payloadV2(), signer, withChain = true)))
+    write("expired-v2.qr.txt", Codec.qr(Passport.seal(Fixtures.payloadV2(days = 7), signer, withChain = false)))
+    write("band-v2.qr.txt", Codec.qr(Passport.seal(Fixtures.payloadV2(Disclosure.BAND, demo = true), signer, withChain = false)))
+    val extended = JsonObject(v2.p + ("expiresAt" to JsonPrimitive(Fixtures.ISSUED_AT + 365 * Passport.DAY_MS)))
+    write("tampered-v2.qr.txt", Codec.qr(v2.copy(p = extended)))
+    val extra = JsonObject(v2.p + ("extra" to JsonPrimitive(1)))
+    write("unknown-field-v2.qr.txt", Codec.qr(Envelope(extra, B64.enc(Fixtures.sign(a.private, Canonical.encode(extra).toByteArray())), v2.k)))
 }
 
-private fun write(name: String, text: String) = File(Fixtures.dir, name).writeText(text + "\n")
+// ECDSA signatures are randomised, so a committed vector is never rewritten: delete a file to regenerate it.
+private fun write(name: String, text: String) {
+    val file = File(Fixtures.dir, name)
+    if (!file.exists()) file.writeText(text + "\n")
+}

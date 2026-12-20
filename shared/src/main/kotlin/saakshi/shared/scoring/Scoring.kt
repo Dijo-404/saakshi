@@ -21,6 +21,7 @@ object Scoring {
         var activeMs = 0L
         var ridingMs = 0L
         var earnings = 0L
+        var distanceM = 0L
         val dayMs = TreeMap<LocalDate, Long>()
         val segmentIds = TreeSet<Long>()
         val payoutIds = TreeSet<Long>()
@@ -31,6 +32,7 @@ object Scoring {
         payouts: List<Payout>,
         integrity: List<IntegrityEvent>,
         asOf: Long,
+        fuelPaisePerKm: Long = 0,
     ): Score {
         val to = Ist.date(asOf)
         val last = Ist.monday(to)
@@ -43,6 +45,8 @@ object Scoring {
             if (s.kind !in ACTIVE) continue
             var t = maxOf(s.start, start)
             val end = minOf(s.end, asOf)
+            // Distance shares follow time; cumulative shares make a whole segment's parts add up exactly.
+            fun share(x: Long) = if (s.end <= s.start) 0 else s.distanceM * (x - s.start) / (s.end - s.start)
             while (t < end) {
                 val day = Ist.date(t)
                 val next = minOf(end, Ist.startOf(day.plusDays(1)))
@@ -50,6 +54,7 @@ object Scoring {
                 acc.activeMs += next - t
                 if (s.kind == SegmentKind.RIDING) acc.ridingMs += next - t
                 acc.dayMs.merge(day, next - t, Long::plus)
+                acc.distanceM += share(next) - share(t)
                 acc.segmentIds += s.id
                 t = next
             }
@@ -72,6 +77,7 @@ object Scoring {
                 unwitnessed = acc.earnings > 0 && active < 60,
                 segmentIds = acc.segmentIds.toList(),
                 payoutIds = acc.payoutIds.toList(),
+                distanceM = acc.distanceM,
             )
         }
         val events = integrity.filter { it.time in start..asOf }
@@ -89,6 +95,7 @@ object Scoring {
                 inPeriod.any { it.demo || it.sourcePkg == SIM_PACKAGE } ||
                 events.any { it.demo },
             integrityIds = events.map { it.id }.sorted(),
+            expenses = Fuel.expenses(rows, fuelPaisePerKm),
         )
     }
 

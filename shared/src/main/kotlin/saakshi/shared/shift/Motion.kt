@@ -37,6 +37,7 @@ data class Span(
     val speedKmh: Int? = null,
     val accuracyM: Int? = null,
     val fixes: Int = 0,
+    val distanceM: Long = 0,
 )
 
 data class Piece(val span: Span, val kind: SegmentKind, val provisional: Boolean)
