@@ -43,7 +43,7 @@ Fictional test set: `samples/bank_sms.json` (6 credits, 6 rejects), checked by `
   any tolerance would let a different credit back a payout.
 - **Window**: the credit's IST day is the payout's IST day or up to **3 days later** (NEFT/IMPS settle T+0 to T+3). A credit
   dated before the payout never matches.
-- **One to one**: each credit backs at most one payout and each payout at most one credit. Deductions never match.
+- **One to one**: each credit backs at most one payout and each payout at most one credit. Deductions never match and are left out of the "N of M" count. A demo credit only backs a demo payout, and a real credit only a real payout.
 - **Order**: credits in time order, each to the earliest open payout whose window contains it. All windows have the same
   length, so this greedy choice matches as many as possible.
 
