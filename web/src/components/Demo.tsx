@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import type { Progress } from '../mock/MockApp.tsx'
+import Skel from './Skel.tsx'
 
 // The mock app (screens, strings, QR) loads only when the demo comes near, so first paint stays small.
 const load = () => import('../mock/MockApp.tsx')
@@ -97,11 +98,11 @@ export default function Demo() {
       <div ref={frame} className={`device${open ? ' open' : ''}`}>
         <div className="device-screen" role="region" aria-label="Saakshi app in mock mode">
           {near ? (
-            <Suspense fallback={<div className="device-boot">Saakshi</div>}>
+            <Suspense fallback={<Skel art="phone" label="Loading the Saakshi app" />}>
               <MockApp key={run} onProgress={onProgress} />
             </Suspense>
           ) : (
-            <div className="device-boot">Saakshi</div>
+            <Skel art="phone" label="The Saakshi app loads as you scroll near it" />
           )}
         </div>
       </div>

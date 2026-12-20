@@ -44,7 +44,7 @@ async function drawFront(qrText: string): Promise<HTMLCanvasElement> {
   return c
 }
 
-function Card({ qrText, still }: { qrText: string; still: boolean }) {
+function Card({ qrText, still, onReady }: { qrText: string; still: boolean; onReady?: () => void }) {
   const ref = useRef<THREE.Group>(null)
   const [tex, setTex] = useState<THREE.Texture | null>(null)
   useEffect(() => {
@@ -55,11 +55,12 @@ function Card({ qrText, still }: { qrText: string; still: boolean }) {
       t.colorSpace = THREE.SRGBColorSpace
       t.anisotropy = 8
       setTex(t)
+      onReady?.()
     })
     return () => {
       live = false
     }
-  }, [qrText])
+  }, [qrText, onReady])
   useFrame(() => {
     if (!still && ref.current) ref.current.rotation.y = Math.sin(performance.now() / 5000) * 0.35
   })
@@ -79,7 +80,7 @@ function Card({ qrText, still }: { qrText: string; still: boolean }) {
   )
 }
 
-export default function PassportScene({ qrText }: { qrText: string }) {
+export default function PassportScene({ qrText, onReady }: { qrText: string; onReady?: () => void }) {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches
   return (
     <Canvas
@@ -91,7 +92,7 @@ export default function PassportScene({ qrText }: { qrText: string }) {
     >
       <ambientLight intensity={1} />
       <directionalLight position={[3, 4, 5]} intensity={1.2} />
-      <Card qrText={qrText} still={still} />
+      <Card qrText={qrText} still={still} onReady={onReady} />
     </Canvas>
   )
 }
