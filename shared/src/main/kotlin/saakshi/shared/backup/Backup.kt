@@ -28,8 +28,11 @@ enum class Problem { UNREADABLE, UNSUPPORTED, PASSPHRASE, TAMPERED, NOT_GENUINE 
 
 class Refused(val problem: Problem, val reason: Reason? = null) : Exception(problem.name)
 
-/** [demo]: the signing key was not hardware-attested, so every row was marked demo (tools builds only). */
-data class Opened(val tables: Tables, val createdAt: Long, val demo: Boolean)
+/**
+ * [demo]: the signing key was not hardware-attested (tools builds only); the app marks every restored row demo.
+ * [subject]: the signing key's subject, kept on restored rows as their origin.
+ */
+data class Opened(val tables: Tables, val createdAt: Long, val demo: Boolean, val subject: String)
 
 /**
  * File: MAGIC, version byte, PBKDF2 iterations (int), salt (16), IV (12), then AES-256-GCM of a
@@ -42,16 +45,12 @@ object Backup {
     const val MIN_PASSPHRASE = 8
     val TABLES = listOf("segments", "payouts", "integrity", "consents")
 
-    // Tables whose rows carry a demo flag (rule 5); consents have none.
-    private val DEMO_TABLES = setOf("segments", "payouts", "integrity")
-
     private val MAGIC = "SAAKSHIBAK".toByteArray()
     private const val MAX_ITERATIONS = 5_000_000
     private const val SALT = 16
     private const val IV = 12
     private const val TAG_BITS = 128
     private val HEADER = MAGIC.size + 1 + 4 + SALT + IV
-    private val IGNORED = setOf("id", "demo")
 
     fun seal(tables: Tables, createdAt: Long, signer: Signer, passphrase: CharArray, random: SecureRandom = SecureRandom()): ByteArray {
         val p = JsonObject(
@@ -74,24 +73,13 @@ object Backup {
         if (k == null || sig == null || !Crypto.verify(k, Canonical.encode(p).toByteArray(), sig)) throw Refused(Problem.TAMPERED)
         val reason = verifier.genuine(k, envelope.chain, now)
         if (reason != null && !allowSoftware) throw Refused(Problem.NOT_GENUINE, reason)
-        val demo = reason != null
         val tables = runCatching {
             val all = p["tables"] as JsonObject
-            TABLES.associateWith { t -> (all[t] as? JsonArray).orEmpty().map { row -> (row as JsonObject).let { if (demo && t in DEMO_TABLES) marked(it) else it } } }
+            TABLES.associateWith { t -> (all[t] as? JsonArray).orEmpty().map { it as JsonObject } }
         }.getOrElse { throw Refused(Problem.UNREADABLE) }
         val createdAt = (p["createdAt"] as? JsonPrimitive)?.longOrNull ?: throw Refused(Problem.UNREADABLE)
-        return Opened(tables, createdAt, demo)
+        return Opened(tables, createdAt, demo = reason != null, subject = Crypto.subject(k))
     }
-
-    /** Rows of [incoming] not already in [existing], matched by content because ids differ between installs. */
-    fun fresh(existing: Tables, incoming: Tables): Tables = incoming.mapValues { (table, rows) ->
-        val seen = existing[table].orEmpty().mapTo(HashSet(), ::key)
-        rows.filter { seen.add(key(it)) }
-    }
-
-    // Payouts carry their own dedupe key, so a payout confirmed on one phone and pending in the backup is one payout.
-    private fun key(row: JsonObject): String =
-        row["dedupe"]?.let { "dedupe:$it" } ?: Canonical.encode(JsonObject(row - IGNORED))
 
     internal fun encrypt(plain: ByteArray, passphrase: CharArray, random: SecureRandom): ByteArray {
         val salt = ByteArray(SALT).also(random::nextBytes)
@@ -114,9 +102,6 @@ object Backup {
             throw Refused(Problem.PASSPHRASE)
         }
     }
-
-    // Set even when the column is missing: an absent flag would decode as real data.
-    private fun marked(row: JsonObject) = JsonObject(row + ("demo" to JsonPrimitive(true)))
 
     private fun cipher(mode: Int, passphrase: CharArray, salt: ByteArray, iterations: Int, iv: ByteArray, aad: ByteArray): Cipher {
         val spec = PBEKeySpec(passphrase, salt, iterations, 256)

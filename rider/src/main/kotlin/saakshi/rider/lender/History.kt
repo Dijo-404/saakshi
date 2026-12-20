@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -38,6 +39,7 @@ fun historyRow(o: Outcome): CheckRow {
         passportId = v.payload?.id?.take(MAX_ID),
         weeklyPaise = v.payload?.summary?.weeklyIncomeMedianPaise?.takeIf { v.status != Status.INVALID },
         demo = v.demo,
+        restoredWeeks = v.payload?.restored?.weeks?.takeIf { v.status != Status.INVALID } ?: 0,
     )
 }
 
@@ -51,6 +53,7 @@ fun History(check: Check) {
 
 @Composable
 private fun Entry(row: CheckRow) {
+    val res = LocalResources.current
     val status = Status.valueOf(row.status)
     // A plain record, not a card: history rows cannot be opened again (no passport text is kept).
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -63,6 +66,7 @@ private fun Entry(row: CheckRow) {
             Text(istTime(row.time), style = MaterialTheme.typography.bodySmall)
             Text(row.passportId?.let { stringResource(R.string.history_id, it) } ?: stringResource(R.string.history_no_id))
             row.weeklyPaise?.let { Text(stringResource(R.string.history_weekly, rupees(it))) }
+            restoredText(row.restoredWeeks) { id, args -> res.getString(id, *args) }?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
             if (status != Status.VALID) {
                 val reason = row.reason?.let { name -> Reason.entries.firstOrNull { it.name == name } } ?: Reason.NOT_ATTESTED.takeIf { row.reason == FILE_NOT_ATTESTED }
                 Text(stringResource(detail(status, reason, file = row.reason == FILE_NOT_ATTESTED)), style = MaterialTheme.typography.bodySmall)

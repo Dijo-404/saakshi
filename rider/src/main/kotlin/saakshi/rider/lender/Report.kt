@@ -54,6 +54,7 @@ fun summary(p: Payload, str: (Int, Array<out Any>) -> String): List<Line> {
     return listOfNotNull(
         row(R.string.lender_weekly_income, money(sum.weeklyIncomeMedianPaise, sum.weeklyIncomeBandPaise)),
         if (p.band) Line(Kind.NOTE, s(R.string.payload_band_note)) else null,
+        restoredText(p.restored?.weeks ?: 0, str)?.let { Line(Kind.WARN, it) },
         row(R.string.lender_hours_week, s(R.string.lender_hours_min, sum.weeklyActiveMinMedian / 60, sum.weeklyActiveMinMedian % 60)),
         row(R.string.lender_days_worked, sum.daysWorkedTotal.toString()),
         row(R.string.lender_band, sum.stabilityBand.name),
@@ -76,6 +77,13 @@ fun summary(p: Payload, str: (Int, Array<out Any>) -> String): List<Line> {
         p.expiresAt?.let { row(R.string.payload_valid_until, istDate(it)) },
         row(R.string.lender_passport_id, p.id.take(64)),
     )
+}
+
+/** "Includes N weeks restored from a backup made with another key" (D53), or null when there are none. */
+fun restoredText(weeks: Int, str: (Int, Array<out Any>) -> String): String? = when {
+    weeks <= 0 -> null
+    weeks == 1 -> str(R.string.payload_restored_one, emptyArray())
+    else -> str(R.string.payload_restored_many, arrayOf(weeks))
 }
 
 fun fileName(verdict: Verdict, at: Long): String {

@@ -9,6 +9,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import saakshi.shared.scoring.Bounds
+import saakshi.shared.scoring.Restored
 import java.security.KeyPair
 import java.security.KeyPairGenerator
 import java.security.cert.CertificateFactory
@@ -268,7 +269,7 @@ class VerifierTest {
 
     @Test
     fun qrStaysShort() {
-        val names = listOf("valid-v2.qr.txt", "expired-v2.qr.txt", "band-v2.qr.txt", "tampered-v2.qr.txt", "unknown-field-v2.qr.txt", "valid.qr.txt")
+        val names = listOf("valid-v2.qr.txt", "expired-v2.qr.txt", "band-v2.qr.txt", "tampered-v2.qr.txt", "unknown-field-v2.qr.txt", "restored-v2.qr.txt", "valid.qr.txt")
         names.forEach { assertTrue(it, Fixtures.vector(it).trim().length < 1200) }
         // The largest payload: demo, full disclosure, fuel line, a long version name and extreme values.
         val big = Fixtures.payloadV2(demo = true, days = 90).let {
@@ -276,6 +277,7 @@ class VerifierTest {
                 app = it.app.copy(ver = "10.20.30-release"),
                 summary = it.summary.copy(weeklyIncomeMedianPaise = -99_999_999_999, earningsPerActiveHourPaise = 99_999_999_999),
                 expenses = it.expenses!!.copy(weeklyDistanceMedianM = 99_999_999, weeklyNetMedianPaise = -99_999_999_999),
+                restored = Restored(13, List(Restored.MAX_FROM) { i -> Crypto.subject(byteArrayOf(i.toByte())) }.sorted()),
             )
         }
         val qr = Codec.qr(Passport.seal(big, SoftSigner(a), withChain = false))
@@ -338,6 +340,39 @@ class VerifierTest {
         val bare = Certs.cert(b.public, b.private, "Saakshi Test Root")
         val certs = listOf(chain(Certs.keyDescription()).first(), bare)
         assertEquals(Reason.CHAIN, attested(certs, verifier(roots = listOf(x509(bare)))).reason)
+    }
+
+    @Test
+    fun restoredV2() {
+        val verdict = check("restored-v2.qr.txt", verifier(known = true))
+        assertEquals(Status.VALID, verdict.status)
+        assertEquals(Fixtures.restored, verdict.payload!!.restored)
+        assertEquals(null, check("valid-v2.qr.txt", verifier(known = true)).payload!!.restored)
+    }
+
+    @Test
+    fun restoredFieldIsStrict() {
+        val good = Passport.json(Fixtures.payloadV2(restored = Fixtures.restored))
+        val other = Crypto.subject(b.public.encoded)
+        val own = Crypto.subject(a.public.encoded)
+        fun restored(weeks: Int, from: List<String>) = JsonObject(
+            good + ("restored" to Passport.JSON.encodeToJsonElement(Restored.serializer(), Restored(weeks, from))),
+        )
+        fun sealed(p: JsonObject) = Codec.qr(Envelope(p, B64.enc(Fixtures.sign(a.private, Canonical.encode(p).toByteArray())), B64.enc(a.public.encoded)))
+        assertEquals(Status.VALID, verifier(known = true).verify(sealed(good), now).status)
+        val five = List(5) { Crypto.subject(byteArrayOf(it.toByte())) }.sorted()
+        listOf(
+            restored(0, listOf(other)),
+            restored(14, listOf(other)),
+            restored(1, emptyList()),
+            restored(1, five),
+            restored(1, five.take(2).reversed()),
+            restored(1, listOf(other, other)),
+            restored(1, listOf(own)),
+            restored(1, listOf("short")),
+            JsonObject(Passport.json(Fixtures.payload()) + ("restored" to good.getValue("restored"))),
+            JsonObject(good + ("restored" to JsonObject(good.getValue("restored").jsonObject + ("extra" to JsonPrimitive(1))))),
+        ).forEachIndexed { i, bad -> assertEquals("case $i", Reason.UNSUPPORTED, verifier().verify(sealed(bad), now).reason) }
     }
 
     @Test

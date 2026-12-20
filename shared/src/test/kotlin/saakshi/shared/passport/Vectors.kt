@@ -34,6 +34,7 @@ fun main() {
     // A 30-day passport stretched to 90 days: a well-formed v2 field set, so only the signature catches it.
     val extended = JsonObject(v2.p + ("expiresAt" to JsonPrimitive(Fixtures.ISSUED_AT + 90 * Passport.DAY_MS)))
     write("tampered-v2.qr.txt", Codec.qr(v2.copy(p = extended)))
+    write("restored-v2.qr.txt", Codec.qr(Passport.seal(Fixtures.payloadV2(restored = Fixtures.restored), signer, withChain = false)))
     val extra = JsonObject(v2.p + ("extra" to JsonPrimitive(1)))
     write("unknown-field-v2.qr.txt", Codec.qr(Envelope(extra, B64.enc(Fixtures.sign(a.private, Canonical.encode(extra).toByteArray())), v2.k)))
 }

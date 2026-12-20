@@ -27,4 +27,6 @@
     <string name="payload_fuel_setting_note">आपकी शिफ़्ट की दूरी से, कमाई वाले पेज और पासपोर्ट में ईंधन का अनुमान जोड़ता है। बंद करने के लिए खाली छोड़ें।</string>
     <string name="payload_fuel_invalid">प्रति किमी रुपये डालें, जैसे 3.50 (ज़्यादा से ज़्यादा ₹100)।</string>
     <string name="payload_fuel_week">ईंधन का अनुमान %1$s · %2$s किमी</string>
+    <string name="payload_restored_one">इसमें 1 हफ़्ता शामिल है जो किसी दूसरी कुंजी से बने बैकअप से वापस लाया गया।</string>
+    <string name="payload_restored_many">इसमें %1$d हफ़्ते शामिल हैं जो किसी दूसरी कुंजी से बने बैकअप से वापस लाए गए।</string>
 </resources>

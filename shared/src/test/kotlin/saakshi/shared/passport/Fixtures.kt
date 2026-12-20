@@ -3,6 +3,7 @@ package saakshi.shared.passport
 import saakshi.shared.scoring.Band
 import saakshi.shared.scoring.Expenses
 import saakshi.shared.scoring.IntegrityCounts
+import saakshi.shared.scoring.Restored
 import saakshi.shared.scoring.Score
 import saakshi.shared.scoring.Summary
 import java.io.File
@@ -24,7 +25,7 @@ internal object Fixtures {
     const val PKG = "in.saakshi.rider"
     val app = AppInfo(PKG, "0.2.0")
 
-    fun score(demo: Boolean = false, expenses: Expenses? = null) = Score(
+    fun score(demo: Boolean = false, expenses: Expenses? = null, restored: Restored? = null) = Score(
         from = LocalDate.of(2026, 9, 21),
         to = LocalDate.of(2026, 12, 17),
         weeks = emptyList(),
@@ -33,7 +34,11 @@ internal object Fixtures {
         demo = demo,
         integrityIds = emptyList(),
         expenses = expenses,
+        restored = restored,
     )
+
+    // Two restored weeks from one other key (keyB's subject).
+    val restored by lazy { Restored(2, listOf(Crypto.subject(keyB.public.encoded))) }
 
     // 52 km a week at ₹3.50/km.
     val fuel = Expenses(fuelPaisePerKm = 350, weeklyDistanceMedianM = 52_000, weeklyFuelMedianPaise = 18_200, weeklyNetMedianPaise = 521_800)
@@ -60,7 +65,8 @@ internal object Fixtures {
         demo: Boolean = false,
         expenses: Expenses? = fuel,
         key: KeyPair = keyA,
-    ) = Passport.payload(score(demo, expenses), Crypto.subject(key.public.encoded), ID, ISSUED_AT, app, days, disclosure)
+        restored: Restored? = null,
+    ) = Passport.payload(score(demo, expenses, restored), Crypto.subject(key.public.encoded), ID, ISSUED_AT, app, days, disclosure)
 
     fun sign(key: PrivateKey, data: ByteArray): ByteArray =
         Signature.getInstance("SHA256withECDSA").run { initSign(key); update(data); sign() }

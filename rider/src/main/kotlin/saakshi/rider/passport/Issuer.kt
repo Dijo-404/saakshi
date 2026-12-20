@@ -34,14 +34,15 @@ class Issuer(private val graph: Graph) {
         val now = System.currentTimeMillis()
         val inputs = graph.store.inputs()
         val prefs = graph.prefs
-        val score = Scoring.score(inputs.segments, inputs.payouts, inputs.integrity, asOf = now, fuelPaisePerKm = prefs.fuelPaisePerKm)
+        val signer = graph.signer
+        val subject = Crypto.subject(signer.publicKey)
+        val score = Scoring.score(inputs.segments, inputs.payouts, inputs.integrity, asOf = now, fuelPaisePerKm = prefs.fuelPaisePerKm, self = subject)
         val reasons = Gate.check(score, inputs.integrity, inputs.pending, now)
         if (reasons.isNotEmpty()) return@withContext Issue.Refused(reasons)
 
-        val signer = graph.signer
         val payload = Passport.payload(
             score,
-            Crypto.subject(signer.publicKey),
+            subject,
             Passport.newId(SecureRandom()),
             now,
             AppInfo(graph.app.packageName, BuildConfig.VERSION_NAME),

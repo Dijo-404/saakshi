@@ -16,6 +16,7 @@ import saakshi.shared.passport.Disclosure
 import saakshi.shared.scoring.Bounds
 import saakshi.shared.scoring.Expenses
 import saakshi.shared.scoring.IntegrityCounts
+import saakshi.shared.scoring.Restored
 import saakshi.shared.scoring.Summary
 
 class ReportTest {
@@ -193,5 +194,18 @@ class ReportTest {
         val beforeIstMidnight = 1797445740000L
         assertEquals("saakshi-invalid-20261216.pdf", fileName(Verdict(Status.INVALID), beforeIstMidnight))
         assertEquals("saakshi-invalid-20261217.pdf", fileName(Verdict(Status.INVALID), beforeIstMidnight + 120_000))
+    }
+
+    @Test
+    fun restoredWeeksAreNamedInSummaryAndHistory() {
+        val restored = v2.copy(restored = Restored(3, listOf("BBBBBBBBBBBBBBBB")))
+        val r = build(Verdict(Status.VALID, payload = restored))
+        assertTrue(r.lines.contains(Line(Kind.WARN, "${R.string.payload_restored_many}|3")))
+        assertEquals(3, historyRow(Outcome(Verdict(Status.VALID, payload = restored), 1, at)).restoredWeeks)
+        assertEquals(0, historyRow(Outcome(Verdict(Status.INVALID, Reason.TAMPERED, payload = restored), 1, at)).restoredWeeks)
+        assertFalse(build(Verdict(Status.VALID, payload = v2)).has(R.string.payload_restored_many))
+        assertEquals(0, historyRow(Outcome(Verdict(Status.VALID, payload = v2), 1, at)).restoredWeeks)
+        assertEquals("${R.string.payload_restored_one}", restoredText(1, str))
+        assertEquals(null, restoredText(0, str))
     }
 }

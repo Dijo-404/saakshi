@@ -2,7 +2,6 @@ package saakshi.rider.data
 
 import androidx.room.withTransaction
 import kotlinx.coroutines.flow.Flow
-import saakshi.shared.backup.Backup
 import saakshi.shared.backup.Tables
 import saakshi.shared.model.IntegrityEvent
 import saakshi.shared.model.IntegrityType
@@ -57,10 +56,10 @@ class Store(private val db: Db) {
 
     suspend fun inputs(): Inputs = Inputs(
         segments = dao.allSegments().map {
-            Segment(it.id, it.start, it.end, SegmentKind.valueOf(it.kind), it.demo, it.distanceM)
+            Segment(it.id, it.start, it.end, SegmentKind.valueOf(it.kind), it.demo, it.distanceM, it.origin)
         },
         payouts = dao.payoutsWith(PayoutRow.CONFIRMED).map {
-            Payout(it.id, it.time, it.amountPaise, PayoutKind.valueOf(it.kind), it.sourcePkg, it.demo)
+            Payout(it.id, it.time, it.amountPaise, PayoutKind.valueOf(it.kind), it.sourcePkg, it.demo, it.origin)
         },
         integrity = dao.allIntegrity().map {
             IntegrityEvent(it.id, it.time, IntegrityType.valueOf(it.type), it.minutes, it.demo)
@@ -70,14 +69,18 @@ class Store(private val db: Db) {
 
     suspend fun tables(): Tables = Rows.tables(dao.allSegments(), dao.allPayouts(), dao.allIntegrity(), dao.allConsents())
 
-    /** Adds the backup's rows not already here, in one transaction. Ids are new; demo and payout status are kept. */
-    suspend fun restore(backup: Tables): Added = db.withTransaction {
-        val fresh = Backup.fresh(tables(), Rows.normalised(backup))
-        val segments = Rows.segments(fresh).also { if (it.isNotEmpty()) dao.insertSegments(it) }
-        val payouts = dao.insertPayouts(Rows.payouts(fresh)).count { it != -1L }
-        val integrity = Rows.integrity(fresh).also { addIntegrity(it) }
-        Rows.consents(fresh).also { if (it.isNotEmpty()) dao.insertConsents(it) }
-        Added(segments.size, payouts, integrity.size)
+    /**
+     * Adds the backup's rows not already here, in one transaction (D53). [demo]: the backup's key was not
+     * attested, so every row is stored as demo. [origin]: the backup key's subject, kept on each restored row.
+     */
+    suspend fun restore(backup: Tables, demo: Boolean, origin: String): Added = db.withTransaction {
+        val stored = Batch(dao.everySegment(), dao.allPayouts(), dao.allIntegrity(), dao.allConsents())
+        val fresh = Rows.fresh(stored, Rows.batch(backup, demo, origin))
+        if (fresh.segments.isNotEmpty()) dao.insertSegments(fresh.segments)
+        val payouts = dao.insertPayouts(fresh.payouts).count { it != -1L }
+        addIntegrity(fresh.integrity)
+        if (fresh.consents.isNotEmpty()) dao.insertConsents(fresh.consents)
+        Added(fresh.segments.size, payouts, fresh.integrity.size)
     }
 
     fun checks(): Flow<List<CheckRow>> = dao.checks()

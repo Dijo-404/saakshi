@@ -56,8 +56,28 @@ class MigrationTest {
         MIGRATE_2_3.migrate(db)
 
         assertEquals(listOf(CHECKS_SQL), executed)
-        assertTrue(CHECKS_SQL in roomSchema())
+        // MIGRATE_4_5 adds restoredWeeks later.
+        val later = CHECKS_SQL.dropLast(1) + ", `restoredWeeks` INTEGER NOT NULL DEFAULT 0)"
+        assertTrue(later in roomSchema())
         assertEquals(2, MIGRATE_2_3.startVersion)
         assertEquals(3, MIGRATE_2_3.endVersion)
+    }
+
+    @Test
+    fun migrationAddsOriginExactlyAsRoomExpects() {
+        val executed = mutableListOf<String>()
+        val db = recorder<SupportSQLiteDatabase> { name, args -> if (name == "execSQL") executed += args!![0] as String; null }
+        MIGRATE_4_5.migrate(db)
+
+        assertEquals(ORIGIN_SQL, executed)
+        val schema = roomSchema()
+        listOf("segments", "payouts", "integrity").forEach { t ->
+            val create = schema.single { it.contains("TABLE IF NOT EXISTS `$t`") }
+            assertTrue(create, "`origin` TEXT NOT NULL DEFAULT ''" in create)
+        }
+        val checks = schema.single { it.contains("TABLE IF NOT EXISTS `checks`") }
+        assertTrue(checks, "`restoredWeeks` INTEGER NOT NULL DEFAULT 0" in checks)
+        assertEquals(4, MIGRATE_4_5.startVersion)
+        assertEquals(5, MIGRATE_4_5.endVersion)
     }
 }

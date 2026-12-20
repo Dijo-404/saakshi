@@ -44,6 +44,7 @@ New passports are v2 (D47–D49). v1 passports are still verified exactly as bef
 - `disclosure` is `FULL` or `BAND` (the rider's "Show an income range instead of exact figures" switch).
 - **BAND** replaces the exact income figures. The summary has no `weeklyIncomeMedianPaise` and no `earningsPerActiveHourPaise`, and carries `"weeklyIncomeBandPaise": {"min": 500000, "max": 600000}` instead. In `expenses`, `weeklyNetMedianPaise` is replaced by `weeklyNetBandPaise`. Bands come from one fixed table (`shared/passport/Disclosure.kt`), in rupees a week, min inclusive, max exclusive: below 2,000 (no `min`), 2,000–3,000, 3,000–4,000, 4,000–5,000, 5,000–6,000, 6,000–8,000, 8,000–10,000, 10,000–15,000, 15,000 and above (no `max`). A negative median falls in the lowest band. The verifier accepts only bands from this table. `weeklyFuelMedianPaise` stays: it equals the fuel of the median distance (`scoring.md`), so it reveals nothing the rate and distance don't, and it is an expense, not income.
 - **`expenses`** is present only when the rider has set a fuel cost per km (Settings). Its rules are in `scoring.md`. With no rate there is no `expenses` field.
+- **`restored`** (optional, D53): `{"weeks": 2, "from": ["Ab3dEf6hIj9kLm0n"]}`, present only when at least one week of the period has a counted segment or payout restored from a backup signed by another key. `weeks` is that number (1–13); `from` lists the subjects of those backup keys, sorted, without repeats, at most 4, never the passport's own `subject`. With no restored week there is no `restored` field. Rules in `scoring.md` → Restored weeks.
 - Fields are omitted, never `null`.
 - All numbers are integers. Dates in `period` are `yyyy-MM-dd` in IST, both inclusive (`scoring.md`). The example is issued Thu 2026-12-17 10:30 IST.
 - `subject` = base64url_nopad(SHA-256(SPKI DER bytes)).take(16).
@@ -51,7 +52,7 @@ New passports are v2 (D47–D49). v1 passports are still verified exactly as bef
 - `id`: 6 random characters from base32 (Crockford), for humans to quote.
 
 ### 2.2 v1 (still verified)
-A v1 payload has `"v": 1` and exactly these fields: `v`, `id`, `subject`, `issuedAt`, `period`, `summary` (with `weeklyIncomeMedianPaise` and `earningsPerActiveHourPaise`, no band), `integrity`, `demo`, `app`. It has no `expiresAt`, `disclosure` or `expenses`, never expires, and gets the "Issued more than 30 days ago" warning instead. The v1 test vectors are kept byte for byte.
+A v1 payload has `"v": 1` and exactly these fields: `v`, `id`, `subject`, `issuedAt`, `period`, `summary` (with `weeklyIncomeMedianPaise` and `earningsPerActiveHourPaise`, no band), `integrity`, `demo`, `app`. It has no `expiresAt`, `disclosure`, `expenses` or `restored`, never expires, and gets the "Issued more than 30 days ago" warning instead. The v1 test vectors are kept byte for byte.
 
 **Canonicalisation (must match on both sides; put it in `shared`):**
 UTF-8; object keys sorted lexicographically by Unicode code point at every level; no whitespace; integers in plain decimal; no floats, no nulls (omit the field instead). Strings follow RFC 8785: escape only `"`, `\` and U+0000–U+001F (`\b \f \n \r \t`, else `\u00xx` in lowercase hex); everything else is raw UTF-8.
@@ -83,7 +84,7 @@ Shared through the Android share sheet (Nearby Share, WhatsApp, email) as `appli
 ## 5. Verification algorithm (Lender role, `rider/lender` + `shared/verify`)
 0. Input: camera scan, **Open file** (`ACTION_OPEN_DOCUMENT`; `.saakshi` or `.txt`) or paste. VIEW and SEND intent filters for `application/vnd.saakshi+json`, `application/json`, `application/octet-stream` and `text/plain`. A passport shared to the app while in the Rider role opens a dialog offering to switch to Lender (screen lock required). Input starting with `SAAKSHI1.` is the QR form; otherwise it is the file JSON.
 1. QR: strip `SAAKSHI1.`, base64url-decode, inflate, parse the JSON. File: parse the JSON. Numbers parse as `Long`; reject `.`, `e` and values beyond ±2^53. Any failure → **INVALID (unreadable)**.
-2. Check `p.v` is 1 or 2, and that `p` has exactly that version's field set (§2, §2.2): required fields present, no unknown fields at any level, FULL and BAND fields not mixed, bands from the table, `expiresAt` − `issuedAt` exactly 7, 30 or 90 days, and `fuelPaisePerKm` from 1 to 10,000 → else **INVALID (unsupported)**.
+2. Check `p.v` is 1 or 2, and that `p` has exactly that version's field set (§2, §2.2): required fields present, no unknown fields at any level, FULL and BAND fields not mixed, bands from the table, `expiresAt` − `issuedAt` exactly 7, 30 or 90 days, `fuelPaisePerKm` from 1 to 10,000, and `restored` (v2 only) with `weeks` 1–13 and `from` 1–4 sorted, distinct 16-character subjects other than `subject` → else **INVALID (unsupported)**.
 3. Base64url-decode `k`. Canonicalise the parsed `p` tree as received and verify `s` with `k` using `SHA256withECDSA`. A failure → **INVALID (tampered or wrong key)**.
 4. Check `subject == base64url_nopad(SHA-256(decoded k)).take(16)` → else **INVALID**.
 5. If `chain` is present (file):
@@ -101,7 +102,7 @@ Shared through the Android share sheet (Nearby Share, WhatsApp, email) as `appli
    - **Orange EXPIRED**: "Passport expired on <date>: ask the rider for a new one". The summary is still shown, since the signature is good
    - **Red INVALID** + the reason
    - **DEMO DATA** watermark if `p.demo == true`, in every state
-8. Render the summary: weekly income (₹, or the range with "The rider chose to show a range"), hours per week, days worked, band with a plain-language meaning, and with `expenses` "Fuel a week (rider's estimate at ₹X/km)", distance a week and net weekly income (or its range); integrity counts, period, issue date, **Valid until** (v2), passport id.
+8. Render the summary: weekly income (₹, or the range with "The rider chose to show a range"), with `restored` the line "Includes N weeks restored from a backup made with another key", hours per week, days worked, band with a plain-language meaning, and with `expenses` "Fuel a week (rider's estimate at ₹X/km)", distance a week and net weekly income (or its range); integrity counts, period, issue date, **Valid until** (v2), passport id.
 9. v1 only: warn if `issuedAt` is older than 30 days: "Issued more than 30 days ago".
 10. Add the check to **Recent checks** (§7).
 
@@ -111,13 +112,13 @@ Generated once by a separate Gradle task from a committed test-only software EC 
 - `tampered-amount.qr.txt` (change a digit in `p.summary`, re-canonicalise and re-encode, keeping `s` and `k`)
 - `wrong-key.qr.txt` (`s` from key B, with `k` and `subject` from key A)
 - `demo.qr.txt`
-- v2: `valid-v2.qr.txt`, `valid-v2.saakshi`, `attested-v2.saakshi` (FULL, with `expenses`, 30 days), `expired-v2.qr.txt` (7 days), `band-v2.qr.txt` (BAND, demo), `tampered-v2.qr.txt` (`expiresAt` stretched from 30 to 90 days, old signature), `unknown-field-v2.qr.txt` (an extra field, correctly signed)
+- v2: `valid-v2.qr.txt`, `valid-v2.saakshi`, `attested-v2.saakshi` (FULL, with `expenses`, 30 days), `expired-v2.qr.txt` (7 days), `band-v2.qr.txt` (BAND, demo), `tampered-v2.qr.txt` (`expiresAt` stretched from 30 to 90 days, old signature), `unknown-field-v2.qr.txt` (an extra field, correctly signed), `restored-v2.qr.txt` (FULL, `restored` with 2 weeks from key B's subject)
 
 Verifier unit tests must return the expected state for each, with a fixed scan time for expiry. ECDSA signatures are randomised, so the generator (`./gradlew :shared:vectors`) only writes files that are missing: delete a vector to regenerate it.
 
 ## 7. Lender check history
 Every completed check, in any state, adds one row to the `checks` table of the app's encrypted database (`rider/lender/History.kt`). The Check tab lists them under **Recent checks**, newest first.
-- **Stored:** check time, status (VALID, UNVERIFIED, EXPIRED, INVALID), reason, passport `id` (cut to 64 characters), `weeklyIncomeMedianPaise` (absent for a BAND passport), and `demo`. An EXPIRED row may keep the income, because its signature is good.
+- **Stored:** check time, status (VALID, UNVERIFIED, EXPIRED, INVALID), reason, passport `id` (cut to 64 characters), `weeklyIncomeMedianPaise` (absent for a BAND passport), `demo`, and `restored.weeks` (0 when absent or INVALID; the list shows "Includes N weeks restored…"). An EXPIRED row may keep the income, because its signature is good.
 - **Not stored:** the QR text or file, the signature, the public key, `subject`, or any other payload field. An INVALID row has no income, because the figure could be forged.
 - The newest 200 rows are kept. **Delete my data** (rider records) and **Forget trusted keys** leave them; Settings → **Clear check history** deletes them all.
 - A failure to save the row is logged and does not change the verdict shown.

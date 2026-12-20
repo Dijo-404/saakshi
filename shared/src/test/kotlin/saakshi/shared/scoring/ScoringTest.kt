@@ -239,4 +239,42 @@ class ScoringTest {
             assertEquals(expected, shuffled)
         }
     }
+
+    @Test
+    fun restoredWeeksCountOtherKeysOnly() {
+        val self = "selfselfselfself"
+        val (segs, pays) = pastWeeks(listOf(100, 200, 300, 400))
+        val restored = listOf(
+            segs[0].copy(origin = "BBBBBBBBBBBBBBBB"),
+            segs[1].copy(origin = self),
+            segs[2],
+            segs[3],
+        )
+        val paid = pays.mapIndexed { i, p -> if (i == 2) p.copy(origin = "AAAAAAAAAAAAAAAA") else p }
+        val s = Scoring.score(restored, paid, emptyList(), asOf, self = self)
+        assertEquals(Restored(2, listOf("AAAAAAAAAAAAAAAA", "BBBBBBBBBBBBBBBB")), s.restored)
+        assertEquals(listOf(true, false, true, false, false), s.weeks.map { it.restored })
+        assertEquals(null, Scoring.score(segs, pays, emptyList(), asOf, self = self).restored)
+        // Outside the period, or an uncounted kind, never counts.
+        val old = seg(90, at(monday.minusWeeks(20), 10), 60).copy(origin = "CCCCCCCCCCCCCCCC")
+        val off = seg(91, at(today, 8), 60, SegmentKind.OFF_SHIFT).copy(origin = "DDDDDDDDDDDDDDDD")
+        assertEquals(s.restored, Scoring.score(restored + old + off, paid, emptyList(), asOf, self = self).restored)
+    }
+
+    @Test
+    fun restoredKeepsAtMostFourOrigins() {
+        val (segs, pays) = pastWeeks(List(6) { 100L })
+        val tagged = segs.mapIndexed { i, x -> x.copy(origin = "${'A' + i}".repeat(16)) }
+        val r = Scoring.score(tagged, pays, emptyList(), asOf, self = "x").restored!!
+        assertEquals(6, r.weeks)
+        assertEquals(listOf("A", "B", "C", "D").map { it.repeat(16) }, r.from)
+    }
+
+    @Test
+    fun weekDemoFollowsItsOwnRows() {
+        val (segs, pays) = pastWeeks(listOf(100, 200))
+        val s = score(listOf(segs[0].copy(demo = true), segs[1]), pays.mapIndexed { i, p -> if (i == 1) p.copy(sourcePkg = SIM_PACKAGE) else p })
+        assertEquals(listOf(true, true, false), s.weeks.map { it.demo })
+        assertEquals(listOf(false, false, false), score(segs, pays).weeks.map { it.demo })
+    }
 }

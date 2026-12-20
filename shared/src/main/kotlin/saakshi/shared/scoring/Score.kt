@@ -49,6 +49,8 @@ data class Week(
     val segmentIds: List<Long>,
     val payoutIds: List<Long>,
     val distanceM: Long = 0,
+    val demo: Boolean = false,
+    val restored: Boolean = false,
 )
 
 data class Score(
@@ -60,6 +62,15 @@ data class Score(
     val demo: Boolean,
     val integrityIds: List<Long>,
     val expenses: Expenses? = null,
+    val restored: Restored? = null,
 )
+
+/** Weeks whose records came from a backup signed by another key (D53); [from] holds those keys' subjects. */
+@Serializable
+data class Restored(val weeks: Int, val from: List<String>) {
+    companion object {
+        const val MAX_FROM = 4
+    }
+}
 
 enum class Refusal { MOCK_LOCATION_RECENT, NO_HISTORY, PENDING_ENTRIES }

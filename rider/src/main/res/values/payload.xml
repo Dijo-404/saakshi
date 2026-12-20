@@ -27,4 +27,6 @@
     <string name="payload_fuel_setting_note">Adds a fuel estimate to Earnings and your passport, from the distance of your shifts. Leave empty to turn it off.</string>
     <string name="payload_fuel_invalid">Enter rupees per km, such as 3.50 (at most ₹100).</string>
     <string name="payload_fuel_week">Fuel estimate %1$s · %2$s km</string>
+    <string name="payload_restored_one">Includes 1 week restored from a backup made with another key.</string>
+    <string name="payload_restored_many">Includes %1$d weeks restored from a backup made with another key.</string>
 </resources>

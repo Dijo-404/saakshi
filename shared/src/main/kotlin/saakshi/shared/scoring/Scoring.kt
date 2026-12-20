@@ -22,6 +22,8 @@ object Scoring {
         var ridingMs = 0L
         var earnings = 0L
         var distanceM = 0L
+        var demo = false
+        var restored = false
         val dayMs = TreeMap<LocalDate, Long>()
         val segmentIds = TreeSet<Long>()
         val payoutIds = TreeSet<Long>()
@@ -33,6 +35,7 @@ object Scoring {
         integrity: List<IntegrityEvent>,
         asOf: Long,
         fuelPaisePerKm: Long = 0,
+        self: String = "",
     ): Score {
         val to = Ist.date(asOf)
         val last = Ist.monday(to)
@@ -40,6 +43,15 @@ object Scoring {
         val from = maxOf(last.minusWeeks(12), earliest?.let { Ist.monday(Ist.date(it)) } ?: last)
         val start = Ist.startOf(from)
         val weeks = generateSequence(from) { it.plusWeeks(1) }.takeWhile { it <= last }.associateWith { Acc() }
+        val origins = TreeSet<String>()
+        // A row counts as restored when another key's backup brought it here.
+        fun mark(acc: Acc, demo: Boolean, origin: String) {
+            if (demo) acc.demo = true
+            if (origin.isNotEmpty() && origin != self) {
+                acc.restored = true
+                origins += origin
+            }
+        }
 
         for (s in segments) {
             if (s.kind !in ACTIVE) continue
@@ -56,6 +68,7 @@ object Scoring {
                 acc.dayMs.merge(day, next - t, Long::plus)
                 acc.distanceM += share(next) - share(t)
                 acc.segmentIds += s.id
+                mark(acc, s.demo, s.origin)
                 t = next
             }
         }
@@ -64,6 +77,7 @@ object Scoring {
             val acc = weeks.getValue(Ist.monday(Ist.date(p.time)))
             acc.earnings += if (p.kind == PayoutKind.DEDUCTION) -p.amountPaise else p.amountPaise
             acc.payoutIds += p.id
+            mark(acc, p.demo || p.sourcePkg == SIM_PACKAGE, p.origin)
         }
 
         val rows = weeks.map { (monday, acc) ->
@@ -78,6 +92,8 @@ object Scoring {
                 segmentIds = acc.segmentIds.toList(),
                 payoutIds = acc.payoutIds.toList(),
                 distanceM = acc.distanceM,
+                demo = acc.demo,
+                restored = acc.restored,
             )
         }
         val events = integrity.filter { it.time in start..asOf }
@@ -96,6 +112,7 @@ object Scoring {
                 events.any { it.demo },
             integrityIds = events.map { it.id }.sorted(),
             expenses = Fuel.expenses(rows, fuelPaisePerKm),
+            restored = rows.count { it.restored }.takeIf { it > 0 }?.let { Restored(it, origins.take(Restored.MAX_FROM)) },
         )
     }
 

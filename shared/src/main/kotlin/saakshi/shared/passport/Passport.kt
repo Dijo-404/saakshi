@@ -44,6 +44,7 @@ object Passport {
             integrity = score.integrity,
             demo = score.demo,
             app = app,
+            restored = score.restored,
         )
     }
 

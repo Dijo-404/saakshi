@@ -6,7 +6,8 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 import kotlinx.serialization.Serializable
 
-// @Serializable rows go into backups whole (D53): a new column with a default needs no backup change.
+// @Serializable rows go into backups whole (D53). A new column must be added to Rows.LATER, or older backups are refused.
+// origin: the subject of the key whose backup brought the row here; empty for rows recorded on this phone.
 @Serializable
 @Entity(tableName = "segments")
 data class SegmentRow(
@@ -20,6 +21,7 @@ data class SegmentRow(
     val fixes: Int = 0,
     val demo: Boolean = false,
     @ColumnInfo(defaultValue = "0") val distanceM: Long = 0,
+    @ColumnInfo(defaultValue = "") val origin: String = "",
 )
 
 @Serializable
@@ -34,6 +36,7 @@ data class PayoutRow(
     val manual: Boolean = false,
     val demo: Boolean = false,
     val dedupe: String,
+    @ColumnInfo(defaultValue = "") val origin: String = "",
 ) {
     companion object {
         const val PENDING = "PENDING"
@@ -50,6 +53,7 @@ data class IntegrityRow(
     val type: String,
     val minutes: Int = 0,
     val demo: Boolean = false,
+    @ColumnInfo(defaultValue = "") val origin: String = "",
 )
 
 @Entity(tableName = "passports")
@@ -86,4 +90,5 @@ data class CheckRow(
     val passportId: String? = null,
     val weeklyPaise: Long? = null,
     val demo: Boolean = false,
+    @ColumnInfo(defaultValue = "0") val restoredWeeks: Int = 0,
 )

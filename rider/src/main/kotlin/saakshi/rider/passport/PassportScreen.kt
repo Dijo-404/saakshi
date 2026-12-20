@@ -71,6 +71,7 @@ import saakshi.rider.lender.day
 import saakshi.rider.lender.ist
 import saakshi.rider.lender.istDate
 import saakshi.rider.lender.range
+import saakshi.rider.lender.restoredText
 import saakshi.rider.ui.Cta
 import saakshi.rider.ui.Dots
 import saakshi.rider.ui.Flip
@@ -272,6 +273,7 @@ private fun Issued(graph: Graph, issued: Issue.Issued) {
                     Text(stringResource(R.string.passport_too_long))
                 }
                 Text(p.id, style = MaterialTheme.typography.bodySmall)
+                Restored(p)
             }
         }
     }
@@ -404,6 +406,13 @@ private fun Consent(row: ConsentRow) {
         Text("$time · ${row.passportId}", style = MaterialTheme.typography.bodySmall)
         row.note?.let { Text(stringResource(R.string.passport_consent_with, it), style = MaterialTheme.typography.bodySmall) }
     }
+}
+
+// The lender sees the same line (D53).
+@Composable
+private fun Restored(p: Payload) {
+    val res = LocalResources.current
+    restoredText(p.restored?.weeks ?: 0) { id, args -> res.getString(id, *args) }?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
 }
 
 @Composable

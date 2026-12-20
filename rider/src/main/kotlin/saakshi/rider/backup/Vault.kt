@@ -60,7 +60,7 @@ class Vault(private val graph: Graph) {
         val bytes = graph.app.contentResolver.openInputStream(uri)?.use(::bounded) ?: throw IOException("no input stream")
         val opened = Backup.open(bytes, passphrase, verifier, System.currentTimeMillis(), allowSoftware = BuildConfig.TOOLS)
         val added = try {
-            graph.store.restore(opened.tables)
+            graph.store.restore(opened.tables, opened.demo, opened.subject)
         } catch (e: IllegalArgumentException) {
             // Signed, but a row that does not decode (also SerializationException).
             throw Refused(Problem.UNREADABLE)

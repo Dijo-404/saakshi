@@ -9,6 +9,7 @@ data class Segment(
     val kind: SegmentKind,
     val demo: Boolean = false,
     val distanceM: Long = 0,
+    val origin: String = "",
 )
 
 enum class PayoutKind { PAYOUT, INCENTIVE, TIP, DEDUCTION }
@@ -20,6 +21,7 @@ data class Payout(
     val kind: PayoutKind,
     val sourcePkg: String,
     val demo: Boolean = false,
+    val origin: String = "",
 )
 
 data class Pending(val id: Long, val time: Long)

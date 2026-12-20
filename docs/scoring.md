@@ -72,6 +72,10 @@ Signing is refused when any of these hold. The gate returns every failing reason
 2. weeksCovered = 0 → reason `NO_HISTORY`
 3. Any `pending` payout whose notification time is more than 7 days before `asOf` → reason `PENDING_ENTRIES` (asks the rider to confirm or reject them)
 
+## Restored weeks (D53)
+`Scoring.score(..., self)` takes the current key's subject. A week is **restored** when any segment counted in it (an active kind, inside the period) or any confirmed payout counted in it has a non-empty `origin` other than `self`. `Score.restored` = `{weeks, from}` when at least one week is restored: `weeks` = the number of restored weeks, `from` = the distinct origins of those rows, sorted, the first 4. It goes into the v2 payload as `restored` (`passport.md`); no restored week, no field. Rows recorded on this phone have an empty origin. Each `Week` also carries `demo` (any counted demo segment, demo payout or Payout Sim payout) for the JSON export (D55).
+Tests: `ScoringTest.restoredWeeksCountOtherKeysOnly`, `restoredKeepsAtMostFourOrigins`, `weekDemoFollowsItsOwnRows`.
+
 ## Coach rules
 `Coach.tips(score, refusals, integrity, pending, asOf)` in `shared/coach/Coach.kt` (D51). Candidate tips in this order; the first 3 are shown. If none apply, the single tip is `READY` ("Your passport is ready to show a lender"). Arguments are integers; the app words them.
 1. `MOCK_WAIT(hours)`: gate reason `MOCK_LOCATION_RECENT`. hours = ceil((last non-demo MOCK_FIX at or before asOf + 24 h − asOf) / 1 h), clamped to 1..24

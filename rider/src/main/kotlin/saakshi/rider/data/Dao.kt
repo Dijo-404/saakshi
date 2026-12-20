@@ -12,6 +12,10 @@ interface EventDao {
     @Query("SELECT * FROM segments WHERE `end` > :from AND start < :to ORDER BY start")
     fun segments(from: Long, to: Long): Flow<List<SegmentRow>>
 
+    // Provisional ones too: a restore must not lay old rows over a shift in progress.
+    @Query("SELECT * FROM segments ORDER BY start")
+    suspend fun everySegment(): List<SegmentRow>
+
     @Query("SELECT * FROM segments WHERE provisional = 0 ORDER BY start")
     suspend fun allSegments(): List<SegmentRow>
 

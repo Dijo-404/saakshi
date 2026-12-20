@@ -2,8 +2,6 @@ package saakshi.shared.backup
 
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.boolean
-import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -11,6 +9,7 @@ import org.junit.Assert.fail
 import org.junit.Test
 import saakshi.shared.passport.Attestation
 import saakshi.shared.passport.Certs
+import saakshi.shared.passport.Crypto
 import saakshi.shared.passport.Fixtures
 import saakshi.shared.passport.Reason
 import saakshi.shared.passport.SoftSigner
@@ -76,6 +75,7 @@ class BackupTest {
         assertFalse(opened.demo)
         assertEquals(now, opened.createdAt)
         assertEquals(stripped(tables), opened.tables)
+        assertEquals(Crypto.subject(Fixtures.keyA.public.encoded), opened.subject)
         assertTrue(file.copyOf(10).decodeToString() == "SAAKSHIBAK")
     }
 
@@ -120,28 +120,13 @@ class BackupTest {
     }
 
     @Test
-    fun softwareKeyMarkedDemoInTools() {
+    fun softwareKeyFlaggedDemoInTools() {
+        // The rows come back as signed; the app forces demo on each one after decoding (RowsTest).
         val file = Backup.seal(tables, now, SoftSigner(Fixtures.keyA), pass)
         val opened = Backup.open(file, pass, verifier, now, allowSoftware = true)
         assertTrue(opened.demo)
-        listOf("segments", "payouts", "integrity").forEach { t ->
-            assertTrue(opened.tables.getValue(t).all { it.getValue("demo").jsonPrimitive.boolean })
-        }
-        assertFalse("demo" in opened.tables.getValue("consents").single())
-        assertEquals("PENDING", opened.tables.getValue("payouts")[1].getValue("status").jsonPrimitive.content)
-    }
-
-    @Test
-    fun demoMarkedEvenWithoutDemoColumn() {
-        val bare = mapOf(
-            "segments" to listOf(row("start" to 1, "end" to 2, "kind" to "RIDING")),
-            "payouts" to listOf(row("time" to 5, "amountPaise" to 100, "kind" to "PAYOUT", "sourcePkg" to "x", "dedupe" to "d")),
-            "integrity" to listOf(row("time" to 7, "type" to "MOCK_FIX")),
-        )
-        val opened = Backup.open(Backup.seal(bare, now, SoftSigner(Fixtures.keyA), pass), pass, verifier, now, allowSoftware = true)
-        listOf("segments", "payouts", "integrity").forEach { t ->
-            assertTrue(opened.tables.getValue(t).single().getValue("demo").jsonPrimitive.boolean)
-        }
+        assertEquals(stripped(tables), opened.tables)
+        assertEquals(Crypto.subject(Fixtures.keyA.public.encoded), opened.subject)
     }
 
     @Test
@@ -157,28 +142,6 @@ class BackupTest {
         val opened = Backup.open(Backup.seal(old, now, attested, pass), pass, verifier, now, false)
         assertEquals(old["segments"], opened.tables["segments"])
         assertEquals(emptyList<JsonObject>(), opened.tables["payouts"])
-    }
-
-    @Test
-    fun doubleImportAddsNothing() {
-        val opened = Backup.open(Backup.seal(tables, now, attested, pass), pass, verifier, now, false).tables
-        val first = Backup.fresh(emptyMap(), opened)
-        assertEquals(opened, first)
-        // Same rows under other local ids, as after the first restore.
-        val stored = first.mapValues { (_, rows) -> rows.mapIndexed { i, r -> JsonObject(r + ("id" to JsonPrimitive(100 + i))) } }
-        assertTrue(Backup.fresh(stored, opened).values.all { it.isEmpty() })
-    }
-
-    @Test
-    fun dedupeIgnoresDemoAndPayoutStatus() {
-        val opened = Backup.open(Backup.seal(tables, now, SoftSigner(Fixtures.keyA), pass), pass, verifier, now, true).tables
-        val confirmedHere = stripped(tables).mapValues { (t, rows) ->
-            if (t == "payouts") rows.map { JsonObject(it + ("status" to JsonPrimitive("CONFIRMED"))) } else rows
-        }
-        assertTrue(Backup.fresh(confirmedHere, opened).values.all { it.isEmpty() })
-        val partial = mapOf("segments" to stripped(tables).getValue("segments").take(1))
-        assertEquals(1, Backup.fresh(partial, opened).getValue("segments").size)
-        assertEquals(2, Backup.fresh(partial, opened).getValue("payouts").size)
     }
 
     private fun x509(der: ByteArray) =
