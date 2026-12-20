@@ -336,6 +336,25 @@ class VerifierTest {
     }
 
     @Test
+    fun issuedInTheFutureIsInvalid() {
+        val early = Fixtures.ISSUED_AT - Verifier.SKEW_MS
+        assertEquals(Status.VALID, check("valid-v2.qr.txt", verifier(known = true), at = early).status)
+        val verdict = check("valid-v2.qr.txt", verifier(known = true), at = early - 1)
+        assertEquals(Status.INVALID, verdict.status)
+        assertEquals(Reason.FUTURE, verdict.reason)
+        assertEquals(Reason.FUTURE, check("valid.qr.txt", verifier(known = true), at = early - 1).reason)
+        assertEquals(Reason.TAMPERED, check("tampered-v2.qr.txt", at = early - 1).reason)
+    }
+
+    @Test
+    fun chainJudgedAtIssue() {
+        // The intermediate expires about ten weeks after issue; the passport stays green a year on.
+        val certs = viaIntermediate(Certs.ca(), intermediateNotAfter = "270301000000Z")
+        val envelope = Passport.seal(Fixtures.payload(), SoftSigner(a, certs), withChain = true)
+        assertEquals(Status.VALID, verifier().verify(Codec.file(envelope), Fixtures.ISSUED_AT + 365 * DAY).status)
+    }
+
+    @Test
     fun pinnedRootMustBeCa() {
         val bare = Certs.cert(b.public, b.private, "Saakshi Test Root")
         val certs = listOf(chain(Certs.keyDescription()).first(), bare)

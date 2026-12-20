@@ -147,4 +147,5 @@ private fun reasonText(reason: Reason) = when (reason) {
     Reason.CHALLENGE -> R.string.lender_reason_challenge
     Reason.NOT_ATTESTED -> R.string.lender_reason_not_attested
     Reason.CERT_NOT_PINNED -> R.string.lender_reason_cert_not_pinned
+    Reason.FUTURE -> R.string.lender_reason_future
 }

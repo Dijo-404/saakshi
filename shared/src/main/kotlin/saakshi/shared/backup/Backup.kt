@@ -41,7 +41,9 @@ data class Opened(val tables: Tables, val createdAt: Long, val demo: Boolean, va
 object Backup {
     const val EXT = "saakshibak"
     const val VERSION = 1
-    const val ITERATIONS = 210_000
+    /** OWASP's PBKDF2-HMAC-SHA256 figure. Files written with fewer, down to [MIN_ITERATIONS], still open. */
+    const val ITERATIONS = 600_000
+    const val MIN_ITERATIONS = 210_000
     const val MIN_PASSPHRASE = 8
     val TABLES = listOf("segments", "payouts", "integrity", "consents")
 
@@ -71,21 +73,22 @@ object Backup {
         val k = runCatching { B64.dec(envelope.k) }.getOrNull()
         val sig = runCatching { B64.dec(envelope.s) }.getOrNull()
         if (k == null || sig == null || !Crypto.verify(k, Canonical.encode(p).toByteArray(), sig)) throw Refused(Problem.TAMPERED)
-        val reason = verifier.genuine(k, envelope.chain, now)
+        val createdAt = (p["createdAt"] as? JsonPrimitive)?.longOrNull ?: throw Refused(Problem.UNREADABLE)
+        // Certificates judged when the backup was made: a restore may come long after an intermediate expires.
+        val reason = verifier.genuine(k, envelope.chain, createdAt)
         if (reason != null && !allowSoftware) throw Refused(Problem.NOT_GENUINE, reason)
         val tables = runCatching {
             val all = p["tables"] as JsonObject
             TABLES.associateWith { t -> (all[t] as? JsonArray).orEmpty().map { it as JsonObject } }
         }.getOrElse { throw Refused(Problem.UNREADABLE) }
-        val createdAt = (p["createdAt"] as? JsonPrimitive)?.longOrNull ?: throw Refused(Problem.UNREADABLE)
         return Opened(tables, createdAt, demo = reason != null, subject = Crypto.subject(k))
     }
 
-    internal fun encrypt(plain: ByteArray, passphrase: CharArray, random: SecureRandom): ByteArray {
+    internal fun encrypt(plain: ByteArray, passphrase: CharArray, random: SecureRandom, iterations: Int = ITERATIONS): ByteArray {
         val salt = ByteArray(SALT).also(random::nextBytes)
         val iv = ByteArray(IV).also(random::nextBytes)
-        val header = ByteBuffer.allocate(HEADER).put(MAGIC).put(VERSION.toByte()).putInt(ITERATIONS).put(salt).put(iv).array()
-        return header + cipher(Cipher.ENCRYPT_MODE, passphrase, salt, ITERATIONS, iv, header).doFinal(plain)
+        val header = ByteBuffer.allocate(HEADER).put(MAGIC).put(VERSION.toByte()).putInt(iterations).put(salt).put(iv).array()
+        return header + cipher(Cipher.ENCRYPT_MODE, passphrase, salt, iterations, iv, header).doFinal(plain)
     }
 
     internal fun decrypt(bytes: ByteArray, passphrase: CharArray): ByteArray {
@@ -93,7 +96,7 @@ object Backup {
         val head = ByteBuffer.wrap(bytes, MAGIC.size, HEADER - MAGIC.size)
         if (head.get().toInt() != VERSION) throw Refused(Problem.UNSUPPORTED)
         // Bounded so a crafted file can't stall the phone in the KDF.
-        val iterations = head.int.takeIf { it in ITERATIONS..MAX_ITERATIONS } ?: throw Refused(Problem.UNREADABLE)
+        val iterations = head.int.takeIf { it in MIN_ITERATIONS..MAX_ITERATIONS } ?: throw Refused(Problem.UNREADABLE)
         val salt = ByteArray(SALT).also { head.get(it) }
         val iv = ByteArray(IV).also { head.get(it) }
         return try {

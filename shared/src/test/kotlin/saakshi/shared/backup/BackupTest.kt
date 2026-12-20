@@ -15,6 +15,7 @@ import saakshi.shared.passport.Reason
 import saakshi.shared.passport.SoftSigner
 import saakshi.shared.passport.Verifier
 import java.io.ByteArrayInputStream
+import java.security.KeyPairGenerator
 import java.security.SecureRandom
 import java.security.cert.CertificateFactory
 import java.security.cert.X509Certificate
@@ -142,6 +143,31 @@ class BackupTest {
         val opened = Backup.open(Backup.seal(old, now, attested, pass), pass, verifier, now, false)
         assertEquals(old["segments"], opened.tables["segments"])
         assertEquals(emptyList<JsonObject>(), opened.tables["payouts"])
+    }
+
+    @Test
+    fun chainJudgedWhenTheBackupWasMade() {
+        val c = KeyPairGenerator.getInstance("EC").apply { initialize(256) }.generateKeyPair()
+        val chain = listOf(
+            Certs.cert(Fixtures.keyA.public, c.private, "Saakshi Test Leaf", listOf(Certs.attestation(Certs.keyDescription()))),
+            // Expires about ten weeks after the backup below is made.
+            Certs.cert(c.public, Fixtures.keyB.private, "Saakshi Test Intermediate", Certs.ca(), "270301000000Z"),
+            rootDer,
+        )
+        val year = 365L * 24 * 60 * 60 * 1000
+        val file = Backup.seal(tables, now, SoftSigner(Fixtures.keyA, chain), pass)
+        assertFalse(Backup.open(file, pass, verifier, now + year, allowSoftware = false).demo)
+        val late = Backup.seal(tables, now + year, SoftSigner(Fixtures.keyA, chain), pass)
+        assertEquals(Reason.CHAIN, refused(Problem.NOT_GENUINE) { Backup.open(late, pass, verifier, now + year, false) }.reason)
+    }
+
+    @Test
+    fun olderIterationCountsStillOpen() {
+        val plain = "x".toByteArray()
+        val old = Backup.encrypt(plain, pass, SecureRandom(), Backup.MIN_ITERATIONS)
+        assertTrue(plain.contentEquals(Backup.decrypt(old, pass)))
+        val weak = Backup.encrypt(plain, pass, SecureRandom(), Backup.MIN_ITERATIONS - 1)
+        refused(Problem.UNREADABLE) { Backup.decrypt(weak, pass) }
     }
 
     private fun x509(der: ByteArray) =

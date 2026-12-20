@@ -22,6 +22,7 @@ enum class Reason {
     CHALLENGE,
     NOT_ATTESTED,
     CERT_NOT_PINNED,
+    FUTURE,
 }
 
 data class Verdict(
@@ -66,7 +67,10 @@ class Verifier(
         }
         if (payload.subject != Crypto.subject(k)) return base.copy(reason = Reason.SUBJECT)
         val chained = envelope.chain.isNotEmpty()
-        if (chained) attest(envelope.chain, k, now)?.let { return base.copy(reason = it) }
+        // The chain is judged when the passport was signed, so an intermediate expiring later can't turn it red.
+        if (chained) attest(envelope.chain, k, payload.issuedAt)?.let { return base.copy(reason = it) }
+        // The rider's offline clock sets issuedAt; a clock set ahead would push the validity window into the future.
+        if (payload.issuedAt > now + SKEW_MS) return base.copy(reason = Reason.FUTURE)
         val attested = chained && certDigests.isNotEmpty()
         val unproven = when {
             attested -> null
@@ -83,13 +87,16 @@ class Verifier(
         }
     }
 
-    /** The passport's key rules for other signed files (backups, D53): an attested chain, this app, pinned cert. */
-    fun genuine(k: ByteArray, chain: List<String>, now: Long): Reason? = when {
+    /**
+     * The passport's key rules for other signed files (backups, D53): an attested chain, this app, pinned cert.
+     * [at]: when the file was signed; certificate dates are judged then, as a backup is restored long after.
+     */
+    fun genuine(k: ByteArray, chain: List<String>, at: Long): Reason? = when {
         chain.isEmpty() -> Reason.NOT_ATTESTED
-        else -> attest(chain, k, now) ?: Reason.CERT_NOT_PINNED.takeIf { certDigests.isEmpty() }
+        else -> attest(chain, k, at) ?: Reason.CERT_NOT_PINNED.takeIf { certDigests.isEmpty() }
     }
 
-    private fun attest(chain: List<String>, k: ByteArray, now: Long): Reason? {
+    private fun attest(chain: List<String>, k: ByteArray, at: Long): Reason? {
         val certs = try {
             chain.map { cert(B64.dec(it)) }
         } catch (e: Exception) {
@@ -98,7 +105,7 @@ class Verifier(
         if (certs.size < 2 || certs.zipWithNext().any { (cert, issuer) -> !signedBy(cert, issuer.publicKey) }) return Reason.CHAIN
         val anchor = anchors.firstOrNull { it.first.contentEquals(certs.last().publicKey.encoded) }?.second ?: return Reason.CHAIN
         // Devices may carry an expired copy of a re-issued Google root, so the root is judged by our pinned copy.
-        if ((certs.subList(1, certs.size - 1) + anchor).any { !issuer(it, now) }) return Reason.CHAIN
+        if ((certs.subList(1, certs.size - 1) + anchor).any { !issuer(it, at) }) return Reason.CHAIN
         val leaf = certs.first()
         if (!leaf.publicKey.encoded.contentEquals(k)) return Reason.KEY_MISMATCH
         val extension = leaf.getExtensionValue(Attestation.OID) ?: return Reason.NOT_ATTESTED
@@ -119,6 +126,7 @@ class Verifier(
 
     companion object {
         private const val STALE_MS = 30L * 24 * 60 * 60 * 1000
+        const val SKEW_MS = 24L * 60 * 60 * 1000
         private const val END = "-----END CERTIFICATE-----"
 
         fun googleRoots(): List<X509Certificate> {
@@ -133,11 +141,11 @@ class Verifier(
         private fun hardware(level: Int) = level == Attestation.TEE || level == Attestation.STRONGBOX
 
         // The leaf is exempt: attestation leaves often carry odd validity dates.
-        private fun issuer(cert: X509Certificate, now: Long): Boolean =
+        private fun issuer(cert: X509Certificate, at: Long): Boolean =
             cert.basicConstraints >= 0 &&
                 cert.keyUsage.let { it == null || it.getOrElse(5) { false } } &&
                 cert.getExtensionValue(Attestation.OID) == null &&
-                runCatching { cert.checkValidity(Date(now)) }.isSuccess
+                runCatching { cert.checkValidity(Date(at)) }.isSuccess
 
         private fun signedBy(cert: X509Certificate, key: PublicKey): Boolean = try {
             cert.verify(key)
