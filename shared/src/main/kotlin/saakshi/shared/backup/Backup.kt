@@ -46,6 +46,8 @@ object Backup {
     const val MIN_ITERATIONS = 210_000
     const val MIN_PASSPHRASE = 8
     val TABLES = listOf("segments", "payouts", "integrity", "consents")
+    /** How far back a backup's createdAt may judge certificate dates that have expired since. */
+    const val MAX_AGE_MS = 365L * 24 * 60 * 60 * 1000
 
     private val MAGIC = "SAAKSHIBAK".toByteArray()
     private const val MAX_ITERATIONS = 5_000_000
@@ -74,8 +76,11 @@ object Backup {
         val sig = runCatching { B64.dec(envelope.s) }.getOrNull()
         if (k == null || sig == null || !Crypto.verify(k, Canonical.encode(p).toByteArray(), sig)) throw Refused(Problem.TAMPERED)
         val createdAt = (p["createdAt"] as? JsonPrimitive)?.longOrNull ?: throw Refused(Problem.UNREADABLE)
-        // Certificates judged when the backup was made: a restore may come long after an intermediate expires.
-        val reason = verifier.genuine(k, envelope.chain, createdAt)
+        // createdAt is signer-chosen: certificates are judged now, and at createdAt only within a year back (D53).
+        val reason = when {
+            createdAt > now + Verifier.SKEW_MS -> Reason.CHAIN
+            else -> verifier.genuine(k, envelope.chain, now, createdAt.takeIf { it >= now - MAX_AGE_MS })
+        }
         if (reason != null && !allowSoftware) throw Refused(Problem.NOT_GENUINE, reason)
         val tables = runCatching {
             val all = p["tables"] as JsonObject

@@ -212,10 +212,12 @@ class VerifierTest {
     }
 
     @Test
-    fun attestedButExpiredStillProvesTheKey() {
+    fun attestedButExpiredDoesNotProveTheKey() {
+        assertTrue(check("attested-v2.saakshi").provesKey)
         val verdict = check("attested-v2.saakshi", at = Fixtures.ISSUED_AT + 31 * DAY)
         assertEquals(Status.EXPIRED, verdict.status)
         assertTrue(verdict.attestedNow)
+        assertFalse(verdict.provesKey)
         val unpinned = check("attested-v2.saakshi", verifier(digests = emptyList()), at = Fixtures.ISSUED_AT + 31 * DAY)
         assertEquals(Status.EXPIRED, unpinned.status)
         assertFalse(unpinned.attestedNow)
@@ -346,12 +348,49 @@ class VerifierTest {
         assertEquals(Reason.TAMPERED, check("tampered-v2.qr.txt", at = early - 1).reason)
     }
 
+    private fun sealed(p: Payload, intermediateNotAfter: String) =
+        Codec.file(Passport.seal(p, SoftSigner(a, viaIntermediate(Certs.ca(), intermediateNotAfter = intermediateNotAfter)), withChain = true))
+
     @Test
-    fun chainJudgedAtIssue() {
-        // The intermediate expires about ten weeks after issue; the passport stays green a year on.
-        val certs = viaIntermediate(Certs.ca(), intermediateNotAfter = "270301000000Z")
-        val envelope = Passport.seal(Fixtures.payload(), SoftSigner(a, certs), withChain = true)
-        assertEquals(Status.VALID, verifier().verify(Codec.file(envelope), Fixtures.ISSUED_AT + 365 * DAY).status)
+    fun v1ChainJudgedAtTheScan() {
+        // issuedAt is the signer's word, so a v1 passport (no expiry) can't use it to dodge an expired intermediate.
+        val file = sealed(Fixtures.payload(), "270301000000Z")
+        assertEquals(Status.VALID, verifier().verify(file, now).status)
+        val later = verifier().verify(file, Fixtures.ISSUED_AT + 365 * DAY)
+        assertEquals(Status.INVALID, later.status)
+        assertEquals(Reason.CHAIN, later.reason)
+    }
+
+    @Test
+    fun v2ChainJudgedAtIssueWhileUnexpired() {
+        // The intermediate expires three days after issue; the 30-day passport stays green, but proves no key.
+        val file = sealed(Fixtures.payloadV2(), "261220000000Z")
+        val verdict = verifier().verify(file, Fixtures.ISSUED_AT + 10 * DAY)
+        assertEquals(Status.VALID, verdict.status)
+        assertFalse(verdict.attestedNow)
+        assertFalse(verdict.provesKey)
+        val expired = verifier().verify(file, Fixtures.ISSUED_AT + 31 * DAY)
+        assertEquals(Status.INVALID, expired.status)
+        assertEquals(Reason.CHAIN, expired.reason)
+    }
+
+    @Test
+    fun v2BackdatedPastItsValidityIsNeverValid() {
+        // An issuedAt backdated more than 90 days leaves the passport expired, so the chain is judged at the scan.
+        val at = Fixtures.ISSUED_AT + 100 * DAY
+        val broken = verifier().verify(sealed(Fixtures.payloadV2(days = 90), "270101000000Z"), at)
+        assertEquals(Status.INVALID, broken.status)
+        assertEquals(Reason.CHAIN, broken.reason)
+        val sound = verifier().verify(sealed(Fixtures.payloadV2(days = 90), "491231235959Z"), at)
+        assertEquals(Status.EXPIRED, sound.status)
+        assertFalse(sound.provesKey)
+    }
+
+    @Test
+    fun otherChainFailuresAreNotRetried() {
+        val certs = viaIntermediate(emptyList(), intermediateNotAfter = "261220000000Z")
+        val file = Codec.file(Passport.seal(Fixtures.payloadV2(), SoftSigner(a, certs), withChain = true))
+        assertEquals(Reason.CHAIN, verifier().verify(file, Fixtures.ISSUED_AT + 10 * DAY).reason)
     }
 
     @Test
