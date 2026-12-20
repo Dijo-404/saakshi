@@ -207,7 +207,7 @@ const PHONE: Row[] = [
 const HOST: Row[] = [
   ['JVM tests', '352 tests, 0 failures', 'Build host, 20 Dec', 'Host, not a phone'],
   ['Property and fuzz tests', '10,000 random histories recomputed per week. 5,000 JSON trees round-trip. 3,000 single-field changes all INVALID. 14,000 damaged QR and .saakshi texts never crash. 20,000 parser and 20,000 segmenter inputs', 'Build host', 'Found and fixed a crash on deeply nested .saakshi files: nesting deeper than 32 levels is now refused'],
-  ['Payout parser, tuned set (30)', 'Regex 29/30 (97 %), handles 80 %. Language model path 17/30. Regex plus language model 29/30 with the merge rule (26/30 before it)', 'Emulator', 'Regex plus language model recomputed from the recorded emulator replies, not re-run on a phone. 97 % does not carry over to held-out text'],
+  ['Payout parser, tuned set (30)', 'Regex 29/30 (97 %), handles 80 %. Language model path 17/30. Regex plus language model 29/30 with the merge rule (26/30 before it)', 'Build host, emulator', 'Regex scored on the build host; handles 80 % and the language model path are from the emulator. Regex plus language model recomputed from the recorded emulator replies, not re-run on a phone. 97 % does not carry over to held-out text'],
   ['Payout parser, held-out set (45)', 'Regex 33/45 (73 %), precision 82 %, recall 77 %. Amount right 23/23 detected. NONE kept 10/15', 'Build host', 'Regex plus language model not measured on this set. Written by the same team; 45 texts is small'],
   ['Language model speed', 'Median 11.7 s per notification on emulator CPU. Host LiteRT-LM 0.20.1, 4 CPU threads: decode 23.7 tokens/s, prefill 207 tokens/s', 'Emulator, host', 'Not a phone. Qwen2.5-1.5B-Instruct q8 is a stand-in for the planned Gemma'],
   ['Passport and classifier', 'Passport median 12 ms of 5 (10–16 ms), software Keystore. Classifier CPU under 1 ms (35 windows); GPU not available', 'Emulator x86_64, android-36', 'Not a phone'],
@@ -278,7 +278,7 @@ export default function App() {
       <a className="skip" href="#main">Skip to content</a>
       <div className="announce">
         <div className="wrap">
-          <span>v0.4.0: built for every kind of gig worker</span>
+          <span>v0.4.0: six kinds of gig work, from delivery to online freelance</span>
           <a href={CHANGELOG}>Read the changelog</a>
         </div>
       </div>
@@ -514,12 +514,12 @@ export default function App() {
             <li>
               <strong>Anomaly flags.</strong> BACKDATED: a payout stored after one dated more than 48 h later. PAYOUT_WITHOUT_SHIFT: an earning with
               no on-shift segment in the 12 h before it, skipped for online freelance work. INCOME_JUMP: a week above 3× the median of at least 3
-              earlier earning weeks. Shown to the worker with their event IDs. They never refuse a passport and are not signed, so a lender does
+              earlier earning weeks. Shown to the worker with their event IDs; demo rows are flagged too, with their DEMO mark. They never refuse a passport and are not signed, so a lender does
               not see them. Unit-tested only, not checked on a phone.
             </li>
             <li>
               <strong>Bank credit SMS cross-check.</strong> The worker shares or pastes a bank credit SMS; there is no READ_SMS permission. A credit
-              matches a confirmed payout on exact amount to the paisa, from the payout day to 3 days after, one to one. Only the amount in paise,
+              matches a confirmed payout on exact amount to the paisa, from the payout day to 3 days after, one to one. Deductions never match, and demo credits only back demo payouts. Only the amount in paise,
               the IST day, the last 4 account digits and a 16-hex SHA-256 prefix of the reference are kept, never the SMS text. Not in the signed
               passport. Tested only on fictional SMS (6 credits, 6 rejects), not on a phone.
             </li>
