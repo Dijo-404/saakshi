@@ -57,6 +57,17 @@ Signing is refused when any of these hold. The gate returns every failing reason
 2. weeksCovered = 0 → reason `NO_HISTORY`
 3. Any `pending` payout whose notification time is more than 7 days before `asOf` → reason `PENDING_ENTRIES` (asks the rider to confirm or reject them)
 
+## Coach rules
+`Coach.tips(score, refusals, integrity, pending, asOf)` in `shared/coach/Coach.kt` (D51). Candidate tips in this order; the first 3 are shown. If none apply, the single tip is `READY` ("Your passport is ready to show a lender"). Arguments are integers; the app words them.
+1. `MOCK_WAIT(hours)`: gate reason `MOCK_LOCATION_RECENT`. hours = ceil((last non-demo MOCK_FIX at or before asOf + 24 h − asOf) / 1 h), clamped to 1..24
+2. `CONFIRM_PENDING(n)`: n = pending entries > 0 (any age, not only those older than 7 days)
+3. `WEEKS_TO_BAND(4 − weeksCovered)`: weeksCovered < 4 (band INSUFFICIENT; covers `NO_HISTORY`)
+4. `KEEP_GPS(teleports, motionMismatchMin)`: either count > 0 in the period
+5. `KEEP_TRACKING(unwitnessedWeeks)`: unwitnessedWeeks > 0
+6. `STEADY_TO_A(pct, 25)` for band B, `STEADY_TO_B(pct, 50)` for band C: pct = ceil(cvPermille / 10), so it never reads as already under the threshold
+7. `WEEKS_TO_FULL(13 − weeksCovered)`: 4 ≤ weeksCovered < 13
+Tests: `shared/src/test/kotlin/saakshi/shared/coach/CoachTest.kt` (each rule, order, the 3-tip cap, demo mock fixes ignored).
+
 ## Required unit tests (`shared/src/test/kotlin/saakshi/shared/scoring/ScoringTest.kt`)
 - An empty input gives NO_HISTORY
 - One week of data gives INSUFFICIENT

@@ -31,6 +31,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -42,6 +43,7 @@ import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -68,6 +70,8 @@ import saakshi.rider.ui.Mark
 import saakshi.rider.ui.Round
 import saakshi.rider.ui.Tilt
 import saakshi.rider.ui.tokens
+import saakshi.shared.coach.Tip
+import saakshi.shared.coach.TipCode
 import saakshi.shared.passport.Payload
 import saakshi.shared.scoring.Band
 import saakshi.shared.scoring.Refusal
@@ -112,6 +116,9 @@ fun PassportScreen(graph: Graph) {
             is Issue.Issued -> Issued(graph, it)
             null -> Text(stringResource(if (result == null) R.string.passport_intro else R.string.passport_failed))
         }
+        // Recomputed after each attempt so the tips follow what the rider just saw.
+        val tips by produceState(emptyList<Tip>(), result) { value = runCatching { graph.issuer.tips() }.getOrDefault(emptyList()) }
+        if (tips.isNotEmpty()) Coach(tips)
         Dots()
         Text(stringResource(R.string.passport_consents), style = MaterialTheme.typography.titleMedium)
         if (consents.isEmpty()) Text(stringResource(R.string.passport_consents_empty))
@@ -126,6 +133,33 @@ private fun Refused(reason: Refusal) {
             Text(stringResource(R.string.passport_refused), style = MaterialTheme.typography.titleMedium)
             Text(stringResource(reasonText(reason)))
         }
+    }
+}
+
+@Composable
+private fun Coach(tips: List<Tip>) {
+    OutlinedCard {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.coach_title), style = MaterialTheme.typography.titleMedium)
+            tips.forEach { Text("· " + tipText(it)) }
+            Text(stringResource(R.string.coach_source), style = MaterialTheme.typography.labelSmall)
+        }
+    }
+}
+
+@Composable
+private fun tipText(tip: Tip): String {
+    val n = tip.args.firstOrNull() ?: 0
+    return when (tip.code) {
+        TipCode.MOCK_WAIT -> pluralStringResource(R.plurals.coach_mock_wait, n, n)
+        TipCode.CONFIRM_PENDING -> pluralStringResource(R.plurals.coach_pending, n, n)
+        TipCode.WEEKS_TO_BAND -> pluralStringResource(R.plurals.coach_weeks_band, n, n)
+        TipCode.KEEP_GPS -> stringResource(R.string.coach_gps)
+        TipCode.KEEP_TRACKING -> pluralStringResource(R.plurals.coach_tracking, n, n)
+        TipCode.STEADY_TO_A -> stringResource(R.string.coach_steady_a, tip.args[0], tip.args[1])
+        TipCode.STEADY_TO_B -> stringResource(R.string.coach_steady_b, tip.args[0], tip.args[1])
+        TipCode.WEEKS_TO_FULL -> pluralStringResource(R.plurals.coach_weeks_full, n, n)
+        TipCode.READY -> stringResource(R.string.coach_ready)
     }
 }
 

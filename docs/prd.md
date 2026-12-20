@@ -61,6 +61,7 @@
 | F18 | **Location-off warning** on the Shift tab | P1 | Built. With the phone's location off, the tab says speed and fake-location checks can't run and offers Turn on location |
 | F19 | **Earnings chart**: net income per IST week for the 13-week passport period | P2 | Built. Demo weeks striped, negative weeks marked, TalkBack summary |
 | F20 | **App lock**: fingerprint or screen lock on open and after 30 s in the background | P2 | Built. Settings → Lock Saakshi; turning it off needs the lock |
+| F25 | **Loan-readiness coach**: up to 3 rule-based tips on the Passport tab, e.g. "3 more steady weeks and your passport covers the full 13 weeks" | P2 | Built. `Coach.kt` with unit tests per rule, order and cap; en/ta/hi; no LLM (D51) |
 
 ## 4. Success metrics (measured and reported in README and deck)
 

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="coach_title">Getting loan-ready</string>
+    <string name="coach_source">Worked out on this phone from your records, by fixed rules.</string>
+    <plurals name="coach_mock_wait">
+        <item quantity="one">A fake-location app was on recently. Keep it off: the passport can be signed in %d more hour.</item>
+        <item quantity="other">A fake-location app was on recently. Keep it off: the passport can be signed in %d more hours.</item>
+    </plurals>
+    <plurals name="coach_pending">
+        <item quantity="one">%d payout is waiting. Confirm or reject it in Earnings.</item>
+        <item quantity="other">%d payouts are waiting. Confirm or reject them in Earnings.</item>
+    </plurals>
+    <plurals name="coach_weeks_band">
+        <item quantity="one">%d more week with tracked shifts gets you a stability band.</item>
+        <item quantity="other">%d more weeks with tracked shifts get you a stability band.</item>
+    </plurals>
+    <string name="coach_gps">Location jumps or motion that did not match speed were found. Keep GPS on and the phone with you while you ride.</string>
+    <plurals name="coach_tracking">
+        <item quantity="one">%d week had income but no tracked shift. Keep shift tracking on when you work.</item>
+        <item quantity="other">%d weeks had income but no tracked shift. Keep shift tracking on when you work.</item>
+    </plurals>
+    <string name="coach_steady_a">Your weekly income changed by %1$d%%. Keep it under %2$d%% to reach band A.</string>
+    <string name="coach_steady_b">Your weekly income changed by %1$d%%. Keep it under %2$d%% to reach band B.</string>
+    <plurals name="coach_weeks_full">
+        <item quantity="one">%d more steady week and your passport covers the full 13 weeks.</item>
+        <item quantity="other">%d more steady weeks and your passport covers the full 13 weeks.</item>
+    </plurals>
+    <string name="coach_ready">Your passport is ready to show a lender.</string>
+</resources>
