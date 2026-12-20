@@ -72,7 +72,8 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 
 /* hero */
 .hero { display: grid; gap: 2rem; align-items: center; padding-top: clamp(2rem, 6vw, 4rem) !important; }
-.scene, .flat-card { width: 100%; aspect-ratio: 16 / 11; }
+.scene, .flat-card { width: 100%; min-width: 0; aspect-ratio: 16 / 11; }
+.hero > * { min-width: 0; }
 .flat-card {
   background: var(--ink) repeating-linear-gradient(170deg, transparent 0 22px, rgba(207, 224, 218, 0.08) 22px 23px);
   color: var(--paper); border-radius: 18px; padding: 2rem; display: flex; flex-direction: column; gap: 0.3rem; position: relative;
