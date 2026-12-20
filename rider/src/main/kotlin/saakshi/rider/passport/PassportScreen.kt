@@ -82,6 +82,9 @@ import saakshi.rider.ui.Tilt
 import saakshi.rider.ui.tokens
 import saakshi.shared.coach.Tip
 import saakshi.shared.coach.TipCode
+import saakshi.shared.integrity.Anomalies
+import saakshi.shared.integrity.Anomaly
+import saakshi.shared.integrity.AnomalyType
 import saakshi.shared.passport.Export
 import saakshi.shared.passport.Passport
 import saakshi.shared.passport.Payload
@@ -127,13 +130,18 @@ fun PassportScreen(graph: Graph) {
             enabled = !busy,
         ) { Text(stringResource(R.string.passport_generate)) }
         if (busy) CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally))
-        when (val it = result?.getOrNull()) {
-            is Issue.Refused -> Refused(it.reasons.first())
-            is Issue.Issued -> Issued(graph, it)
-            null -> Text(stringResource(if (result == null) R.string.passport_intro else R.string.passport_failed))
-        }
         // Recomputed after each attempt so the tips follow what the rider just saw.
         val coaching by produceState<Coaching?>(null, result) { value = runCatching { graph.issuer.tips() }.getOrNull() }
+        val flags = coaching?.flags.orEmpty()
+        when (val it = result?.getOrNull()) {
+            is Issue.Refused -> Refused(it.reasons.first())
+            is Issue.Issued -> Issued(graph, it, flags)
+            null -> Text(stringResource(if (result == null) R.string.passport_intro else R.string.passport_failed))
+        }
+        // A warning only: flags never refuse a passport. Once one is issued they move into its explanation.
+        if (flags.isNotEmpty() && result?.getOrNull() !is Issue.Issued) {
+            OutlinedCard(border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary)) { Flags(flags, Modifier.padding(16.dp)) }
+        }
         coaching?.takeIf { it.tips.isNotEmpty() }?.let { Coach(it) }
         Dots()
         Text(stringResource(R.string.passport_consents), style = MaterialTheme.typography.titleMedium)
@@ -210,7 +218,7 @@ private fun tipText(tip: Tip): String {
 }
 
 @Composable
-private fun Issued(graph: Graph, issued: Issue.Issued) {
+private fun Issued(graph: Graph, issued: Issue.Issued, flags: List<Anomaly>) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val bitmap = remember(issued.row.qr) { qr(issued.row.qr) }
@@ -292,7 +300,7 @@ private fun Issued(graph: Graph, issued: Issue.Issued) {
     p.expiresAt?.let {
         Text(stringResource(R.string.payload_valid_until_line, istDate(it)), Modifier.fillMaxWidth(), textAlign = TextAlign.Center, fontWeight = FontWeight.Bold)
     }
-    Explanation(p, ai)
+    Explanation(p, ai, flags)
     Text(stringResource(R.string.passport_generated_in, issued.ms), style = MaterialTheme.typography.bodySmall)
     Ghost({ asking = ConsentRow.SHARED_FILE }, Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.passport_share))
@@ -345,7 +353,7 @@ private fun CardHeader(demo: Boolean) {
 }
 
 @Composable
-private fun Explanation(p: Payload, ai: String?) {
+private fun Explanation(p: Payload, ai: String?, flags: List<Anomaly>) {
     OutlinedCard {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(ai ?: standard(p))
@@ -353,8 +361,36 @@ private fun Explanation(p: Payload, ai: String?) {
                 stringResource(if (ai != null) R.string.passport_explained_ai else R.string.passport_explained_standard),
                 style = MaterialTheme.typography.labelSmall,
             )
+            if (flags.isNotEmpty()) Flags(flags)
         }
     }
+}
+
+// shortcut: shows the first FLAGS_SHOWN flags only; add a full list screen if riders hit more.
+private const val FLAGS_SHOWN = 5
+
+@Composable
+private fun Flags(flags: List<Anomaly>, modifier: Modifier = Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.anomaly_title), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+            if (flags.any { it.demo }) Mark(stringResource(R.string.shift_demo))
+        }
+        flags.take(FLAGS_SHOWN).forEach { Text("· " + flagText(it)) }
+        if (flags.size > FLAGS_SHOWN) Text("· …")
+        Text(stringResource(R.string.anomaly_note), style = MaterialTheme.typography.labelSmall)
+    }
+}
+
+@Composable
+private fun flagText(a: Anomaly): String {
+    val date = istDate(a.time)
+    val text = when (a.type) {
+        AnomalyType.BACKDATED -> stringResource(R.string.anomaly_backdated, a.ids.first(), date, (Anomalies.BACKDATE_MS / 86_400_000).toInt())
+        AnomalyType.PAYOUT_WITHOUT_SHIFT -> stringResource(R.string.anomaly_no_shift, a.ids.first(), date, (Anomalies.SHIFT_WINDOW_MS / 3_600_000).toInt())
+        AnomalyType.INCOME_JUMP -> stringResource(R.string.anomaly_jump, date, Anomalies.JUMP_FACTOR.toInt())
+    }
+    return text + " " + stringResource(R.string.anomaly_ids, a.ids.joinToString(limit = 8) { "#$it" })
 }
 
 @Composable
