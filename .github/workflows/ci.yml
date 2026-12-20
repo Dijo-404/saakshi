@@ -55,5 +55,8 @@ jobs:
       - name: Install
         run: uv pip install --torch-backend cpu -r ml/requirements.txt pytest
 
+      - name: Lint
+        run: uvx ruff@0.17.8 check ml
+
       - name: Test
         run: python -m pytest ml/tests -q -m "not slow"

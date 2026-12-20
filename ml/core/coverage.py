@@ -51,8 +51,10 @@ def report(df: pd.DataFrame, raw: str, sessions: int, synthetic: int, errors: di
         "# Data coverage",
         "",
         f"From `{raw}`: {sessions} sessions ({synthetic} SYNTHETIC), {len(df)} windows, {len(errors)} files skipped.",
-        f"Hours are usable windows × {signal.STRIDE / signal.HZ:.2f} s after trimming. A phone, position or vehicle "
-        f"counts toward a target once it has ≥ {MIN_HOURS * 60:.0f} min of that class.",
+        (
+            f"Hours are usable windows × {signal.STRIDE / signal.HZ:.2f} s after trimming. A phone, position or vehicle "
+            f"counts toward a target once it has ≥ {MIN_HOURS * 60:.0f} min of that class."
+        ),
         "",
         "## Targets (docs/ml.md §3)",
         "",

@@ -23,6 +23,7 @@ Open-source libraries and models used in Saakshi. Add a row in the same commit t
 | PyTorch | Model training | BSD-3-Clause | https://pytorch.org |
 | litert-torch (formerly AI Edge Torch), litert-quantizer, ai-edge-litert | PyTorch → LiteRT export, int8 quantisation, export checks | Apache 2.0 | https://github.com/google-ai-edge/litert-torch |
 | scikit-learn, LightGBM, NumPy, pandas, Matplotlib | Baseline, data prep, plots | BSD / MIT / PSF-style | — |
+| Ruff (CI and local only, not shipped) | Python lint for `ml/` | MIT | https://github.com/astral-sh/ruff |
 
 Attestation KeyDescription parsing uses a small hand-written DER reader in `shared` (no Bouncy Castle).
 

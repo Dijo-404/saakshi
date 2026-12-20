@@ -27,7 +27,7 @@ def test_tflite_io_contract_and_agreement(tmp_path):
 
 
 def run(*args: str) -> subprocess.CompletedProcess:
-    return subprocess.run([sys.executable, *args], cwd=ML, capture_output=True, text=True)
+    return subprocess.run([sys.executable, *args], cwd=ML, capture_output=True, text=True, check=False)
 
 
 def test_cli_writes_app_files_and_guards_install(windows, cfg):

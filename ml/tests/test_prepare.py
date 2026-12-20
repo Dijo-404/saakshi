@@ -36,7 +36,7 @@ def test_synth_dataset_is_labelled_synthetic_and_valid(raw):
 
 
 def test_windows_match_contract(raw):
-    data, sessions, _ = prepare.prepare(raw)
+    data, _, _ = prepare.prepare(raw)
     n = len(data["y"])
     assert n > 0 and data["X"].shape == (n, 8, 125) and data["X"].dtype == np.float32
     assert data["y"].dtype == np.int64 and set(data["y"]) == {0, 1, 2}

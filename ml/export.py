@@ -84,7 +84,7 @@ def main() -> None:
     try:
         i8 = quantize_int8(f32, calibration, run / "int8.tflite")
         f1["int8"] = macro_f1(yval, lite.logits(i8, xval).argmax(1))
-    except Exception as err:
+    except Exception as err:  # noqa: BLE001 - any int8 failure falls back to float32
         int8_error = f"{type(err).__name__}: {err}"
         print(f"int8 failed, shipping float32: {int8_error}")
     precision = "int8" if "int8" in f1 and f1["float32"] - f1["int8"] <= e["int8_max_drop"] else "float32"
