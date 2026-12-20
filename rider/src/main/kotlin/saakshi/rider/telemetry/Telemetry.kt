@@ -3,6 +3,7 @@ package saakshi.rider.telemetry
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
+import androidx.core.content.edit
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -43,12 +44,12 @@ object Telemetry {
 
     fun setHud(on: Boolean) {
         _hud.value = on
-        prefs?.edit()?.putBoolean(HUD, on)?.apply()
+        prefs?.edit { putBoolean(HUD, on) }
     }
 
     fun setForceCpu(on: Boolean) {
         forceCpu.value = on
-        prefs?.edit()?.putBoolean(CPU, on)?.apply()
+        prefs?.edit { putBoolean(CPU, on) }
     }
 
     fun record(reading: Reading) {

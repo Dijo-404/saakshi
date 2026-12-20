@@ -44,6 +44,7 @@ object Scoring {
         val start = Ist.startOf(from)
         val weeks = generateSequence(from) { it.plusWeeks(1) }.takeWhile { it <= last }.associateWith { Acc() }
         val origins = TreeSet<String>()
+
         // A row counts as restored when another key's backup brought it here.
         fun mark(acc: Acc, demo: Boolean, origin: String) {
             if (demo) acc.demo = true
@@ -57,6 +58,7 @@ object Scoring {
             if (s.kind !in ACTIVE) continue
             var t = maxOf(s.start, start)
             val end = minOf(s.end, asOf)
+
             // Distance shares follow time; cumulative shares make a whole segment's parts add up exactly.
             fun share(x: Long) = if (s.end <= s.start) 0 else s.distanceM * (x - s.start) / (s.end - s.start)
             while (t < end) {

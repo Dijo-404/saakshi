@@ -86,7 +86,7 @@ def main() -> None:
     result |= {
         "run_id": args.run_id,
         "synthetic": args.synthetic or data.synthetic(d),
-        "windows": {k: int(len(v)) for k, v in idx.items()},
+        "windows": {k: len(v) for k, v in idx.items()},
         "cnn": cfg["cnn"],
         "seed": cfg["seed"],
     }

@@ -1,21 +1,22 @@
 package saakshi.shared.replay
 
+import saakshi.shared.model.Payout
+import saakshi.shared.model.PayoutKind
+import saakshi.shared.model.Segment
+import saakshi.shared.model.SegmentKind
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.temporal.TemporalAdjusters
 import kotlin.random.Random
-import saakshi.shared.model.Payout
-import saakshi.shared.model.PayoutKind
-import saakshi.shared.model.Segment
-import saakshi.shared.model.SegmentKind
 
 object History {
     const val SOURCE = "in.saakshi.demo"
     private val IST: ZoneId = ZoneId.of("Asia/Kolkata")
     private const val MIN = 60_000L
     private const val WEEKS = 13L
+
     // Sample history has no GPS: a fixed 18 km/h while riding (300 m a minute), 0 otherwise.
     const val DEMO_M_PER_RIDING_MIN = 300L
 

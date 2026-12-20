@@ -19,9 +19,11 @@ Open-source libraries and models used in Saakshi. Add a row in the same commit t
 | Google Play services Location (Activity Recognition Transition API) | On-device "start riding" detection for the shift suggestion (D54) | Android SDK License (Google APIs) | https://developers.google.com/location-context/activity-recognition |
 | ZXing core | QR generation | Apache 2.0 | https://github.com/zxing/zxing |
 | JUnit 4 | Unit tests | EPL 1.0 | https://junit.org/junit4/ |
+| ktlint and ktlint-gradle (build only, not shipped) | Kotlin formatting check | MIT | https://github.com/pinterest/ktlint, https://github.com/JLLeitschuh/ktlint-gradle |
 | PyTorch | Model training | BSD-3-Clause | https://pytorch.org |
 | litert-torch (formerly AI Edge Torch), litert-quantizer, ai-edge-litert | PyTorch → LiteRT export, int8 quantisation, export checks | Apache 2.0 | https://github.com/google-ai-edge/litert-torch |
 | scikit-learn, LightGBM, NumPy, pandas, Matplotlib | Baseline, data prep, plots | BSD / MIT / PSF-style | — |
+| Ruff (CI and local only, not shipped) | Python lint for `ml/` | MIT | https://github.com/astral-sh/ruff |
 
 Attestation KeyDescription parsing uses a small hand-written DER reader in `shared` (no Bouncy Castle).
 

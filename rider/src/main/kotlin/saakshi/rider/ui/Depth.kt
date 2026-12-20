@@ -42,11 +42,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import kotlinx.coroutines.launch
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
-import kotlinx.coroutines.launch
 
 /** True when the user turned animations off (Developer options or accessibility). */
 @Composable
@@ -179,11 +179,13 @@ internal fun slab(half: Vec, yaw: Float, pitch: Float): Slab {
         return Offset(r.x * k, r.y * k)
     }
     val faces = buildSet {
-        for (axis in 0..2) for (positive in listOf(false, true)) {
-            val s = if (positive) 1f else -1f
-            val n = turn(Vec(if (axis == 0) s else 0f, if (axis == 1) s else 0f, if (axis == 2) s else 0f), yaw, pitch)
-            val c = Vec(n.x * h[axis], n.y * h[axis], n.z * h[axis])
-            if (n.x * c.x + n.y * c.y + n.z * (c.z + CAMERA) < 0f) add(face(axis, positive))
+        for (axis in 0..2) {
+            for (positive in listOf(false, true)) {
+                val s = if (positive) 1f else -1f
+                val n = turn(Vec(if (axis == 0) s else 0f, if (axis == 1) s else 0f, if (axis == 2) s else 0f), yaw, pitch)
+                val c = Vec(n.x * h[axis], n.y * h[axis], n.z * h[axis])
+                if (n.x * c.x + n.y * c.y + n.z * (c.z + CAMERA) < 0f) add(face(axis, positive))
+            }
         }
     }
     fun corner(i: Int) = Vec(
@@ -192,10 +194,12 @@ internal fun slab(half: Vec, yaw: Float, pitch: Float): Slab {
         if (i and 4 != 0) half.z else -half.z,
     )
     val edges = buildList {
-        for (i in 0..7) for (k in 0..2) {
-            if (i and (1 shl k) != 0) continue
-            val seen = (0..2).filter { it != k }.any { face(it, i and (1 shl it) != 0) in faces }
-            add(Edge(i, i or (1 shl k), seen))
+        for (i in 0..7) {
+            for (k in 0..2) {
+                if (i and (1 shl k) != 0) continue
+                val seen = (0..2).filter { it != k }.any { face(it, i and (1 shl it) != 0) in faces }
+                add(Edge(i, i or (1 shl k), seen))
+            }
         }
     }
     return Slab((0..7).map { project(corner(it)) }, edges, faces, ::project)

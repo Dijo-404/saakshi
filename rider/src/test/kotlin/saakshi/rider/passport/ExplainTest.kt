@@ -9,10 +9,10 @@ import org.junit.Test
 import saakshi.rider.earnings.Llm
 import saakshi.shared.earnings.Parsed
 import saakshi.shared.passport.AppInfo
+import saakshi.shared.passport.Disclosure
 import saakshi.shared.passport.Payload
 import saakshi.shared.passport.Period
 import saakshi.shared.scoring.Band
-import saakshi.shared.passport.Disclosure
 import saakshi.shared.scoring.Bounds
 import saakshi.shared.scoring.Expenses
 import saakshi.shared.scoring.IntegrityCounts

@@ -1,10 +1,10 @@
 package saakshi.rider.ui
 
-import kotlin.math.PI
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.math.PI
 
 class DepthTest {
     private val half = Vec(0.7f, 1f, 0.1f)

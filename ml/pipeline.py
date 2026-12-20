@@ -67,7 +67,7 @@ class Runner:
             self.summary.append((name, "FAILED", 0.0))
             self.finish(f"stage {name} needs ml/{cmd[0]}, which does not exist")
         print(f"[{name}] running: {' '.join(cmd)}", flush=True)
-        code = subprocess.run([sys.executable, *cmd], cwd=ML).returncode
+        code = subprocess.run([sys.executable, *cmd], cwd=ML, check=False).returncode
         if code:
             self.summary.append((name, f"FAILED (exit {code})", time.time() - start))
             self.finish(f"stage {name} failed with exit code {code}")

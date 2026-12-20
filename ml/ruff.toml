@@ -1,0 +1,6 @@
+# Ruff for the ML scripts. CI runs: uvx ruff@0.17.8 check ml
+target-version = "py312"
+line-length = 160
+
+[lint]
+extend-select = ["I", "UP"]

@@ -13,7 +13,7 @@ ML = data.ML
 
 
 def pipeline(cfg, *args: str) -> subprocess.CompletedProcess:
-    return subprocess.run([sys.executable, "pipeline.py", "--config", str(cfg), *args], cwd=ML, capture_output=True, text=True)
+    return subprocess.run([sys.executable, "pipeline.py", "--config", str(cfg), *args], cwd=ML, capture_output=True, text=True, check=False)
 
 
 def test_digest_tracks_content_and_config(tmp_path):

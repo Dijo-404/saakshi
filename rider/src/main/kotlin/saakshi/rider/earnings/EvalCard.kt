@@ -18,7 +18,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -26,6 +25,7 @@ import saakshi.rider.R
 import saakshi.rider.telemetry.Telemetry
 import saakshi.rider.ui.Ghost
 import saakshi.shared.earnings.RegexParser
+import java.io.File
 
 private suspend fun evaluate(context: Context, llm: Llm): Pair<Score, File> = withContext(Dispatchers.IO) {
     var llmReady = true

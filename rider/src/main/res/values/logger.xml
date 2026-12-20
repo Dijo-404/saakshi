@@ -22,5 +22,8 @@
     <string name="logger_start">Start session</string>
     <string name="logger_stop">Stop session</string>
     <string name="logger_export">Export last session</string>
-    <string name="logger_rows">%1$d rows recorded</string>
+    <plurals name="logger_rows">
+        <item quantity="one">%d row recorded</item>
+        <item quantity="other">%d rows recorded</item>
+    </plurals>
 </resources>

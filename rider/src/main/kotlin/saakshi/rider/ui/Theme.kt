@@ -87,7 +87,8 @@ val Dark = Tokens(
 val LocalTokens = staticCompositionLocalOf { Light }
 
 val tokens: Tokens
-    @Composable @ReadOnlyComposable get() = LocalTokens.current
+    @Composable @ReadOnlyComposable
+    get() = LocalTokens.current
 
 private fun scheme(t: Tokens, dark: Boolean): ColorScheme {
     val base = if (dark) darkColorScheme() else lightColorScheme()

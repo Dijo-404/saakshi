@@ -1,15 +1,15 @@
 package saakshi.rider.lender
 
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 import saakshi.rider.R
+import saakshi.rider.earnings.rupees
 import saakshi.shared.passport.Payload
 import saakshi.shared.passport.Reason
 import saakshi.shared.passport.Status
 import saakshi.shared.passport.Verdict
 import saakshi.shared.passport.band
 import saakshi.shared.scoring.Band
-import saakshi.shared.scoring.Bounds
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 
 enum class Kind { TITLE, STATUS, NOTE, WARN, HEADING, ROW, RULE, FOOTER }
 
@@ -50,9 +50,8 @@ fun summary(p: Payload, str: (Int, Array<out Any>) -> String): List<Line> {
     val sum = p.summary
     val i = p.integrity
     val e = p.expenses
-    fun money(exact: Long?, band: Bounds?) = band?.let { range(it, str) } ?: rupees(exact ?: 0)
     return listOfNotNull(
-        row(R.string.lender_weekly_income, money(sum.weeklyIncomeMedianPaise, sum.weeklyIncomeBandPaise)),
+        row(R.string.lender_weekly_income, money(sum.weeklyIncomeMedianPaise, sum.weeklyIncomeBandPaise, str)),
         if (p.band) Line(Kind.NOTE, s(R.string.payload_band_note)) else null,
         restoredText(p.restored?.weeks ?: 0, str)?.let { Line(Kind.WARN, it) },
         row(R.string.lender_hours_week, s(R.string.lender_hours_min, sum.weeklyActiveMinMedian / 60, sum.weeklyActiveMinMedian % 60)),
@@ -61,7 +60,7 @@ fun summary(p: Payload, str: (Int, Array<out Any>) -> String): List<Line> {
         Line(Kind.NOTE, s(bandText(sum.stabilityBand))),
         e?.let { Line(Kind.ROW, s(R.string.payload_fuel, rupees(it.fuelPaisePerKm)), rupees(it.weeklyFuelMedianPaise)) },
         e?.let { row(R.string.payload_distance, s(R.string.payload_km, km(it.weeklyDistanceMedianM))) },
-        e?.let { row(R.string.payload_net, money(it.weeklyNetMedianPaise, it.weeklyNetBandPaise)) },
+        e?.let { row(R.string.payload_net, money(it.weeklyNetMedianPaise, it.weeklyNetBandPaise, str)) },
         Line(Kind.RULE),
         Line(Kind.HEADING, s(R.string.lender_integrity)),
         Line(Kind.NOTE, s(if (i.mockFixes + i.teleports + i.motionMismatchMin + sum.unwitnessedWeeks == 0) R.string.lender_integrity_clean else R.string.lender_integrity_some)),

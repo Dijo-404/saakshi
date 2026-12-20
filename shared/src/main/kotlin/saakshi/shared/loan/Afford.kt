@@ -1,7 +1,7 @@
 package saakshi.shared.loan
 
-import java.math.BigInteger
 import saakshi.shared.scoring.Band
+import java.math.BigInteger
 
 enum class NoGuide { NO_INCOME, FEW_WEEKS, ALL_UNWITNESSED, TOO_LARGE }
 

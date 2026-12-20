@@ -94,7 +94,7 @@ class Vault(private val graph: Graph) {
     }
 
     private fun delete(uri: Uri) {
-        runCatching { DocumentsContract.deleteDocument(graph.app.contentResolver, uri) }
+        val _ = runCatching { DocumentsContract.deleteDocument(graph.app.contentResolver, uri) }
     }
 
     // Not readNBytes: that needs API 33.

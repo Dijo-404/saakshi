@@ -62,7 +62,6 @@ import saakshi.rider.models.ModelsScreen
 import saakshi.rider.role.Lock
 import saakshi.rider.role.NoLock
 import saakshi.rider.role.Perm
-import saakshi.rider.role.Role as AppRole
 import saakshi.rider.role.RolePicker
 import saakshi.rider.shift.KeepScreen
 import saakshi.rider.shift.ShiftService
@@ -77,6 +76,7 @@ import saakshi.rider.ui.Light
 import saakshi.rider.ui.Link
 import saakshi.rider.ui.Round
 import saakshi.shared.scoring.Fuel
+import saakshi.rider.role.Role as AppRole
 
 private enum class Sub { LOGGER, KEEP, MODELS, SIM }
 

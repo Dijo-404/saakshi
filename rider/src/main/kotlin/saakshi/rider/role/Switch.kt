@@ -21,10 +21,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role as SemanticsRole
 import androidx.compose.ui.unit.dp
 import saakshi.rider.R
 import saakshi.rider.ui.Link
+import androidx.compose.ui.semantics.Role as SemanticsRole
 
 // Every switch goes through the phone's screen lock, so holding an unlocked app is not enough to change role.
 @Composable

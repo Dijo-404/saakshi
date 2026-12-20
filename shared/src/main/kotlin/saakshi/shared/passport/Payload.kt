@@ -42,12 +42,12 @@ internal fun Payload.wellFormed(): Boolean {
         // Only the validities the app offers, so a rogue build cannot sign a passport good for years.
         2 -> expiresAt != null && expiresAt - issuedAt in Passport.VALIDITY_DAYS.map { it * Passport.DAY_MS } &&
             expenses.let { it == null || it.fuelPaisePerKm in 1..Fuel.MAX_PAISE_PER_KM } && restored.let { it == null || it.wellFormed(subject) } && when (disclosure) {
-            Disclosure.FULL -> exact && expenses.let { it == null || (it.weeklyNetMedianPaise != null && it.weeklyNetBandPaise == null) }
-            Disclosure.BAND ->
-                s.weeklyIncomeMedianPaise == null && s.earningsPerActiveHourPaise == null && s.weeklyIncomeBandPaise in Bands.ALL &&
-                    expenses.let { it == null || (it.weeklyNetMedianPaise == null && it.weeklyNetBandPaise in Bands.ALL) }
-            null -> false
-        }
+                Disclosure.FULL -> exact && expenses.let { it == null || (it.weeklyNetMedianPaise != null && it.weeklyNetBandPaise == null) }
+                Disclosure.BAND ->
+                    s.weeklyIncomeMedianPaise == null && s.earningsPerActiveHourPaise == null && s.weeklyIncomeBandPaise in Bands.ALL &&
+                        expenses.let { it == null || (it.weeklyNetMedianPaise == null && it.weeklyNetBandPaise in Bands.ALL) }
+                null -> false
+            }
         else -> false
     }
 }

@@ -63,7 +63,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role as A11y
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
@@ -87,6 +86,7 @@ import saakshi.rider.shift.ShiftScreen
 import saakshi.rider.telemetry.Hud
 import saakshi.rider.telemetry.Telemetry
 import saakshi.rider.voice.VoiceScreen
+import androidx.compose.ui.semantics.Role as A11y
 
 enum class Tab(@param:StringRes val label: Int, val perm: Perm?) {
     SHIFT(R.string.tab_shift, Perm.RIDE),

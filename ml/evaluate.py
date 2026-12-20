@@ -112,8 +112,8 @@ def evaluate(cfg: dict, d: dict[str, np.ndarray], run: Path, shipped: Path) -> d
 def dataset(d: dict[str, np.ndarray], idx: dict[str, np.ndarray]) -> dict:
     return {
         k: {
-            "windows": int(len(v)),
-            "sessions": int(len(set(d["session"][v]))),
+            "windows": len(v),
+            "sessions": len(set(d["session"][v])),
             "persons": sorted(set(d["person"][v].tolist())),
             "minutes": minutes(d["y"][v]),
         }

@@ -41,6 +41,7 @@ data class Opened(val tables: Tables, val createdAt: Long, val demo: Boolean, va
 object Backup {
     const val EXT = "saakshibak"
     const val VERSION = 1
+
     /** OWASP's PBKDF2-HMAC-SHA256 figure. Files written with fewer, down to [MIN_ITERATIONS], still open. */
     const val ITERATIONS = 600_000
     const val MIN_ITERATIONS = 210_000

@@ -1,6 +1,5 @@
 package saakshi.shared.replay
 
-import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -10,6 +9,7 @@ import saakshi.shared.shift.Motion
 import saakshi.shared.shift.Resampler
 import saakshi.shared.shift.Sample
 import saakshi.shared.shift.Windower
+import java.io.File
 
 class LogCsvTest {
     @Test

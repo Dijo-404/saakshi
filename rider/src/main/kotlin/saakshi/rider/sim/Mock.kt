@@ -42,7 +42,7 @@ object Mock {
         _on.value = true
         job = scope.launch {
             while (isActive) {
-                runCatching { lm.setTestProviderLocation(GPS, fix()) }
+                val _ = runCatching { lm.setTestProviderLocation(GPS, fix()) }
                 delay(1_000)
             }
         }
@@ -54,7 +54,7 @@ object Mock {
         job = null
         if (!_on.value) return
         _on.value = false
-        runCatching { context.getSystemService(LocationManager::class.java).removeTestProvider(GPS) }
+        val _ = runCatching { context.getSystemService(LocationManager::class.java).removeTestProvider(GPS) }
     }
 
     private fun add(lm: LocationManager) {
@@ -70,7 +70,8 @@ object Mock {
                     .build(),
             )
         } else {
-            @Suppress("DEPRECATION")
+            // The constants are compile-time ints, so they work below API 31 too.
+            @Suppress("DEPRECATION", "InlinedApi")
             lm.addTestProvider(GPS, false, false, false, false, true, true, true, ProviderProperties.POWER_USAGE_LOW, ProviderProperties.ACCURACY_FINE)
         }
     }

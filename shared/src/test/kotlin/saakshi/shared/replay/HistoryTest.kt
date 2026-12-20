@@ -1,16 +1,16 @@
 package saakshi.shared.replay
 
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import saakshi.shared.model.PayoutKind
+import saakshi.shared.model.SegmentKind
+import saakshi.shared.scoring.Scoring
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.temporal.TemporalAdjusters
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
-import saakshi.shared.model.SegmentKind
-import saakshi.shared.scoring.Scoring
-import org.junit.Test
-import saakshi.shared.model.PayoutKind
 
 class HistoryTest {
     private val ist = ZoneId.of("Asia/Kolkata")

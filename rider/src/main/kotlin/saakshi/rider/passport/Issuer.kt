@@ -1,7 +1,6 @@
 package saakshi.rider.passport
 
 import android.os.SystemClock
-import java.security.SecureRandom
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.withContext
@@ -20,9 +19,11 @@ import saakshi.shared.scoring.Gate
 import saakshi.shared.scoring.Refusal
 import saakshi.shared.scoring.Scoring
 import saakshi.shared.scoring.Week
+import java.security.SecureRandom
 
 sealed interface Issue {
     data class Refused(val reasons: List<Refusal>) : Issue
+
     /** [weeks]: the score's weekly rows behind the passport, for the unsigned JSON breakdown (D55). */
     data class Issued(val row: PassportRow, val payload: Payload, val ms: Long, val weeks: List<Week> = emptyList()) : Issue
 }

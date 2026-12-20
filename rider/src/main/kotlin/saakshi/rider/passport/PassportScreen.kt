@@ -58,7 +58,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -70,7 +69,7 @@ import saakshi.rider.earnings.rupees
 import saakshi.rider.lender.day
 import saakshi.rider.lender.ist
 import saakshi.rider.lender.istDate
-import saakshi.rider.lender.range
+import saakshi.rider.lender.money
 import saakshi.rider.lender.restoredText
 import saakshi.rider.ui.Cta
 import saakshi.rider.ui.Dots
@@ -81,15 +80,16 @@ import saakshi.rider.ui.Mark
 import saakshi.rider.ui.Round
 import saakshi.rider.ui.Tilt
 import saakshi.rider.ui.tokens
-import saakshi.shared.passport.Export
-import saakshi.shared.passport.Passport
 import saakshi.shared.coach.Tip
 import saakshi.shared.coach.TipCode
+import saakshi.shared.passport.Export
+import saakshi.shared.passport.Passport
 import saakshi.shared.passport.Payload
 import saakshi.shared.passport.band
-import saakshi.shared.scoring.Bounds
 import saakshi.shared.scoring.Band
+import saakshi.shared.scoring.Bounds
 import saakshi.shared.scoring.Refusal
+import java.io.File
 
 @StringRes
 private fun reasonText(reason: Refusal) = when (reason) {
@@ -398,7 +398,7 @@ private fun income(p: Payload) = money(p.summary.weeklyIncomeMedianPaise, p.summ
 @Composable
 private fun money(exact: Long?, band: Bounds?): String {
     val res = LocalResources.current
-    return band?.let { b -> range(b) { id, args -> res.getString(id, *args) } } ?: rupees(exact ?: 0)
+    return money(exact, band) { id, args -> res.getString(id, *args) }
 }
 
 @Composable

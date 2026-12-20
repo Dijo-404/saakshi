@@ -38,4 +38,3 @@ data class IntegrityEvent(
 
 // Source id for payouts posted by the in-app Payout Sim (dev and demo builds); always demo.
 const val SIM_PACKAGE = "in.saakshi.payoutsim"
-const val RIDER_PACKAGE = "in.saakshi.rider"

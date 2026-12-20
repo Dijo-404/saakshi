@@ -54,7 +54,8 @@ class LogService : Service(), SensorEventListener {
 
     private val location = object : LocationListener {
         override fun onLocationChanged(location: Location) {
-            val mock = if (Build.VERSION.SDK_INT >= 31) location.isMock else @Suppress("DEPRECATION") location.isFromMockProvider
+            @Suppress("DEPRECATION")
+            val mock = if (Build.VERSION.SDK_INT >= 31) location.isMock else location.isFromMockProvider
             gps = "${location.speed},${location.accuracy},${if (mock) 1 else 0}"
         }
 

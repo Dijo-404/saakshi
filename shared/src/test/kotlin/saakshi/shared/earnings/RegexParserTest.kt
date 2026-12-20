@@ -1,6 +1,5 @@
 package saakshi.shared.earnings
 
-import java.io.File
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
@@ -11,6 +10,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import saakshi.shared.model.PayoutKind
+import java.io.File
 
 class RegexParserTest {
     private class Sample(val id: String, val title: String, val text: String, val kind: PayoutKind?, val paise: Long)

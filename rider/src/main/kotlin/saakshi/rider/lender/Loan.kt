@@ -25,6 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import saakshi.rider.R
+import saakshi.rider.earnings.rupees
 import saakshi.rider.ui.Frame
 import saakshi.shared.loan.Afford
 import saakshi.shared.loan.Guide

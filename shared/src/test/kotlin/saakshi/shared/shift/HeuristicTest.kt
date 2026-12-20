@@ -1,10 +1,10 @@
 package saakshi.shared.shift
 
+import org.junit.Assert.assertEquals
+import org.junit.Test
 import kotlin.math.PI
 import kotlin.math.sin
 import kotlin.random.Random
-import org.junit.Assert.assertEquals
-import org.junit.Test
 
 class HeuristicTest {
     private val rnd = Random(1)

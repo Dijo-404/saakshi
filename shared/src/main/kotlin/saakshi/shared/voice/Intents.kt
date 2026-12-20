@@ -1,11 +1,11 @@
 package saakshi.shared.voice
 
-import java.text.Normalizer
-import java.util.Locale
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import java.text.Normalizer
+import java.util.Locale
 
 enum class Intent { EARNINGS_TODAY, EARNINGS_WEEK, EARNINGS_MONTH, HOURS_WEEK, PASSPORT_STATUS }
 

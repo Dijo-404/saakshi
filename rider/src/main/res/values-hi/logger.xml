@@ -22,5 +22,8 @@
     <string name="logger_start">सेशन शुरू करें</string>
     <string name="logger_stop">सेशन रोकें</string>
     <string name="logger_export">पिछला सेशन एक्सपोर्ट करें</string>
-    <string name="logger_rows">%1$d पंक्तियाँ रिकॉर्ड हुईं</string>
+    <plurals name="logger_rows">
+        <item quantity="one">%d पंक्ति रिकॉर्ड हुई</item>
+        <item quantity="other">%d पंक्तियाँ रिकॉर्ड हुईं</item>
+    </plurals>
 </resources>
