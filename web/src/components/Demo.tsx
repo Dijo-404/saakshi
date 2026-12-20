@@ -8,9 +8,12 @@ type DemoPassport = { qr: string; file: string }
 type Kind = 'RIDING' | 'DROP_OFF' | 'WAITING'
 // Shape of the sample ride only; the real replay comes from the app's bundled demo history.
 const RIDE: Kind[] = ['WAITING', 'RIDING', 'DROP_OFF', 'WAITING', 'RIDING', 'DROP_OFF', 'RIDING', 'WAITING', 'RIDING', 'DROP_OFF']
-const LABEL: Record<Kind, string> = { RIDING: 'Riding', DROP_OFF: 'Drop-off', WAITING: 'Waiting' }
 
 type Stage = 'idle' | 'replaying' | 'replayed' | 'pending' | 'confirmed' | 'signing' | 'passport' | 'error'
+const ORDER: Stage[] = ['idle', 'replaying', 'replayed', 'pending', 'confirmed', 'signing', 'passport']
+
+// Subtle only: fade with an 8px slide, no springs.
+const fade = { initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.2 } }
 
 export default function Demo() {
   const [stage, setStage] = useState<Stage>('idle')
@@ -69,82 +72,84 @@ export default function Demo() {
     setQrUrl('')
   }
 
-  const after = (s: Stage) => ['idle', 'replaying', 'replayed', 'pending', 'confirmed', 'signing', 'passport'].indexOf(stage) > ['idle', 'replaying', 'replayed', 'pending', 'confirmed', 'signing', 'passport'].indexOf(s)
+  const at = ORDER.indexOf(stage)
+  // Each step is "now" between its first and last stage, "done" after.
+  const step = (from: Stage, to: Stage) => (at > ORDER.indexOf(to) ? 'done' : at >= ORDER.indexOf(from) ? 'now' : '')
+  const mark = (s: string) => (s === 'done' ? '[x]' : s === 'now' ? '[>]' : '[ ]')
+  const s1 = step('idle', 'replaying')
+  const s2 = step('replayed', 'pending')
+  const s3 = step('confirmed', 'signing')
 
   return (
     <div className="demo">
-      <ol className="demo-steps">
-        <li className={stage === 'idle' || stage === 'replaying' ? 'now' : 'done'}>
-          <h3>Replay a sample ride</h3>
+      <ol className="steps" aria-label="Demo steps">
+        <li className={s1}>
+          <h3><span className="mark">{mark(s1)}</span> 1. Replay a sample ride</h3>
           <p>The Shift tab builds a timeline from motion: riding, drop-off and waiting.</p>
-          <button onClick={replay} disabled={stage !== 'idle'}>Replay sample ride</button>
+          <button className={s1 === 'now' ? 'primary' : ''} onClick={replay} disabled={stage !== 'idle'}>Replay sample ride</button>
         </li>
-        <li className={stage === 'replayed' || stage === 'pending' ? 'now' : after('pending') ? 'done' : ''}>
-          <h3>Catch the payout</h3>
+        <li className={s2}>
+          <h3><span className="mark">{mark(s2)}</span> 2. Catch the payout</h3>
           <p>A payout notification arrives. The worker confirms it; the text itself is not kept.</p>
-          <button onClick={() => setStage('pending')} disabled={stage !== 'replayed'}>Send sample payout</button>
+          <button className={stage === 'replayed' ? 'primary' : ''} onClick={() => setStage('pending')} disabled={stage !== 'replayed'}>Send sample payout</button>
         </li>
-        <li className={stage === 'confirmed' || stage === 'signing' ? 'now' : stage === 'passport' ? 'done' : ''}>
-          <h3>Generate the passport</h3>
-          <p>The demo signs a passport in your browser and shows its QR, marked DEMO.</p>
-          <button onClick={generate} disabled={stage !== 'confirmed'}>Generate passport</button>
+        <li className={s3}>
+          <h3><span className="mark">{mark(s3)}</span> 3. Generate the passport</h3>
+          <p>This page signs a passport with a fresh browser key and shows its QR, marked DEMO.</p>
+          <button className={stage === 'confirmed' ? 'primary' : ''} onClick={generate} disabled={stage !== 'confirmed'}>Generate passport</button>
         </li>
       </ol>
 
       <div className="phone" role="region" aria-label="Simulated Saakshi app" aria-live="polite">
         <div className="phone-bar">
           <span>Saakshi</span>
-          <span className="tag-demo">DEMO</span>
+          <span className="run run-demo">DEMO MODE</span>
         </div>
         <div className="phone-body">
           <AnimatePresence mode="wait">
             {stage === 'passport' ? (
-              <motion.div key="pass" className="screen" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
+              <motion.div key="pass" className="screen" {...(reduce ? {} : fade)}>
                 <h4>Income Passport</h4>
                 <div className="qr-wrap">
                   <img src={qrUrl} alt="QR code of the demo Income Passport" width={240} height={240} />
-                  <span className="qr-demo">DEMO</span>
+                  <span className="run run-demo">DEMO</span>
                 </div>
-                <p className="small">Made from sample data. A lender would see the DEMO label.</p>
+                <p className="muted">Made from sample data. A lender would see the DEMO label.</p>
+                <button className="primary" onClick={() => {
+                  dispatchEvent(new CustomEvent('saakshi:check', { detail: pass!.qr }))
+                  document.getElementById('verify')?.scrollIntoView()
+                }}>Check it as a lender</button>
                 <button onClick={download}>Download .saakshi file</button>
-                <button
-                  className="ghost"
-                  onClick={() => {
-                    dispatchEvent(new CustomEvent('saakshi:check', { detail: pass!.qr }))
-                    document.getElementById('verify')?.scrollIntoView()
-                  }}
-                >
-                  Check it as a lender
-                </button>
-                <button className="ghost" onClick={reset}>Start again</button>
+                <button onClick={reset}>Start again</button>
               </motion.div>
             ) : stage === 'error' ? (
-              <motion.div key="err" className="screen" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+              <motion.div key="err" className="screen" {...(reduce ? {} : fade)}>
                 <h4>Could not sign the passport</h4>
-                <p className="small">{err}</p>
-                <button className="ghost" onClick={reset}>Start again</button>
+                <p role="alert">{err}</p>
+                <button onClick={reset}>Start again</button>
               </motion.div>
             ) : (
-              <motion.div key="shift" className="screen" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+              <motion.div key="shift" className="screen" {...(reduce ? {} : fade)}>
                 <h4>Shift</h4>
-                {shown === 0 && <p className="small">No shift yet. Replay the sample ride to fill the timeline.</p>}
-                <ul className="timeline">
-                  {RIDE.slice(0, shown).map((k, i) => (
-                    <motion.li key={i} className={`seg seg-${k}`} initial={reduce ? false : { opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }}>
-                      {LABEL[k]} <span className="tag-demo">DEMO</span>
-                    </motion.li>
-                  ))}
-                </ul>
-                <AnimatePresence>
-                  {(stage === 'pending' || stage === 'confirmed' || stage === 'signing') && (
-                    <motion.div className="notif" initial={reduce ? false : { opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-                      <strong>₹1,240.50 PAYOUT (DEMO)</strong>
-                      <span>{stage === 'pending' ? 'Pending: confirm it is yours' : 'Confirmed'}</span>
-                      {stage === 'pending' && <button onClick={() => setStage('confirmed')}>Confirm</button>}
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-                {stage === 'signing' && <p className="small">Signing…</p>}
+                {shown === 0 && <p className="muted">No shift yet. Replay the sample ride to fill the timeline.</p>}
+                {shown > 0 && (
+                  <ul className="timeline">
+                    {RIDE.slice(0, shown).map((k, i) => (
+                      <li key={i} className={`seg${i === shown - 1 && stage === 'replaying' ? ' active' : ''}`}>
+                        <span>{k}</span>
+                        <span className="run run-demo">DEMO</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {(stage === 'pending' || stage === 'confirmed' || stage === 'signing') && (
+                  <motion.div className="notif" {...(reduce ? {} : fade)}>
+                    <strong>₹1,240.50 PAYOUT (DEMO)</strong>
+                    <span className={stage === 'pending' ? '' : 'ok'}>{stage === 'pending' ? 'Pending: confirm it is yours' : 'Confirmed'}</span>
+                    {stage === 'pending' && <button className="primary" onClick={() => setStage('confirmed')}>Confirm</button>}
+                  </motion.div>
+                )}
+                {stage === 'signing' && <p>Signing…</p>}
               </motion.div>
             )}
           </AnimatePresence>
