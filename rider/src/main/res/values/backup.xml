@@ -5,7 +5,7 @@
     <string name="backup_restore">Restore records</string>
     <string name="backup_busy">Stop the shift, replay or logger before backing up or restoring.</string>
     <string name="backup_warning">Saakshi cannot recover this passphrase. If you forget it, the backup cannot be opened.</string>
-    <string name="backup_passphrase">Passphrase (at least 8 characters)</string>
+    <string name="backup_passphrase">Passphrase</string>
     <string name="backup_again">Passphrase again</string>
     <string name="backup_short">Use at least 8 characters.</string>
     <string name="backup_mismatch">The two passphrases differ.</string>

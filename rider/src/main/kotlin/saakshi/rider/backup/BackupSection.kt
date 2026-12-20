@@ -100,8 +100,9 @@ private fun Passphrase(confirm: Boolean, onDismiss: () -> Unit, onDone: (CharArr
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (confirm) Text(stringResource(R.string.backup_warning), color = MaterialTheme.colorScheme.error)
-                Field(first, R.string.backup_passphrase, if (first.text.isNotEmpty() && short) R.string.backup_short else null)
-                if (confirm) Field(second, R.string.backup_again, if (mismatch) R.string.backup_mismatch else null)
+                // The 8-character rule sits under the field, not in the label, so the label fits on one line at large font sizes.
+                Field(first, R.string.backup_passphrase, R.string.backup_short, isError = first.text.isNotEmpty() && short)
+                if (confirm) Field(second, R.string.backup_again, if (mismatch) R.string.backup_mismatch else null, isError = mismatch)
             }
         },
         confirmButton = {
@@ -114,12 +115,12 @@ private fun Passphrase(confirm: Boolean, onDismiss: () -> Unit, onDone: (CharArr
 }
 
 @Composable
-private fun Field(state: TextFieldState, label: Int, error: Int?) {
+private fun Field(state: TextFieldState, label: Int, hint: Int?, isError: Boolean) {
     OutlinedSecureTextField(
         state,
         label = { Text(stringResource(label)) },
-        isError = error != null,
-        supportingText = { error?.let { Text(stringResource(it)) } },
+        isError = isError,
+        supportingText = { hint?.let { Text(stringResource(it)) } },
     )
 }
 

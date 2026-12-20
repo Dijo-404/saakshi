@@ -5,8 +5,8 @@
     <string name="backup_restore">பதிவுகளை மீட்டெடு</string>
     <string name="backup_busy">காப்புப்பிரதி எடுக்கும் அல்லது மீட்டெடுக்கும் முன் ஷிஃப்ட், ரீப்ளே அல்லது லாகரை நிறுத்துங்கள்.</string>
     <string name="backup_warning">இந்தக் கடவுச்சொற்றொடரை சாக்ஷியால் மீட்க முடியாது. மறந்துவிட்டால், காப்புப்பிரதியைத் திறக்க முடியாது.</string>
-    <string name="backup_passphrase">கடவுச்சொற்றொடர் (குறைந்தது 8 எழுத்துகள்)</string>
-    <string name="backup_again">கடவுச்சொற்றொடரை மீண்டும் உள்ளிடுக</string>
+    <string name="backup_passphrase">கடவுச்சொற்றொடர்</string>
+    <string name="backup_again">மீண்டும் உள்ளிடுக</string>
     <string name="backup_short">குறைந்தது 8 எழுத்துகளைப் பயன்படுத்துங்கள்.</string>
     <string name="backup_mismatch">இரண்டு கடவுச்சொற்றொடர்களும் வேறுபடுகின்றன.</string>
     <string name="backup_save_go">காப்புப்பிரதியைச் சேமி</string>

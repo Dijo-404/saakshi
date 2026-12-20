@@ -5,7 +5,7 @@
     <string name="backup_restore">रिकॉर्ड वापस लाएँ</string>
     <string name="backup_busy">बैकअप लेने या वापस लाने से पहले शिफ़्ट, रीप्ले या लॉगर बंद करें।</string>
     <string name="backup_warning">साक्षी यह पासफ़्रेज़ वापस नहीं ला सकता। भूल गए तो बैकअप नहीं खुलेगा।</string>
-    <string name="backup_passphrase">पासफ़्रेज़ (कम से कम 8 अक्षर)</string>
+    <string name="backup_passphrase">पासफ़्रेज़</string>
     <string name="backup_again">पासफ़्रेज़ दोबारा</string>
     <string name="backup_short">कम से कम 8 अक्षर रखें।</string>
     <string name="backup_mismatch">दोनों पासफ़्रेज़ अलग हैं।</string>
