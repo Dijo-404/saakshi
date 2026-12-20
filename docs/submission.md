@@ -49,7 +49,7 @@ Measure with HackTracker in mind. Log every number to the HUD CSV and copy it in
 - [ ] Accelerator: run the classifier and the LLM parser eval twice, once on the accelerator and once with the HUD's Force CPU switch on. Record latency, tokens/s and CPU % for each. Note which backend LiteRT actually picked (NPU, GPU or CPU fallback).
 - [ ] Memory and CPU load during a shift and during an LLM parse (Android Studio profiler or `dumpsys meminfo`). The HUD does not log memory.
 - [ ] Frame rate: scroll the timeline and the earnings chart with the HUD on, and check for dropped frames (`dumpsys gfxinfo in.saakshi.rider`).
-- [ ] Speech-to-text latency for a 5 s question in each of English, Tamil and Hindi.
+- [ ] Speech-to-text latency for a 5 s question in each of English, Tamil and Hindi. English done on the Moto g32 (about 2.0 s for a 6.6 s clip, fed to the recogniser); Tamil and Hindi open.
 - [ ] Run the demo acceptance test (`CLAUDE.md`, all 9 steps) in airplane mode, with a second phone in the Lender role. Run step 8 (fake location) last.
 - [ ] Check the green VALID on the second phone after it has opened the `.saakshi` file once.
 - [ ] Charge both phones, turn off auto-updates and notifications from other apps.
