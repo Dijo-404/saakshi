@@ -73,7 +73,7 @@ No phone was free, so these come from an Android emulator (x86_64, android-36, 4
 | Classifier latency per window, CPU | < 1 ms | Emulator | The synthetic int8 model above, copied into a local dev debug build (not committed); 35 windows logged during the sample replay at 20×, all 0 ms at the HUD's 1 ms resolution |
 | Classifier latency per window, GPU | Not available | Emulator | LiteRT's OpenGL delegate fails to compile the model under SwiftShader; the app fell back to CPU |
 | Parser accuracy, regex path | 29/30; handles 80 % | Emulator | Earnings → Parser eval, `samples/notifications.json` |
-| Parser accuracy, LLM path | 17/30; regex + LLM 26/30 | Emulator | Qwen2.5-1.5B-Instruct q8 `.litertlm` (stand-in for Gemma, see below), CPU forced |
+| Parser accuracy, LLM path | 17/30; regex + LLM 29/30 (recomputed from the emulator run with the merge rule; 26/30 before it) | Emulator | Qwen2.5-1.5B-Instruct q8 `.litertlm` (stand-in for Gemma, see below), CPU forced |
 | LLM median latency | 11.7 s per notification | Emulator | CPU, whole call (prefill + up to 40 tokens), engine load excluded |
 | LLM tokens/s | Decode 23.7, prefill 207 | Host | Same model, LiteRT-LM 0.20.1 `litert-lm benchmark`, CPU 4 threads, 256 prefill and 64 decode tokens, 3 runs. The app's own estimate on the emulator reads 0 (characters ÷ 4 over the whole call, rounded down) |
 

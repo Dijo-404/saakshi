@@ -80,7 +80,7 @@ Status as of 19 Dec. Numbers are from the Moto g32 (README "Measured numbers"); 
 |---|---|---|---|
 | Activity model macro F1 (held-out sessions) | ≥ 0.85 | Not measured: the only model so far is trained on synthetic data | Host, **SYNTHETIC** data only: GBT 1.000, float CNN 1.000, int8 1.000 (`ml/REPORT.md`). Real data: not measured (no real sessions logged yet) |
 | Activity model latency per window (int8) | < 10 ms | Synthetic-trained int8 model (40 KB): CPU < 1 ms; GPU median 8 ms, p95 12 ms | Emulator, same synthetic int8 model: CPU < 1 ms (35 windows); GPU not available on the emulator |
-| Notification parse accuracy (sample set) | ≥ 95% | Regex path ≥ 29/30 in a JVM unit test; on-device LLM path not measured | Emulator, Parser eval: regex 29/30; LLM path 17/30 with Qwen2.5-1.5B-Instruct q8 (stand-in for Gemma); regex + LLM 26/30 |
+| Notification parse accuracy (sample set) | ≥ 95% | Regex path ≥ 29/30 in a JVM unit test; on-device LLM path not measured | Emulator, Parser eval: regex 29/30; LLM path 17/30 with Qwen2.5-1.5B-Instruct q8 (stand-in for Gemma); regex + LLM 29/30 (recomputed from the emulator run with the merge rule; 26/30 before it) |
 | LLM decode speed (phone used) | report the measured number | Not measured: no LLM model on a test phone yet | Host, same model, LiteRT-LM 0.20.1 benchmark, CPU 4 threads: decode 23.7 tokens/s, prefill 207 tokens/s. Emulator CPU: median 11.7 s per notification |
 | Passport generation time | < 2 s | 156 ms | Emulator: median 12 ms of 5 (software Keystore) |
 | Verification time | < 1 s | 25–54 ms | Not measured |

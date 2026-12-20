@@ -13,6 +13,8 @@ import saakshi.rider.data.PayoutRow
 import saakshi.rider.graph
 import saakshi.rider.sim.SIM_EXTRA
 import saakshi.shared.earnings.RegexParser
+import saakshi.shared.earnings.merge
+import saakshi.shared.earnings.needsLlm
 import saakshi.shared.model.SIM_PACKAGE
 
 class PayoutListener : NotificationListenerService() {
@@ -34,7 +36,8 @@ class PayoutListener : NotificationListenerService() {
         val shown = sbn.notification.`when`
         scope.launch {
             val regex = RegexParser.parse(title, text)
-            val parsed = if (regex.confident) regex else graph.llm.parse(title, text) ?: return@launch
+            val llm = if (needsLlm(regex)) graph.llm.parse(title, text) else null
+            val parsed = merge(title, text, regex, llm)
             val kind = parsed.kind
             if (!parsed.confident || kind == null) return@launch
             graph.store.addPayout(

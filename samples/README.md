@@ -19,7 +19,7 @@
    - PAYOUT: credit, credited, earn, earned, earning, earnings, payout, settlement, received, जमा, வரவு
    - NONE traps: "to earn", "up to", regex `only \d+ more`, "apply", "accept", "to be deposited", "per order till", "summary", "today:", "total", "जमा करें", "जमा करना", "செலுத்த வேண்டும்". (No bare "orders", "तक" or Tamil "target" trap: they break n03 and n18.)
 4. When several kind groups match, the most specific wins: DEDUCTION > TIP > INCENTIVE > PAYOUT.
-5. No amount → NONE, without the LLM. **Confident** = exactly one distinct amount + at least one kind group + no trap. Otherwise → LLM.
+5. No amount → NONE, without the LLM. A trap → NONE, without the LLM (not confident, so nothing is stored). **Confident** = exactly one distinct amount + at least one kind group + no trap. Otherwise → LLM.
 
 ## LLM prompt (LiteRT-LM, temperature 0, max 40 output tokens)
 ```
@@ -37,6 +37,14 @@ Notification text: {text}
 JSON:
 ```
 Kotlin converts `amount` to paise and accepts the reply only if it equals one of the amounts found in the text and passes validation. Otherwise → NONE, with no retry (temperature 0 would repeat it); the rider can add it manually.
+
+## Merge rule (`shared/earnings/Merge.kt`; the listener and Parser eval both use it)
+1. Regex confident, or a trap → the regex result.
+2. LLM missing, rejected above, NONE, or amount outside 1..5,000,000 paise → the regex guess (not confident: nothing is stored).
+3. Regex guess and LLM agree on kind and amount → that result.
+4. They disagree → the LLM result only if its amount is one the amount pattern finds in the text and the regex guess's is not; otherwise the regex guess. Neither side's values are changed.
+
+Only a confident result becomes an entry, and every entry stays pending until the rider confirms it.
 
 ## Accuracy target
 ≥ 95% exact match (kind and amount) across all 30, with 100% of the NONE traps correct. Regex-only (no LLM; anything not confident → NONE) must also reach ≥ 95% (29/30; only n07 needs the LLM). Report the regex coverage and the LLM latency in `ml/REPORT.md`.

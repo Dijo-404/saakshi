@@ -12,7 +12,7 @@ import java.io.File
 
 class EvalTest {
     private val all = samples(File("../samples/notifications.json").readText())
-    private val payout = Sample("p", "", "", PayoutKind.PAYOUT, 3600)
+    private val payout = Sample("p", "", "Paid ₹36", PayoutKind.PAYOUT, 3600)
     private val trap = Sample("t", "", "", null, 0)
 
     @Test
@@ -68,6 +68,25 @@ class EvalTest {
         assertEquals(3, score.combinedCorrect)
         assertEquals(200L, score.medianMs)
         assertEquals(10L, score.medianTps)
+    }
+
+    @Test
+    fun emulatorRunWithMergeIsNoWorseThanRegex() {
+        val rows = javaClass.getResource("/earnings/parser-emulator.csv")!!.readText().trimEnd().lines().drop(1).map { it.split(",") }
+        assertEquals(30, rows.size)
+        fun kind(s: String) = PayoutKind.entries.firstOrNull { it.name == s }
+        val outcomes = rows.map { r ->
+            val sample = all.single { it.id == r[0] }
+            val regex = RegexParser.parse(sample.title, sample.text)
+            assertEquals(r[0], listOf(kind(r[3]), r[4].toLong(), r[5].toBoolean()), listOf(regex.kind, regex.amountPaise, regex.confident))
+            Outcome(sample, regex, Parsed(kind(r[6]), r[7].toLong(), r[8].toBoolean()))
+        }
+        val score = score(outcomes)
+        assertEquals(29, score.regexCorrect)
+        assertEquals(17, score.llmCorrect)
+        assertEquals(29, score.combinedCorrect)
+        assertTrue(score.combinedCorrect!! >= score.regexCorrect)
+        assertEquals(26, outcomes.count { hit(it.sample, if (it.regex.confident) it.regex else it.llm) })
     }
 
     @Test

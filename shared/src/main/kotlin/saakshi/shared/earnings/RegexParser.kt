@@ -9,16 +9,18 @@ import saakshi.shared.model.PayoutKind
 import java.text.Normalizer
 import java.util.Locale
 
-data class Parsed(val kind: PayoutKind?, val amountPaise: Long, val confident: Boolean)
+// trap: the regex matched a NONE trap, so the text is not a payout and the LLM is not asked.
+data class Parsed(val kind: PayoutKind?, val amountPaise: Long, val confident: Boolean, val trap: Boolean = false)
 
 object RegexParser {
-    private const val MAX_PAISE = 5_000_000L
+    const val MAX_PAISE = 5_000_000L
     private const val START = "(?<!\\p{L})"
     private const val END = "(?!\\p{L})"
     private const val NUMBER = "\\d+(?:\\.\\d{1,2})?"
 
     private val NONE = Parsed(null, 0, true)
     private val UNSURE = Parsed(null, 0, false)
+    private val TRAP = Parsed(null, 0, false, trap = true)
     private val PRECEDENCE = listOf(PayoutKind.DEDUCTION, PayoutKind.TIP, PayoutKind.INCENTIVE, PayoutKind.PAYOUT)
 
     private val amountRegex = Regex("(?:₹|$START(?:rs|inr|rupees?)$END\\.?)\\s*($NUMBER)|($NUMBER)\\s*(?:rupees?$END|/-)")
@@ -33,7 +35,8 @@ object RegexParser {
         val found = amountsIn(input)
         if (found.isEmpty()) return NONE
         val kind = PRECEDENCE.firstOrNull { matches(it.name, input) }
-        if (found.size != 1 || kind == null || matches("NONE", input)) return UNSURE
+        if (matches("NONE", input)) return TRAP
+        if (found.size != 1 || kind == null) return UNSURE
         val paise = found.single()
         return if (paise in 1..MAX_PAISE) Parsed(kind, paise, true) else NONE
     }
