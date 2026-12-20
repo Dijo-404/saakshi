@@ -12,7 +12,7 @@ function Count({ to, after = '' }: { to: number; after?: string }) {
         {after}
       </span>
       <span aria-hidden="true">
-        <span className="count" style={v({ '--to': to, '--w': `${String(to).length}ch` })} />
+        <span className="count" data-d={String(to).length} style={v({ '--to': to })} />
         {after}
       </span>
     </>

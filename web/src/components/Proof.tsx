@@ -68,7 +68,7 @@ const REAL: [string, Status, string][] = [
 function ProofTable({ rows, caption }: { rows: Row[]; caption: string }) {
   return (
     <div className="scroll" tabIndex={0} role="region" aria-label={caption}>
-      <table className="data">
+      <table className="data wide">
         <caption className="sr">{caption}</caption>
         <thead>
           <tr>

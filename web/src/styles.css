@@ -109,8 +109,8 @@ main section { scroll-margin-top: 24px; }
 .dots::before { content: '................................................................................................................................................................'; }
 .title { position: relative; }
 .title::before { content: ''; position: absolute; left: -16px; top: 0; bottom: 0; width: 2px; background: var(--orange); }
-/* A block cursor after the title; it blinks 4 times (under 5 s) and then holds. */
-.title::after { content: ''; display: inline-block; width: 1ch; height: 18px; margin-left: 1ch; vertical-align: -3px; background: var(--title); }
+/* A block cursor after the title, glued to the last word (a no-break space); it blinks 4 times (under 5 s) and then holds. */
+.title::after { content: '\00a0'; margin-left: 0.5ch; background: var(--title); }
 .secno { color: var(--blue); font-weight: 400; margin-right: 1ch; }
 .h { display: inline-block; border-bottom: 1px solid var(--hair); margin-bottom: 24px; }
 h3.h { margin-bottom: 16px; }
@@ -137,7 +137,8 @@ table { border-collapse: collapse; width: 100%; background: var(--canvas); }
 th, td { border: 1px solid var(--rule); padding: 8px 16px; text-align: left; vertical-align: top; }
 thead th { font-weight: 700; color: var(--title); background: var(--soft); }
 tbody th { font-weight: 600; color: var(--title); }
-table.data { min-width: 960px; }
+table.data { min-width: 720px; }
+table.data.wide { min-width: 960px; }
 .data tbody th { font-weight: 600; min-width: 24ch; }
 .data .det { display: block; font-weight: 400; color: var(--body); }
 th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -281,10 +282,15 @@ main > .stats { margin-top: 48px; }
 .stat-n { font-size: 32px; line-height: 40px; font-weight: 700; color: var(--title); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ico { fill: none; stroke: var(--title); stroke-width: 1; stroke-linecap: square; margin-bottom: 8px; }
 .ico path { stroke-dasharray: 1; }
-/* Count-up: an animated integer property drives a CSS counter; width is reserved for the final digits. */
+/* Count-up: an animated integer property drives a CSS counter. The counter is padded with figure spaces to the final
+   digit count, so the text never changes width or start position while it counts (no layout shift). */
 @property --n { syntax: '<integer>'; inherits: false; initial-value: 0; }
-.count { --n: var(--to); counter-reset: n var(--n); display: inline-block; width: var(--w); text-align: right; }
+@counter-style fig2 { system: extends decimal; pad: 2 '\2007'; }
+@counter-style fig3 { system: extends decimal; pad: 3 '\2007'; }
+.count { --n: var(--to); counter-reset: n var(--n); }
 .count::after { content: counter(n); }
+.count[data-d='2']::after { content: counter(n, fig2); }
+.count[data-d='3']::after { content: counter(n, fig3); }
 
 /* blueprint crosshairs at a box's four corners */
 .bp { position: relative; }

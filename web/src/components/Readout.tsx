@@ -16,7 +16,7 @@ export default function Readout() {
     <p className="readout muted">
       <span className="k">status</span>
       <span>page ready {ready ? `in ${ready} ms` : '…'}</span>
-      <span>verifier: {n ? `${n} check${n > 1 ? 's' : ''}, last ${checks[n - 1]} ms` : 'loads on first check'}</span>
+      <span>verifier: {n ? `${n} check${n > 1 ? 's' : ''}, last ${checks[n - 1]} ms` : 'no checks yet'}</span>
     </p>
   )
 }
