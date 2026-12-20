@@ -84,7 +84,7 @@ class Replay(private val graph: Graph) {
             val have = graph.store.segments(segments.first().start, segments.last().end).first()
                 .filter { it.demo }.map { it.start }.toSet()
             graph.store.addSegments(
-                segments.filter { it.start !in have }.map { SegmentRow(start = it.start, end = it.end, kind = it.kind.name, demo = true) },
+                segments.filter { it.start !in have }.map { SegmentRow(start = it.start, end = it.end, kind = it.kind.name, demo = true, distanceM = it.distanceM) },
             )
         }
         graph.store.addPayouts(

@@ -61,6 +61,9 @@
 | F18 | **Location-off warning** on the Shift tab | P1 | Built. With the phone's location off, the tab says speed and fake-location checks can't run and offers Turn on location |
 | F19 | **Earnings chart**: net income per IST week for the 13-week passport period | P2 | Built. Demo weeks striped, negative weeks marked, TalkBack summary |
 | F20 | **App lock**: fingerprint or screen lock on open and after 30 s in the background | P2 | Built. Settings → Lock Saakshi; turning it off needs the lock |
+| F21 | **Passport expiry**: valid for 7, 30 or 90 days; the verifier shows EXPIRED after that | P1 | Built. v2 payload `expiresAt`; "Valid until" on rider and lender screens and the PDF; Recent checks records EXPIRED; v1 passports still verify |
+| F22 | **Selective disclosure**: "Show an income range instead of exact figures" on the Passport tab | P1 | Built. BAND passports carry fixed weekly income and net bands and no exact income field; lender and PDF say the rider chose a range |
+| F23 | **Fuel cost and net income**: shift distance × a fuel rate the rider sets | P1 | Built. Settings → Fuel cost per km; weekly fuel line on Earnings; lender sees fuel, distance and net weekly income; demo replay and sample history show a fuel line |
 
 ## 4. Success metrics (measured and reported in README and deck)
 

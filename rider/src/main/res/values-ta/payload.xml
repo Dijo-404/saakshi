@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="payload_expired">காலாவதியானது</string>
+    <string name="payload_expired_detail">இந்த பாஸ்போர்ட் %1$s அன்று காலாவதியானது: புதியதைத் தருமாறு ரைடரிடம் கேளுங்கள்.</string>
+    <string name="payload_expired_short">இந்த பாஸ்போர்ட் காலாவதியாகியிருந்தது: புதியதைத் தருமாறு ரைடரிடம் கேளுங்கள்.</string>
+    <string name="payload_valid_until">செல்லுபடியாகும் நாள் வரை</string>
+    <string name="payload_valid_until_line">%1$s வரை செல்லுபடியாகும்</string>
+    <string name="payload_band_below">%1$s-க்குக் கீழ்</string>
+    <string name="payload_band_above">%1$s அல்லது அதற்கு மேல்</string>
+    <string name="payload_band_range">%1$s – %2$s</string>
+    <string name="payload_band_note">ரைடர் சரியான தொகைக்குப் பதிலாக ஒரு வரம்பைக் காட்டத் தேர்ந்தெடுத்தார்.</string>
+    <string name="payload_fuel">வாரத்திற்கு எரிபொருள் (ரைடரின் மதிப்பீடு, கி.மீ.க்கு %1$s)</string>
+    <string name="payload_distance">வாரத்திற்கு தூரம் (இடைநிலை)</string>
+    <string name="payload_km">%1$s கி.மீ.</string>
+    <string name="payload_net">எரிபொருளுக்குப் பின் நிகர வார வருமானம்</string>
+    <string name="payload_validity">பாஸ்போர்ட் செல்லுபடிக் காலம்</string>
+    <plurals name="payload_days">
+        <item quantity="one">%1$d நாள்</item>
+        <item quantity="other">%1$d நாட்கள்</item>
+    </plurals>
+    <string name="payload_band_toggle">சரியான தொகைக்குப் பதிலாக வருமான வரம்பைக் காட்டு</string>
+    <string name="payload_band_toggle_note">கடன் தருபவர்கள் உங்கள் சரியான தொகையைப் பார்க்க மாட்டார்கள்; வாரத்திற்கு ₹5,000 – ₹6,000 போன்ற வரம்பை மட்டும் பார்ப்பார்கள்.</string>
+    <string name="payload_explain_fuel">கி.மீ.க்கு %1$s என்ற விலையில் எரிபொருள் வாரத்திற்கு சுமார் %2$s ஆகிறது; மீதம் %3$s.</string>
+    <string name="payload_explain_band">சரியான தொகைக்குப் பதிலாக ஒரு வரம்பைக் காட்ட நீங்கள் தேர்ந்தெடுத்தீர்கள்.</string>
+    <string name="payload_fuel_title">எரிபொருள் செலவு</string>
+    <string name="payload_fuel_setting">ஒரு கி.மீ.க்கு எரிபொருள் செலவு (₹)</string>
+    <string name="payload_fuel_setting_note">உங்கள் ஷிஃப்ட்களின் தூரத்திலிருந்து, வருமானத் திரையிலும் பாஸ்போர்ட்டிலும் எரிபொருள் மதிப்பீட்டைச் சேர்க்கும். நிறுத்த, காலியாக விடுங்கள்.</string>
+    <string name="payload_fuel_invalid">கி.மீ.க்கு ரூபாயை உள்ளிடுங்கள், எ.கா. 3.50 (அதிகபட்சம் ₹100).</string>
+    <string name="payload_fuel_week">எரிபொருள் மதிப்பீடு %1$s · %2$s கி.மீ.</string>
+</resources>

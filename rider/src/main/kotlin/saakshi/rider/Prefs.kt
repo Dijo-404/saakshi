@@ -42,6 +42,19 @@ class Prefs(context: Context) {
         get() = sp.getLong("lastBeat", 0)
         set(v) = sp.edit().putLong("lastBeat", v).apply()
 
+    // 0 = no fuel line.
+    var fuelPaisePerKm: Long
+        get() = sp.getLong("fuelPaisePerKm", 0)
+        set(v) = sp.edit().putLong("fuelPaisePerKm", v).apply()
+
+    var passportDays: Int
+        get() = sp.getInt("passportDays", 30)
+        set(v) = sp.edit().putInt("passportDays", v).apply()
+
+    var passportBand: Boolean
+        get() = sp.getBoolean("passportBand", false)
+        set(v) = sp.edit().putBoolean("passportBand", v).apply()
+
     val installId: ByteArray
         get() {
             sp.getString("installId", null)?.let { return Base64.decode(it, Base64.NO_WRAP) }

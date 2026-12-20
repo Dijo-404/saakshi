@@ -37,7 +37,8 @@ class Check(private val context: Context, private val store: () -> Store) {
         val verdict = runCatching { v.verify(text.trim(), at) }
             .getOrElse { Verdict(Status.INVALID, Reason.UNREADABLE) }
         val ms = (System.nanoTime() - start) / 1_000_000
-        if (verdict.status == Status.VALID && verdict.attestedNow) verdict.subject?.let(::remember)
+        // An expired file still proved its key, so later QR scans of that rider can go green.
+        if (verdict.status in setOf(Status.VALID, Status.EXPIRED) && verdict.attestedNow) verdict.subject?.let(::remember)
         // A full .saakshi file is JSON; a QR carries the compact form.
         Outcome(verdict, ms, at, file = text.trimStart().startsWith("{")).also { o ->
             if (o.notPassport) return@also

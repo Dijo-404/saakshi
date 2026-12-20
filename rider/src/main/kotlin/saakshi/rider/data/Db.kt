@@ -24,9 +24,15 @@ val MIGRATE_2_3 = object : Migration(2, 3) {
     override fun migrate(db: SupportSQLiteDatabase) = db.execSQL(CHECKS_SQL)
 }
 
+const val DISTANCE_SQL = "ALTER TABLE `segments` ADD COLUMN `distanceM` INTEGER NOT NULL DEFAULT 0"
+
+val MIGRATE_3_4 = object : Migration(3, 4) {
+    override fun migrate(db: SupportSQLiteDatabase) = db.execSQL(DISTANCE_SQL)
+}
+
 @Database(
     entities = [SegmentRow::class, PayoutRow::class, IntegrityRow::class, PassportRow::class, ConsentRow::class, CheckRow::class],
-    version = 3,
+    version = 4,
     exportSchema = false,
 )
 abstract class Db : RoomDatabase() {
@@ -39,7 +45,7 @@ abstract class Db : RoomDatabase() {
             System.loadLibrary("sqlcipher")
             return Room.databaseBuilder(context, Db::class.java, NAME)
                 .openHelperFactory(SupportOpenHelperFactory(key))
-                .addMigrations(MIGRATE_1_2, MIGRATE_2_3)
+                .addMigrations(MIGRATE_1_2, MIGRATE_2_3, MIGRATE_3_4)
                 .build()
         }
     }

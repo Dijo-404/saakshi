@@ -1,5 +1,6 @@
 package saakshi.rider.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -15,6 +16,7 @@ data class SegmentRow(
     val accuracyM: Int? = null,
     val fixes: Int = 0,
     val demo: Boolean = false,
+    @ColumnInfo(defaultValue = "0") val distanceM: Long = 0,
 )
 
 @Entity(tableName = "payouts", indices = [Index(value = ["dedupe"], unique = true)])

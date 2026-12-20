@@ -37,6 +37,19 @@ class MigrationTest {
     }
 
     @Test
+    fun migrationAddsDistanceExactlyAsRoomExpects() {
+        val executed = mutableListOf<String>()
+        val db = recorder<SupportSQLiteDatabase> { name, args -> if (name == "execSQL") executed += args!![0] as String; null }
+        MIGRATE_3_4.migrate(db)
+
+        assertEquals(listOf(DISTANCE_SQL), executed)
+        val segments = roomSchema().single { it.contains("TABLE IF NOT EXISTS `segments`") }
+        assertTrue(segments, "`distanceM` INTEGER NOT NULL DEFAULT 0" in segments)
+        assertEquals(3, MIGRATE_3_4.startVersion)
+        assertEquals(4, MIGRATE_3_4.endVersion)
+    }
+
+    @Test
     fun migrationCreatesChecksExactlyAsRoomExpects() {
         val executed = mutableListOf<String>()
         val db = recorder<SupportSQLiteDatabase> { name, args -> if (name == "execSQL") executed += args!![0] as String; null }

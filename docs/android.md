@@ -112,6 +112,7 @@ KeyPairGenerator.getInstance(KeyProperties.KEY_ALGORITHM_EC, "AndroidKeyStore")
 - Store: activity segments, a GNSS summary per segment (median speed in km/h, median accuracy in m, fix count; no coarse cell), payout entries, integrity events (MOCK_FIX and TELEPORT go here), passports issued.
 - Don't store: raw coordinates, notification text, audio.
 - **Delete my data** (Settings, roles that ride) deletes the rider tables (segments, payouts, integrity events, passports, consents), then runs a WAL checkpoint and `VACUUM` so deleted rows do not stay in free pages. It also deletes the signing key, the shared passport files and the `logs`, `telemetry` and `eval` folders, and resets settings. It keeps the chosen role, first-run setup and the app lock setting.
+- Segments carry `distanceM` (DB v4, migration `MIGRATE_3_4`, default 0): metres between accepted GPS fixes, never the coordinates (D49).
 - The Lender check history is a `checks` table in the same encrypted database (DB v3, migration `MIGRATE_2_3`). Each completed check stores the time, status, reason, passport ID (at most 64 characters), weekly income median in paise (none for INVALID, since that figure could be forged) and the demo flag; the newest 200 are kept. Delete my data and Forget trusted keys leave it. Settings → **Clear check history** (roles that verify, after a confirm) removes it.
 - Lender role: **Forget trusted keys** clears the set of subjects proven by a full `.saakshi` file (`passport.md` §5). It does not touch the check history.
 

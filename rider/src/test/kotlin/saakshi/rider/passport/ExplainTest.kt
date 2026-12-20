@@ -12,6 +12,9 @@ import saakshi.shared.passport.AppInfo
 import saakshi.shared.passport.Payload
 import saakshi.shared.passport.Period
 import saakshi.shared.scoring.Band
+import saakshi.shared.passport.Disclosure
+import saakshi.shared.scoring.Bounds
+import saakshi.shared.scoring.Expenses
 import saakshi.shared.scoring.IntegrityCounts
 import saakshi.shared.scoring.Summary
 
@@ -82,6 +85,23 @@ class ExplainTest {
         assertTrue(grounded("You worked 0 hours 11 minutes a week.", thin))
         assertFalse(grounded("That is ₹6,766.36 per active hour.", thin))
         assertTrue("₹120" in facts(payload))
+    }
+
+    @Test
+    fun bandFactsCarryNoExactIncome() {
+        val band = payload.copy(
+            v = 2,
+            expiresAt = 1_800_000_000_000,
+            disclosure = Disclosure.BAND,
+            summary = payload.summary.copy(weeklyIncomeMedianPaise = null, earningsPerActiveHourPaise = null, weeklyIncomeBandPaise = Bounds(500_000, 600_000)),
+            expenses = Expenses(350, 52_000, 18_200, weeklyNetBandPaise = Bounds(min = 1_500_000)),
+        )
+        val facts = facts(band)
+        listOf("between ₹5,000 and ₹6,000", "chose to show a range", "52.0 km", "₹3.50 per km", "₹182", "₹15,000 or more", "Valid until: 2027-01-15")
+            .forEach { assertTrue(it, it in facts) }
+        assertFalse(facts, "5,400" in facts || "per active hour" in facts)
+        assertTrue(grounded("You earn between ₹5,000 and ₹6,000 a week.", band))
+        assertFalse(grounded("You earn ₹5,400 a week.", band))
     }
 
     @Test

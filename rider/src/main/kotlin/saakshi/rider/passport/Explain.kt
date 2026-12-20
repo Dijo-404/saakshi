@@ -2,9 +2,12 @@ package saakshi.rider.passport
 
 import saakshi.rider.earnings.Llm
 import saakshi.rider.earnings.rupees
+import saakshi.rider.lender.km
 import saakshi.shared.passport.Payload
 import saakshi.shared.scoring.Band
+import saakshi.shared.scoring.Bounds
 import saakshi.shared.scoring.Summary
+import saakshi.shared.time.Ist
 import java.text.Normalizer
 
 const val EXPLAIN_TOKENS = 256
@@ -35,14 +38,32 @@ fun meaning(band: Band): String = when (band) {
     Band.INSUFFICIENT -> "not rated: fewer than 4 weeks of history"
 }
 
+private fun words(b: Bounds): String {
+    val (min, max) = b
+    return when {
+        min == null -> "below ${rupees(max ?: 0)}"
+        max == null -> "${rupees(min)} or more"
+        else -> "between ${rupees(min)} and ${rupees(max)}"
+    }
+}
+
+// Only figures the payload carries; in a band passport no exact income reaches the model.
 fun facts(p: Payload): String = buildList {
     val s = p.summary
     val i = p.integrity
+    val perHour = s.earningsPerActiveHourPaise
     add("Period: ${p.period.from} to ${p.period.to}")
     add("Weeks covered: ${s.weeksCovered}")
-    add("Typical weekly income: ${rupees(s.weeklyIncomeMedianPaise)}")
+    s.weeklyIncomeBandPaise?.let { add("Typical weekly income: ${words(it)} (the rider chose to show a range, not the exact figure)") }
+        ?: add("Typical weekly income: ${rupees(s.weeklyIncomeMedianPaise ?: 0)}")
     add("Typical active time a week: ${s.weeklyActiveMinMedian / 60} hours ${s.weeklyActiveMinMedian % 60} minutes")
-    add("Earnings per active hour: " + if (rated(s)) rupees(s.earningsPerActiveHourPaise) else "not computed, too little recorded work")
+    if (perHour != null) add("Earnings per active hour: " + if (rated(s)) rupees(perHour) else "not computed, too little recorded work")
+    p.expenses?.let { e ->
+        add("Typical distance a week: ${km(e.weeklyDistanceMedianM)} km")
+        add("Fuel cost a week, estimated at ${rupees(e.fuelPaisePerKm)} per km set by the rider: ${rupees(e.weeklyFuelMedianPaise)}")
+        add("Typical weekly income after fuel: " + (e.weeklyNetBandPaise?.let(::words) ?: rupees(e.weeklyNetMedianPaise ?: 0)))
+    }
+    p.expiresAt?.let { add("Valid until: ${Ist.date(it)}") }
     add("Days worked: ${s.daysWorkedTotal}")
     add("Week-to-week income variation: ${percent(s.cvPermille)}")
     add("Stability band: ${s.stabilityBand} (${meaning(s.stabilityBand)})")

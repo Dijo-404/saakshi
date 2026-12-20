@@ -7,6 +7,8 @@ import java.time.ZoneId
 import java.time.temporal.TemporalAdjusters
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import saakshi.shared.model.SegmentKind
+import saakshi.shared.scoring.Scoring
 import org.junit.Test
 import saakshi.shared.model.PayoutKind
 
@@ -26,6 +28,8 @@ class HistoryTest {
             assertTrue(segments.zipWithNext().all { (a, b) -> a.end <= b.start })
             assertTrue(segments.all { it.demo && it.id == 0L } && payouts.all { it.demo && it.id == 0L && it.sourcePkg == "in.saakshi.demo" })
             assertTrue(payouts.any { it.kind == PayoutKind.INCENTIVE } && payouts.any { it.kind == PayoutKind.TIP })
+            assertTrue(segments.all { it.distanceM == if (it.kind == SegmentKind.RIDING) (it.end - it.start) / 60_000 * 300 else 0 })
+            assertTrue(Scoring.score(segments, payouts, emptyList(), now, fuelPaisePerKm = 350).expenses!!.weeklyFuelMedianPaise > 0)
         }
     }
 

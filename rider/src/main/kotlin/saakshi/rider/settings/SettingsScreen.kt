@@ -12,12 +12,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -34,6 +36,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.Dispatchers
@@ -61,6 +64,7 @@ import saakshi.rider.ui.Ghost
 import saakshi.rider.ui.Light
 import saakshi.rider.ui.Link
 import saakshi.rider.ui.Round
+import saakshi.shared.scoring.Fuel
 
 private enum class Sub { LOGGER, KEEP, MODELS, SIM }
 
@@ -110,6 +114,8 @@ private fun Main(graph: Graph, role: AppRole, onRole: (AppRole) -> Unit, check: 
             Dots()
         }
         if (role.can(Perm.RIDE)) {
+            FuelRate(graph)
+            Dots()
             if (BuildConfig.LOGGER) {
                 Ghost({ open(Sub.LOGGER) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.settings_logger)) }
             }
@@ -244,6 +250,30 @@ private fun Demo(graph: Graph) {
         enabled = !loading,
     ) { Text(stringResource(R.string.settings_history)) }
     if (loaded) Text(stringResource(R.string.settings_history_done))
+}
+
+@Composable
+private fun FuelRate(graph: Graph) {
+    var text by rememberSaveable { mutableStateOf(Fuel.format(graph.prefs.fuelPaisePerKm)) }
+    val parsed = Fuel.parse(text)
+    Text(stringResource(R.string.payload_fuel_title), style = MaterialTheme.typography.titleMedium)
+    OutlinedTextField(
+        text,
+        { value ->
+            text = value.take(8)
+            Fuel.parse(text)?.let { graph.prefs.fuelPaisePerKm = it }
+        },
+        Modifier.fillMaxWidth(),
+        label = { Text(stringResource(R.string.payload_fuel_setting)) },
+        isError = parsed == null,
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+    )
+    Text(
+        stringResource(if (parsed == null) R.string.payload_fuel_invalid else R.string.payload_fuel_setting_note),
+        style = MaterialTheme.typography.bodySmall,
+        color = if (parsed == null) MaterialTheme.colorScheme.error else Color.Unspecified,
+    )
 }
 
 @Composable

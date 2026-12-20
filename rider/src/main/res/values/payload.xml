@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="payload_expired">EXPIRED</string>
+    <string name="payload_expired_detail">Passport expired on %1$s: ask the rider for a new one.</string>
+    <string name="payload_expired_short">This passport had expired: ask the rider for a new one.</string>
+    <string name="payload_valid_until">Valid until</string>
+    <string name="payload_valid_until_line">Valid until %1$s</string>
+    <string name="payload_band_below">Below %1$s</string>
+    <string name="payload_band_above">%1$s or more</string>
+    <string name="payload_band_range">%1$s – %2$s</string>
+    <string name="payload_band_note">The rider chose to show a range, not exact figures.</string>
+    <string name="payload_fuel">Fuel a week (rider\'s estimate at %1$s/km)</string>
+    <string name="payload_distance">Distance a week (median)</string>
+    <string name="payload_km">%1$s km</string>
+    <string name="payload_net">Net weekly income (after fuel)</string>
+    <string name="payload_validity">Passport valid for</string>
+    <plurals name="payload_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <string name="payload_band_toggle">Show an income range instead of exact figures</string>
+    <string name="payload_band_toggle_note">Lenders see a range such as ₹5,000 – ₹6,000 a week, not your exact figures.</string>
+    <string name="payload_explain_fuel">Fuel at %1$s a km costs about %2$s a week, which leaves %3$s.</string>
+    <string name="payload_explain_band">You chose to show a range, not exact figures.</string>
+    <string name="payload_fuel_title">Fuel cost</string>
+    <string name="payload_fuel_setting">Fuel cost per km (₹)</string>
+    <string name="payload_fuel_setting_note">Adds a fuel estimate to Earnings and your passport, from the distance of your shifts. Leave empty to turn it off.</string>
+    <string name="payload_fuel_invalid">Enter rupees per km, such as 3.50 (at most ₹100).</string>
+    <string name="payload_fuel_week">Fuel estimate %1$s · %2$s km</string>
+</resources>

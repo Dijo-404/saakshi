@@ -16,6 +16,8 @@ object History {
     private val IST: ZoneId = ZoneId.of("Asia/Kolkata")
     private const val MIN = 60_000L
     private const val WEEKS = 13L
+    // Sample history has no GPS: a fixed 18 km/h while riding (300 m a minute), 0 otherwise.
+    const val DEMO_M_PER_RIDING_MIN = 300L
 
     fun generate(now: Long): Pair<List<Segment>, List<Payout>> {
         val last = Instant.ofEpochMilli(now).atZone(IST).toLocalDate().minusDays(1)
@@ -52,7 +54,8 @@ object History {
 
     private fun add(segments: MutableList<Segment>, start: Long, kind: SegmentKind, minutes: Int): Long {
         val end = start + minutes * MIN
-        segments += Segment(0, start, end, kind, demo = true)
+        val metres = if (kind == SegmentKind.RIDING) minutes * DEMO_M_PER_RIDING_MIN else 0
+        segments += Segment(0, start, end, kind, demo = true, distanceM = metres)
         return end
     }
 }

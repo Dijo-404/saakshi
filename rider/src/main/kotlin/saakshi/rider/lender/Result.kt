@@ -46,12 +46,12 @@ import saakshi.rider.ui.Mark
 import saakshi.rider.ui.Unfold
 import saakshi.rider.ui.tokens
 import saakshi.shared.passport.Payload
-import saakshi.shared.passport.Reason
 import saakshi.shared.passport.Status
 
 private val Green = Color(0xFF13862E)
 private val Yellow = Color(0xFFFBCA00)
 private val Amber = Color(0xFF8A6D00)
+private val Orange = Color(0xFFB34700)
 val Red = Color(0xFFC4271B)
 
 @Composable
@@ -81,7 +81,7 @@ fun Result(outcome: Outcome?, onDone: () -> Unit) {
                 NotPassport(onDone)
                 return@Column
             }
-            Unfold(Modifier.fillMaxWidth()) { Banner(verdict.status, verdict.reason, outcome.file, verdict.demo) }
+            Unfold(Modifier.fillMaxWidth()) { Banner(outcome) }
             if (verdict.status == Status.INVALID) {
                 Text(stringResource(R.string.lender_invalid_action), color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
             }
@@ -105,7 +105,9 @@ private fun NotPassport(onDone: () -> Unit) {
 }
 
 @Composable
-private fun Banner(status: Status, reason: Reason?, file: Boolean, demo: Boolean) {
+private fun Banner(outcome: Outcome) {
+    val res = LocalResources.current
+    val status = outcome.verdict.status
     val ink = if (status == Status.UNVERIFIED) Color.Black else Color.White
     Column(
         Modifier
@@ -123,8 +125,8 @@ private fun Banner(status: Status, reason: Reason?, file: Boolean, demo: Boolean
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
         )
-        Text(stringResource(detail(status, reason, file)), color = ink, textAlign = TextAlign.Center)
-        if (demo) Mark(stringResource(R.string.lender_demo_data))
+        Text(verdictText(outcome.verdict, outcome.file) { id, args -> res.getString(id, *args) }, color = ink, textAlign = TextAlign.Center)
+        if (outcome.verdict.demo) Mark(stringResource(R.string.lender_demo_data))
     }
 }
 
@@ -170,5 +172,6 @@ fun ink(status: Status) = if (status == Status.UNVERIFIED) Amber else tint(statu
 fun tint(status: Status) = when (status) {
     Status.VALID -> Green
     Status.UNVERIFIED -> Yellow
+    Status.EXPIRED -> Orange
     Status.INVALID -> Red
 }
