@@ -133,4 +133,15 @@ class PropertyTest {
             }
         }
     }
+
+    @Test
+    fun deepNestingIsUnreadableNotACrash() {
+        // A hostile .saakshi file of nested brackets must not overflow the stack of the lender's app.
+        for (open in listOf("[", "{\"p\":")) {
+            val text = open.repeat(200_000)
+            assertEquals(Reason.UNREADABLE, verifier.verify(text, now).reason)
+        }
+        val nested = (1..20).fold<Int, JsonElement>(JsonPrimitive(1)) { e, _ -> JsonArray(listOf(e)) }
+        assertEquals(nested, Canonical.parse(Canonical.encode(nested)))
+    }
 }
