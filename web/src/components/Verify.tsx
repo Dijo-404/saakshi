@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { core, type Summary, type Verdict } from '../core.ts'
 import Scan, { canScan } from './Scan.tsx'
 
@@ -66,6 +66,7 @@ export default function Verify() {
   const [busy, setBusy] = useState(false)
   const [res, setRes] = useState<Verdict | null>(null)
   const [err, setErr] = useState('')
+  const box = useRef<HTMLDivElement>(null)
 
   async function check(input: string) {
     setBusy(true)
@@ -86,7 +87,8 @@ export default function Verify() {
       const t = (e as CustomEvent<string>).detail
       setMode('paste')
       setText(t)
-      check(t)
+      // Keyboard users land on the verdict, not back in the demo.
+      check(t).then(() => box.current?.focus({ preventScroll: true }))
     }
     addEventListener('saakshi:check', on)
     return () => removeEventListener('saakshi:check', on)
@@ -164,7 +166,7 @@ export default function Verify() {
         </div>
       </div>
 
-      <div className="verdict" aria-live="polite">
+      <div className="verdict" aria-live="polite" ref={box} tabIndex={-1}>
         {res?.demo && (
           <div className="watermark" aria-hidden="true">
             {'DEMO DATA '.repeat(400)}
