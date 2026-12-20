@@ -14,6 +14,7 @@
         <item quantity="one">%d more week with tracked shifts gets you a stability band.</item>
         <item quantity="other">%d more weeks with tracked shifts get you a stability band.</item>
     </plurals>
+    <string name="coach_no_income">Your tracked weeks show no net income yet. Check in Earnings that notification access is on, and confirm your payouts.</string>
     <string name="coach_gps">Location jumps or motion that did not match speed were found. Keep GPS on and the phone with you while you ride.</string>
     <plurals name="coach_tracking">
         <item quantity="one">%d week had income but no tracked shift. Keep shift tracking on when you work.</item>

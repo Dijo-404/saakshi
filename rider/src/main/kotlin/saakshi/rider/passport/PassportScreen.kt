@@ -154,6 +154,7 @@ private fun tipText(tip: Tip): String {
         TipCode.MOCK_WAIT -> pluralStringResource(R.plurals.coach_mock_wait, n, n)
         TipCode.CONFIRM_PENDING -> pluralStringResource(R.plurals.coach_pending, n, n)
         TipCode.WEEKS_TO_BAND -> pluralStringResource(R.plurals.coach_weeks_band, n, n)
+        TipCode.NO_INCOME -> stringResource(R.string.coach_no_income)
         TipCode.KEEP_GPS -> stringResource(R.string.coach_gps)
         TipCode.KEEP_TRACKING -> pluralStringResource(R.plurals.coach_tracking, n, n)
         TipCode.STEADY_TO_A -> stringResource(R.string.coach_steady_a, tip.args[0], tip.args[1])
