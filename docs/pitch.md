@@ -69,8 +69,10 @@ Follow the eight steps in `round2.md` §2. One continuous take for the main flow
 6. **Close (10 s):** "Your phone is your payslip."
 
 ## Judge Q&A
-- **Can't someone fake it by shaking the phone?** Motion has to agree with GPS speed, payouts must match witnessed work, and anomalies are printed on the passport for the lender to weigh. Faking weeks of consistent shifts costs more than the loan is worth.
+- **Can't someone fake it by shaking the phone?** Motion has to agree with GPS speed, and a recent mock location refuses the passport. Odd entries (a backdated payout, a payout with no shift near it, a sudden income jump) are flagged to the worker on the Passport tab and in the explanation, with the events behind them, so they can fix them before sharing. The flags are not signed today, so the lender does not see them. A worker can also match payouts to their own bank credit SMS. Faking weeks of consistent shifts costs more than the loan is worth.
 - **Can't anyone sign fake JSON with their own key?** The verifier checks key attestation: the signing key must live in the phone's secure hardware, inside our app, signed by our release certificate. Without that, it shows a yellow "key not verified" state.
+- **Is this only for delivery riders?** No. The worker picks one of six kinds of gig work: delivery, rides, logistics, home services, care and domestic, or online freelance. Moving work uses the sensor timeline, home and care visits count time at the job, and online work turns GPS off. The signed passport has the same fields for all of them.
+- **Does the lender have to install the app?** Not to try it. https://saakshi-passport.vercel.app checks a QR or `.saakshi` file in the browser. The browser does not check the key attestation chain, so its best result is yellow; green needs the app.
 - **Why not just use platform statements?** They need the platform's cooperation, don't move with the worker, and miss multi-app or off-app work. Saakshi belongs to the worker.
 - **Privacy?** Raw location, notification text and audio are never stored or sent. The rider app has no internet permission in the release build.
 - **Is the AI making credit decisions?** No. It reads notification text and explains numbers; the scoring rules are fixed, published (`scoring.md`) and tested.
