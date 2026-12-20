@@ -50,6 +50,7 @@ import saakshi.rider.Graph
 import saakshi.rider.R
 import saakshi.rider.role.Role
 import saakshi.rider.settings.Language
+import saakshi.rider.settings.WorkProfiles
 import saakshi.rider.shift.KeepScreen
 import saakshi.rider.ui.Cta
 import saakshi.rider.ui.Ghost
@@ -92,6 +93,7 @@ fun Onboarding(graph: Graph, fixed: Role? = null, onDone: (Role) -> Unit) {
                     when (step) {
                         Step.LANGUAGE -> Languages(graph, next)
                         Step.ROLE -> Roles(role, { role = it }, next)
+                        Step.WORK -> Work(graph, next)
                         Step.LOCATION -> Location(next)
                         Step.NOTIFY -> Notify(next)
                         Step.ACCESS -> Access(next)
@@ -140,6 +142,18 @@ private fun Roles(role: Role?, pick: (Role) -> Unit, next: () -> Unit) {
         }
     }
     Cta(next, BIG, enabled = role != null) { Text(stringResource(R.string.onboarding_next)) }
+}
+
+@Composable
+private fun Work(graph: Graph, next: () -> Unit) {
+    var current by remember { mutableStateOf(graph.prefs.work) }
+    Title(R.string.work_title)
+    Text(stringResource(R.string.work_why))
+    WorkProfiles(current) {
+        graph.prefs.work = it
+        current = it
+    }
+    Cta(next, BIG) { Text(stringResource(R.string.onboarding_next)) }
 }
 
 @Composable

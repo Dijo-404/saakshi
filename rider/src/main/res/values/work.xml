@@ -1,0 +1,20 @@
+<resources>
+    <string name="work_title">Your kind of work</string>
+    <string name="work_why">Saakshi works for many kinds of gig work. Pick the one closest to yours: it decides how shifts are recorded. It stays on this phone and is not put in your passport.</string>
+    <string name="work_note">Moving work uses the motion sensors and GPS. Home and care visits count time at the job as work. Online work uses no GPS. You can change this any time.</string>
+    <string name="work_delivery">Delivery</string>
+    <string name="work_delivery_about">Food, grocery or parcel delivery</string>
+    <string name="work_ride">Rides</string>
+    <string name="work_ride_about">Bike taxi, auto or cab driver</string>
+    <string name="work_logistics">Logistics</string>
+    <string name="work_logistics_about">Tempo, porter, movers or goods trips</string>
+    <string name="work_home">Home services</string>
+    <string name="work_home_about">Beauty, cleaning, repairs, electrician or plumber visits</string>
+    <string name="work_care">Care and domestic work</string>
+    <string name="work_care_about">Domestic help, cook, caregiver or nanny</string>
+    <string name="work_online">Online and freelance</string>
+    <string name="work_online_about">Remote tasks, design, tutoring or data work paid online</string>
+    <string name="shift_at_job">At a job</string>
+    <string name="shift_visits_note">Home and care work: start a shift when you leave for your first job. Time standing still at a customer\'s home counts as work.</string>
+    <string name="shift_payout_only_note">Online work: Saakshi does not use GPS. Your passport comes from your payouts; start a shift while you work so each week counts.</string>
+</resources>
