@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="anomaly_title">Entries to review</string>
+    <string name="anomaly_note">These do not stop your passport and are not part of it. A lender may ask about them.</string>
+    <string name="anomaly_backdated">Payout #%1$d dated %2$s was added at least %3$d days after that date.</string>
+    <string name="anomaly_no_shift">Payout #%1$d on %2$s has no shift in the %3$d hours before it.</string>
+    <string name="anomaly_jump">Week of %1$s: income is more than %2$d times your usual week.</string>
+    <string name="anomaly_ids">Entries: %1$s</string>
+</resources>

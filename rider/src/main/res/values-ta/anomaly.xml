@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="anomaly_title">சரிபார்க்க வேண்டிய பதிவுகள்</string>
+    <string name="anomaly_note">இவை உங்கள் பாஸ்போர்ட்டைத் தடுக்காது, அதில் சேர்க்கப்படவும் இல்லை. கடன் வழங்குபவர் இவை பற்றிக் கேட்கலாம்.</string>
+    <string name="anomaly_backdated">பணம் #%1$d (தேதி %2$s) அந்தத் தேதிக்குக் குறைந்தது %3$d நாட்கள் கழித்துச் சேர்க்கப்பட்டது.</string>
+    <string name="anomaly_no_shift">பணம் #%1$d (%2$s) வருவதற்கு முந்தைய %3$d மணி நேரத்தில் எந்த ஷிஃப்டும் இல்லை.</string>
+    <string name="anomaly_jump">%1$s முதல் வாரம்: வருமானம் உங்கள் வழக்கமான வாரத்தைவிட %2$d மடங்குக்கு மேல்.</string>
+    <string name="anomaly_ids">பதிவுகள்: %1$s</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="anomaly_title">जाँचने लायक प्रविष्टियाँ</string>
+    <string name="anomaly_note">ये आपका पासपोर्ट नहीं रोकतीं और उसमें शामिल नहीं हैं। लेंडर इनके बारे में पूछ सकता है।</string>
+    <string name="anomaly_backdated">भुगतान #%1$d (तारीख %2$s) उस तारीख के कम से कम %3$d दिन बाद जोड़ा गया।</string>
+    <string name="anomaly_no_shift">भुगतान #%1$d (%2$s) से पहले के %3$d घंटों में कोई शिफ़्ट नहीं है।</string>
+    <string name="anomaly_jump">%1$s से शुरू हफ़्ता: कमाई आपके आम हफ़्ते से %2$d गुना से ज़्यादा है।</string>
+    <string name="anomaly_ids">प्रविष्टियाँ: %1$s</string>
+</resources>
