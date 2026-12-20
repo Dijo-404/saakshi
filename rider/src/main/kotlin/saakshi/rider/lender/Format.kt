@@ -1,22 +1,11 @@
 package saakshi.rider.lender
 
 import saakshi.rider.R
+import saakshi.rider.earnings.rupees
 import saakshi.shared.scoring.Bounds
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-
-fun rupees(paise: Long): String {
-    val sign = if (paise < 0) "-" else ""
-    val abs = Math.abs(paise)
-    val whole = (abs / 100).toString()
-    val grouped = if (whole.length <= 3) whole else {
-        val head = whole.dropLast(3)
-        head.reversed().chunked(2).joinToString(",").reversed() + "," + whole.takeLast(3)
-    }
-    val fraction = abs % 100
-    return sign + "₹" + grouped + if (fraction == 0L) "" else "." + fraction.toString().padStart(2, '0')
-}
 
 fun km(metres: Long): String = "${metres / 1000}.${metres % 1000 / 100}"
 
@@ -28,6 +17,9 @@ fun range(b: Bounds, str: (Int, Array<out Any>) -> String): String {
         else -> str(R.string.payload_band_range, arrayOf(rupees(min), rupees(max)))
     }
 }
+
+fun money(exact: Long?, band: Bounds?, str: (Int, Array<out Any>) -> String): String =
+    band?.let { range(it, str) } ?: rupees(exact ?: 0)
 
 fun istDate(epochMs: Long): String = ist("d MMM yyyy", epochMs)
 

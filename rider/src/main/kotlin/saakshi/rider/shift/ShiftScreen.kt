@@ -255,7 +255,7 @@ private fun motionLabel(m: Motion) = when (m) {
     Motion.STATIONARY -> R.string.shift_motion_still
 }
 
-private fun granted(context: Context, permission: String) =
+internal fun granted(context: Context, permission: String) =
     ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
 
 internal fun located(context: Context) =

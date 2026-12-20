@@ -28,5 +28,9 @@ class MoneyTest {
         assertEquals("₹1,240.50", rupees(124_050))
         assertEquals("₹12,34,567.05", rupees(123_456_705))
         assertEquals("-₹45", rupees(-4_500))
+        assertEquals("₹42", rupees(4_200))
+        assertEquals("₹5,400", rupees(540_000))
+        assertEquals("₹1,00,000.05", rupees(10_000_005))
+        assertEquals("₹12,34,56,789", rupees(12_345_678_900))
     }
 }

@@ -70,7 +70,7 @@ import saakshi.rider.earnings.rupees
 import saakshi.rider.lender.day
 import saakshi.rider.lender.ist
 import saakshi.rider.lender.istDate
-import saakshi.rider.lender.range
+import saakshi.rider.lender.money
 import saakshi.rider.lender.restoredText
 import saakshi.rider.ui.Cta
 import saakshi.rider.ui.Dots
@@ -398,7 +398,7 @@ private fun income(p: Payload) = money(p.summary.weeklyIncomeMedianPaise, p.summ
 @Composable
 private fun money(exact: Long?, band: Bounds?): String {
     val res = LocalResources.current
-    return band?.let { b -> range(b) { id, args -> res.getString(id, *args) } } ?: rupees(exact ?: 0)
+    return money(exact, band) { id, args -> res.getString(id, *args) }
 }
 
 @Composable
