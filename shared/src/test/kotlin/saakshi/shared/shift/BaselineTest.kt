@@ -62,13 +62,17 @@ class BaselineTest {
 
     @Test
     fun classifierTables() {
-        val lines = File("../ml/data/sample/demo-ride.csv").readLines()
-        val withGps = windows(lines, gps = true)
-        val noGps = windows(lines, gps = false)
+        // BASELINE_DATASET=dir of `ml/synth.py --dataset` sessions (rotated phones, four positions and vehicles); default the demo ride.
+        val files = System.getenv("BASELINE_DATASET")?.let { dir -> File(dir).listFiles { f -> f.extension == "csv" }!!.sorted() }
+            ?: listOf(File("../ml/data/sample/demo-ride.csv"))
+        val sessions = files.map { it.readLines() }
+        val withGps = sessions.flatMap { windows(it, gps = true) }
+        val noGps = sessions.flatMap { windows(it, gps = false) }
         assertTrue(withGps.isNotEmpty() && withGps.size == noGps.size)
         val counts = Motion.entries.joinToString { m -> "$m ${withGps.count { it.truth == m }}" }
 
         val report = buildString {
+            appendLine("Data: ${files.joinToString { it.name }} (SYNTHETIC, ml/synth.py)")
             appendLine("Windows per class: $counts")
             appendLine()
             appendLine("| GNSS | Classifier | Windows | F1 VEHICLE | F1 WALKING | F1 STATIONARY | Macro F1 | Correct |")
@@ -79,7 +83,7 @@ class BaselineTest {
             }
         }
         File("build/baseline").mkdirs()
-        File("build/baseline/classifier.md").writeText(report)
+        File(if (files.size == 1) "build/baseline/classifier.md" else "build/baseline/classifier-dataset.md").writeText(report)
         println(report)
     }
 
