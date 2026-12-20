@@ -60,6 +60,15 @@ class SegmenterTest {
     }
 
     @Test
+    fun stillTimeCountsForVisitsAndOnlineWork() {
+        // A 2 h job at a home, and an online worker at a desk with no ride at all.
+        assertEquals(listOf(RIDING, WAITING, RIDING), Segmenter.label(spans(v(20), s(120), v(20)), open = false, stillIsWork = true).map { it.kind })
+        assertEquals(listOf(WAITING to false), Segmenter.label(spans(s(90)), open = false, stillIsWork = true).map { it.kind to it.provisional })
+        assertEquals(listOf(WAITING to false, WAITING to true), Segmenter.label(spans(w(5), s(90)), open = true, stillIsWork = true).map { it.kind to it.provisional })
+        assertEquals(listOf(OFF_SHIFT), kinds(spans(s(90))))
+    }
+
+    @Test
     fun onePiecePerSpan() {
         val input = spans(v(20), w(2), s(5), v(10))
         assertEquals(input, Segmenter.label(input, open = false).map { it.span })

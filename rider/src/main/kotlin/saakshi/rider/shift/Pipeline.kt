@@ -7,6 +7,7 @@ import saakshi.rider.Graph
 import saakshi.rider.data.IntegrityRow
 import saakshi.rider.data.SegmentRow
 import saakshi.shared.integrity.Monitor
+import saakshi.shared.model.CaptureMode
 import saakshi.shared.model.IntegrityEvent
 import saakshi.shared.model.IntegrityType
 import saakshi.shared.shift.Classifier
@@ -29,8 +30,13 @@ interface Sink {
 }
 
 /** Not thread-safe: drive it from one coroutine at a time. */
-class Pipeline(private val classifier: Classifier, private val sink: Sink, private val demo: Boolean) {
-    constructor(graph: Graph, demo: Boolean) : this(Live(graph), StoreSink(graph), demo)
+class Pipeline(
+    private val classifier: Classifier,
+    private val sink: Sink,
+    private val demo: Boolean,
+    private val stillIsWork: () -> Boolean = { false },
+) {
+    constructor(graph: Graph, demo: Boolean) : this(Live(graph), StoreSink(graph), demo, { graph.prefs.work.mode != CaptureMode.MOTION })
 
     private class Live(private val graph: Graph) : Classifier {
         override val name get() = graph.classifier.name
@@ -83,7 +89,7 @@ class Pipeline(private val classifier: Classifier, private val sink: Sink, priva
         }
         val all = spans + listOfNotNull(smoother.open()?.let(::gnss))
         if (all.isEmpty()) return
-        val rows = Segmenter.label(all, open).map { (s, kind, provisional) ->
+        val rows = Segmenter.label(all, open, stillIsWork()).map { (s, kind, provisional) ->
             SegmentRow(
                 start = s.start, end = s.end, kind = kind.name, provisional = provisional,
                 speedKmh = s.speedKmh, accuracyM = s.accuracyM, fixes = s.fixes, demo = demo, distanceM = s.distanceM,
