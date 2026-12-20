@@ -549,7 +549,10 @@ export function Check({ s, d, t }: P) {
   }
 
   async function vector(name: string) {
-    check(await (await fetch(`/vectors/${name}`)).text())
+    // The test files are this site's own static copies of shared/test-vectors.
+    const r = await fetch(`/vectors/${name}`).catch(() => null)
+    if (!r?.ok) return d({ type: 'checked', checked: { error: true }, say: t.t('lender_not_passport_title') })
+    check(await r.text())
   }
 
   async function open(f?: File) {

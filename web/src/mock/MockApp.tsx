@@ -273,6 +273,16 @@ export default function MockApp({ onProgress }: { onProgress?: (p: Progress) => 
 
   const done = s.step === null
 
+  // A step, verdict or screen that replaces the focused button would drop keyboard focus to the page top: move it to the new screen.
+  const last = useRef<Element | null>(null)
+  useLayoutEffect(() => {
+    if (!last.current || last.current.isConnected || (document.activeElement && document.activeElement !== document.body)) return
+    last.current = null
+    const to = body.current?.querySelector<HTMLElement>('.mk-banner, h2') ?? body.current
+    if (!to) return
+    to.tabIndex = -1
+    to.focus({ preventScroll: true })
+  })
 
   // Root.kt: one label size for every tab, the largest (11 down to 7) at which the longest label still fits.
   useLayoutEffect(() => {
@@ -305,7 +315,7 @@ export default function MockApp({ onProgress }: { onProgress?: (p: Progress) => 
   const sans = s.lang !== 'en'
 
   return (
-    <div className={`mk-app${sans ? ' mk-sans' : ''}`} lang={s.lang}>
+    <div className={`mk-app${sans ? ' mk-sans' : ''}`} lang={s.lang} onFocus={(e) => (last.current = e.target)}>
       <div className="mk-status" aria-hidden="true">
         <span>{clock(now)}</span>
         <span>✈ ▮</span>
