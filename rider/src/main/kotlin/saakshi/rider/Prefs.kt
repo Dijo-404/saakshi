@@ -5,6 +5,7 @@ import android.util.Base64
 import androidx.core.content.edit
 import saakshi.rider.role.Role
 import saakshi.shared.model.SIM_PACKAGE
+import saakshi.shared.model.WorkProfile
 import java.security.SecureRandom
 
 class Prefs(context: Context) {
@@ -26,6 +27,11 @@ class Prefs(context: Context) {
     var riderReady: Boolean
         get() = sp.getBoolean("riderReady", onboarded && !sp.contains("role"))
         set(v) = sp.edit { putBoolean("riderReady", v) }
+
+    // Local only: picks the capture mode; never signed into the passport.
+    var work: WorkProfile
+        get() = WorkProfile.of(sp.getString("work", null))
+        set(v) = sp.edit { putString("work", v.name) }
 
     var appLock: Boolean
         get() = sp.getBoolean("appLock", false)
@@ -76,12 +82,14 @@ class Prefs(context: Context) {
         val keep = role
         val ready = riderReady
         val lock = appLock
+        val job = work
         sp.edit {
             clear()
             putBoolean("onboarded", true)
             putString("role", keep?.name)
             putBoolean("riderReady", ready)
             putBoolean("appLock", lock)
+            putString("work", job.name)
         }
     }
 }
