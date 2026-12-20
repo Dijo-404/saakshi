@@ -38,7 +38,10 @@ export async function seal(p: { [key: string]: Json }, keys: CryptoKeyPair): Pro
 
 export const newKeys = () => crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']) as Promise<CryptoKeyPair>;
 
-export async function createDemoPassport(opts: { now?: number; validDays?: 7 | 30 | 90 } = {}): Promise<{ qr: string; file: string; payload: any }> {
+// band-v2.qr.txt: the same score shown as a weekly range (disclosure BAND).
+const BAND = { max: 600000, min: 500000 };
+
+export async function createDemoPassport(opts: { now?: number; validDays?: 7 | 30 | 90; band?: boolean } = {}): Promise<{ qr: string; file: string; payload: any }> {
   const now = opts.now ?? Date.now();
   const keys = await newKeys();
   const spki = new Uint8Array(await crypto.subtle.exportKey('spki', keys.publicKey));
@@ -53,6 +56,15 @@ export async function createDemoPassport(opts: { now?: number; validDays?: 7 | 3
     period: { from: shiftDate(SAMPLE.period.from, shift), to: shiftDate(SAMPLE.period.to, shift) },
     demo: true,
   };
+  if (opts.band) {
+    const { weeklyIncomeMedianPaise, earningsPerActiveHourPaise, ...summary } = payload.summary;
+    const { weeklyNetMedianPaise, ...expenses } = payload.expenses;
+    Object.assign(payload, {
+      disclosure: 'BAND',
+      summary: { ...summary, weeklyIncomeBandPaise: BAND },
+      expenses: { ...expenses, weeklyNetBandPaise: BAND },
+    });
+  }
   const envelope = await seal(payload, keys);
   return { qr: await qr(envelope), file: file(envelope), payload };
 }

@@ -185,6 +185,18 @@ test('demo passport round trip', async () => {
   assert.notEqual(other.payload.subject, demo.payload.subject);
 });
 
+test('demo passport as an income range, like band-v2', async () => {
+  const at = Date.UTC(2026, 11, 20, 12);
+  const demo = await createDemoPassport({ now: at, validDays: 7, band: true });
+  assert.equal(demo.payload.disclosure, 'BAND');
+  const v = await verifyInput(demo.qr, { now: at });
+  assert.deepEqual([v.status, v.reason, v.demo], ['SIGNATURE_OK_KEY_NOT_VERIFIED', 'NOT_ATTESTED', true]);
+  assert.deepEqual(v.summary?.incomeBandPaise, { min: 500000, max: 600000 });
+  assert.deepEqual(v.summary?.netBandPaise, { min: 500000, max: 600000 });
+  assert.equal(v.summary?.weeklyIncomeMedianPaise, undefined);
+  assert.equal(v.summary?.expiresAt, at + 7 * DAY);
+});
+
 test('web/public/vectors are byte copies of shared/test-vectors', () => {
   for (const name of ['valid-v2.qr.txt', 'valid-v2.saakshi', 'band-v2.qr.txt', 'demo.qr.txt', 'tampered-amount.qr.txt', 'wrong-key.qr.txt', 'expired-v2.qr.txt']) {
     assert.equal(readFileSync(new URL(`../public/vectors/${name}`, import.meta.url), 'utf8'), vector(name), name);
