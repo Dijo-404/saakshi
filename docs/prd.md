@@ -61,6 +61,7 @@
 | F18 | **Location-off warning** on the Shift tab | P1 | Built. With the phone's location off, the tab says speed and fake-location checks can't run and offers Turn on location |
 | F19 | **Earnings chart**: net income per IST week for the 13-week passport period | P2 | Built. Demo weeks striped, negative weeks marked, TalkBack summary |
 | F20 | **App lock**: fingerprint or screen lock on open and after 30 s in the background | P2 | Built. Settings → Lock Saakshi; turning it off needs the lock |
+| F24 | **Loan affordability guide** on the lender result: largest safe monthly EMI and the loan it repays | P1 | Built. VALID and UNVERIFIED (caveat) only; tenure 6/12/18/24 months, rate in whole percent; in the PDF at 12 months, 24 %; "Guide only: your lending policy decides" |
 
 ## 4. Success metrics (measured and reported in README and deck)
 

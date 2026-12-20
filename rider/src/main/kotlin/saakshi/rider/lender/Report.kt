@@ -25,7 +25,13 @@ fun report(outcome: Outcome, version: String, str: (Int, Array<out Any>) -> Stri
         if (v.status == Status.INVALID) add(Line(Kind.WARN, s(R.string.lender_invalid_action)))
         if (v.stale) add(Line(Kind.WARN, s(R.string.lender_stale)))
         if (v.status == Status.UNVERIFIED && !outcome.file) add(Line(Kind.WARN, s(R.string.lender_unverified_key)))
-        if (v.status != Status.INVALID) v.payload?.let { addAll(summary(it, str)) }
+        if (v.status != Status.INVALID) v.payload?.let {
+            addAll(summary(it, str))
+            add(Line(Kind.RULE))
+            add(Line(Kind.HEADING, s(R.string.loan_title)))
+            if (v.status == Status.UNVERIFIED) add(Line(Kind.WARN, s(R.string.loan_unverified)))
+            addAll(loanLines(it, DEFAULT_TENURE, DEFAULT_RATE_PCT, str))
+        }
         add(Line(Kind.RULE))
         add(Line(Kind.NOTE, s(R.string.lender_pdf_verified_on, istTime(outcome.at), version)))
         add(Line(Kind.FOOTER, s(R.string.lender_pdf_footer)))

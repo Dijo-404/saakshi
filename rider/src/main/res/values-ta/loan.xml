@@ -1,0 +1,18 @@
+<resources>
+    <string name="loan_title">கடன் வழிகாட்டி</string>
+    <string name="loan_unverified">சாவி சரிபார்க்கப்படவில்லை: இந்த வழிகாட்டியை நம்பும் முன் முழு .saakshi கோப்பைச் சரிபார்க்கவும்.</string>
+    <string name="loan_tenure">காலம்</string>
+    <string name="loan_months">%1$d மாதங்கள்</string>
+    <string name="loan_rate">ஆண்டு வட்டி, முழு சதவீதத்தில்</string>
+    <string name="loan_rate_invalid">0 முதல் 100 வரை ஒரு முழு எண்ணை உள்ளிடவும்</string>
+    <string name="loan_max_emi">பாதுகாப்பான அதிகபட்ச மாதத் தவணை (EMI)</string>
+    <string name="loan_principal">இந்த EMI அடைக்கும் கடன் (%1$d மாதம், ஆண்டுக்கு %2$d%%)</string>
+    <string name="loan_share">பயன்படுத்திய மாத வருமானப் பங்கு</string>
+    <string name="loan_share_value">%1$d.%2$d%%</string>
+    <string name="loan_basis">பாஸ்போர்ட்டின் வாராந்திர வருமான இடைநிலையிலிருந்து: மாதம் %1$s (வாராந்திரம் × 52 ÷ 12).</string>
+    <string name="loan_policy">வழிகாட்டி மட்டுமே: முடிவு உங்கள் கடன் கொள்கையைப் பொறுத்தது.</string>
+    <string name="loan_none_income">வழிகாட்டி இல்லை: பாஸ்போர்ட்டில் நேர்மறை வாராந்திர வருமானம் இல்லை.</string>
+    <string name="loan_none_weeks">வழிகாட்டி இல்லை: குறைந்தது 4 வாரங்கள் தேவை.</string>
+    <string name="loan_none_unwitnessed">வழிகாட்டி இல்லை: பாஸ்போர்ட்டின் ஒவ்வொரு வாரத்திலும் சான்றில்லா வருமானம் உள்ளது.</string>
+    <string name="loan_none_large">வழிகாட்டி இல்லை: வாராந்திர வருமானம் ஆதரிக்கப்படும் வரம்புக்கு வெளியே உள்ளது.</string>
+</resources>
