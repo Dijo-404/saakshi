@@ -379,6 +379,10 @@ table.lat { min-width: 640px; background: var(--white); }
   .tick li { animation: rise 0.15s var(--ease) both; animation-delay: calc(var(--i) * 50ms); }
   .tickmark { animation: pop 0.15s var(--ease); }
 }
+/* Reduced motion: the tab block, nav underline and button arrows jump to their end state instead of moving. */
+@media (prefers-reduced-motion: reduce) {
+  .pipes a::after, .arr i, .tabs.ready .tab-ind { transition: none; }
+}
 @keyframes blink { 50% { opacity: 0; } }
 @keyframes flow { to { transform: translateX(2ch); } }
 @keyframes scan { to { transform: translateY(0); } }
