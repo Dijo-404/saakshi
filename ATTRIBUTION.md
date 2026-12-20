@@ -24,6 +24,13 @@ Open-source libraries and models used in Saakshi. Add a row in the same commit t
 | litert-torch (formerly AI Edge Torch), litert-quantizer, ai-edge-litert | PyTorch → LiteRT export, int8 quantisation, export checks | Apache 2.0 | https://github.com/google-ai-edge/litert-torch |
 | scikit-learn, LightGBM, NumPy, pandas, Matplotlib | Baseline, data prep, plots | BSD / MIT / PSF-style | — |
 | Ruff (CI and local only, not shipped) | Python lint for `ml/` | MIT | https://github.com/astral-sh/ruff |
+| React, React DOM | Website (`web/`) UI | MIT | https://react.dev |
+| Vite, @vitejs/plugin-react, TypeScript (build only) | Website build and type check | MIT / MIT / Apache 2.0 | https://vite.dev, https://www.typescriptlang.org |
+| three.js, @react-three/fiber, @react-three/drei | Website 3D passport card | MIT | https://threejs.org, https://github.com/pmndrs/react-three-fiber, https://github.com/pmndrs/drei |
+| Motion (motion/react) | Website demo transitions | MIT | https://motion.dev |
+| Lenis | Website smooth scrolling | MIT | https://github.com/darkroomengineering/lenis |
+| node-qrcode (`qrcode`) | Website QR rendering | MIT | https://github.com/soldair/node-qrcode |
+| Bricolage Grotesque, Atkinson Hyperlegible (via Fontsource) | Website fonts | SIL OFL 1.1 | https://fontsource.org |
 
 Attestation KeyDescription parsing uses a small hand-written DER reader in `shared` (no Bouncy Castle).
 
