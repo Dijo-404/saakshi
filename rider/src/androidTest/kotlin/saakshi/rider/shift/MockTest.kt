@@ -2,11 +2,9 @@ package saakshi.rider.shift
 
 import android.Manifest
 import android.location.Location
-import android.location.LocationListener
 import android.location.LocationManager
 import android.os.Build
-import android.os.Bundle
-import android.os.Looper
+import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
@@ -17,6 +15,7 @@ import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import saakshi.rider.MainActivity
 import saakshi.rider.sim.Mock
 import saakshi.shared.integrity.Monitor
 import saakshi.shared.model.IntegrityType
@@ -28,8 +27,6 @@ import saakshi.shared.scoring.Score
 import saakshi.shared.scoring.Summary
 import saakshi.shared.shift.Fix
 import java.time.LocalDate
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
 
 /**
  * A fake GPS fix from the phone's own LocationManager test provider reaches the integrity monitor flagged as mock,
@@ -53,26 +50,18 @@ class MockTest {
             "Saakshi is not the mock location app: adb shell appops set ${context.packageName} android:mock_location allow",
             Mock.start(context),
         )
-        val got = CountDownLatch(1)
-        var fix: Location? = null
-        val listener = object : LocationListener {
-            override fun onLocationChanged(l: Location) {
-                fix = l
-                got.countDown()
-            }
+        // Location is "while in use": a background test process gets no fixes, so bring the app to the front first.
+        ActivityScenario.launch(MainActivity::class.java).use { refuses() }
+    }
 
-            @Deprecated("API 29")
-            override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) = Unit
-            override fun onProviderEnabled(provider: String) = Unit
-            override fun onProviderDisabled(provider: String) = Unit
+    private fun refuses() {
+        val deadline = System.currentTimeMillis() + 15_000
+        var fix: Location? = null
+        while (fix == null && System.currentTimeMillis() < deadline) {
+            fix = lm.getLastKnownLocation(LocationManager.GPS_PROVIDER)
+            if (fix == null) Thread.sleep(500)
         }
-        lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 0L, 0f, listener, Looper.getMainLooper())
-        try {
-            assertTrue("no fix from the test provider in 15 s", got.await(15, TimeUnit.SECONDS))
-        } finally {
-            lm.removeUpdates(listener)
-        }
-        val l = checkNotNull(fix)
+        val l = checkNotNull(fix) { "no fix from the test provider in 15 s" }
 
         // As ShiftService reads it.
         @Suppress("DEPRECATION")
