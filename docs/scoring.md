@@ -92,5 +92,21 @@ Signing is refused when any of these hold. The gate returns every failing reason
 - No rate gives no expenses; medians over covered weeks only; an even count takes the lower median; net can go negative
 - The fuel median equals the fuel of the median distance
 
+## Loan affordability guide (not signed)
+Shown to the lender on the result screen (VALID, and UNVERIFIED with a "key not verified" caveat; never INVALID or EXPIRED) and in the PDF report. It is computed on the lender's phone from the verified payload and is never part of the signed data. Code: `shared/loan/Afford.kt`, tests in `AffordTest.kt`.
+
+| Step | Rule |
+|---|---|
+| Income | One weekly figure in paise, picked in one place (`lender/Loan.kt` `loanIncome`). `summary.weeklyIncomeMedianPaise`; a BAND passport (D48) has none, so the lower bound of `weeklyIncomeBandPaise` (the lowest band has no lower bound: no guide) |
+| No guide | income ≤ 0 → "no positive weekly income"; income > 10^12 paise → "outside the supported range"; band `INSUFFICIENT` or weeksCovered < 4 → "needs at least 4 weeks"; unwitnessedWeeks ≥ weeksCovered → no guide |
+| Monthly income | `weekly × 52 / 12`, truncated |
+| Base share (per-mille) | Band A 400, B 300, C 200 |
+| Unwitnessed weeks | `share = base × (weeksCovered − u) / weeksCovered`, truncated, with u = unwitnessedWeeks clamped to 0..weeksCovered (an unwitnessed week can have 0 active minutes, so it need not be one of the covered weeks; the clamp keeps the rule defined). A passport with 3 of 13 weeks unwitnessed in band A uses 307 |
+| Max EMI | `monthly × share / 1000`, truncated (paise) |
+| Principal | Standard annuity with r = rateBps / 120000 per month: `P = EMI × ((1+r)^n − 1) / (r (1+r)^n)`, computed exactly as a BigInteger fraction `EMI × (N^n − D^n) × D / (b × N^n)` (D = 120000, N = D + b), floored, then rounded down to whole rupees. Rate 0: `P = EMI × n` |
+| Lender inputs | Tenure 6, 12, 18 or 24 months (default 12); annual rate in whole percent 0–100 (default 24). The PDF uses the defaults |
+
+Example: ₹5,000 a week, band A, 13 weeks, 12 months at 24 % → monthly ₹21,666.66, EMI ₹8,666.66, principal ₹91,652.
+
 ## Open questions
 - O1: per-order earnings and weekly settlement notices from the same platform both count; the rider rejects duplicates at confirm time. Revisit after Round 2.

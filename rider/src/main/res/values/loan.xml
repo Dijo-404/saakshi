@@ -1,0 +1,18 @@
+<resources>
+    <string name="loan_title">Loan guide</string>
+    <string name="loan_unverified">Key not verified: the signing key is not proven to be the genuine app\'s, so treat this guide with care.</string>
+    <string name="loan_tenure">Tenure</string>
+    <string name="loan_months">%1$d months</string>
+    <string name="loan_rate">Annual interest, whole percent</string>
+    <string name="loan_rate_invalid">Enter a whole number from 0 to 100</string>
+    <string name="loan_max_emi">Largest safe monthly EMI</string>
+    <string name="loan_principal">Loan this EMI repays (%1$d months at %2$d%% a year)</string>
+    <string name="loan_share">Share of monthly income used</string>
+    <string name="loan_share_value">%1$d.%2$d%%</string>
+    <string name="loan_basis">From the median weekly income in the passport: %1$s a month (weekly × 52 ÷ 12).</string>
+    <string name="loan_policy">Guide only: your lending policy decides.</string>
+    <string name="loan_none_income">No guide: the passport shows no positive weekly income.</string>
+    <string name="loan_none_weeks">No guide: needs at least 4 weeks.</string>
+    <string name="loan_none_unwitnessed">No guide: unwitnessed weeks are at least as many as the weeks worked.</string>
+    <string name="loan_none_large">No guide: the weekly income is outside the supported range.</string>
+</resources>

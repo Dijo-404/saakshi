@@ -22,47 +22,55 @@ private const val GREY = 0xFF5F6368.toInt()
 fun writePdf(report: Report, out: OutputStream) {
     val doc = PdfDocument()
     try {
-        val page = doc.startPage(PdfDocument.PageInfo.Builder(WIDTH, HEIGHT, 1).create())
-        try {
-            draw(page.canvas, report)
-        } finally {
-            doc.finishPage(page)
+        var page: PdfDocument.Page? = null
+        var y = 0f
+        fun turn() {
+            page?.let { finish(doc, it, report) }
+            page = doc.startPage(PdfDocument.PageInfo.Builder(WIDTH, HEIGHT, doc.pages.size + 1).create())
+            y = MARGIN
         }
+        turn()
+        report.lines.forEach { line ->
+            val b = block(line, report)
+            if (y + b.height > HEIGHT - MARGIN && y > MARGIN) turn()
+            b.draw(page!!.canvas, y)
+            y += b.height
+        }
+        finish(doc, page!!, report)
         doc.writeTo(out)
     } finally {
         doc.close()
     }
 }
 
-private fun draw(canvas: Canvas, report: Report) {
-    var y = MARGIN
-    report.lines.forEach { line ->
-        y += when (line.kind) {
-            Kind.RULE -> {
-                canvas.drawLine(MARGIN, y + GAP, RIGHT, y + GAP, paint(1f, GREY))
-                2 * GAP
-            }
-            Kind.ROW -> {
-                val label = layout(line.text, paint(11f), (RIGHT - MARGIN) * 0.6f)
-                val value = layout(line.value, paint(11f, bold = true), (RIGHT - MARGIN) * 0.4f, Layout.Alignment.ALIGN_OPPOSITE)
-                place(canvas, label, MARGIN, y)
-                place(canvas, value, MARGIN + (RIGHT - MARGIN) * 0.6f, y)
-                maxOf(label.height, value.height) + GAP / 2
-            }
-            else -> {
-                val text = layout(line.text, style(line.kind, report), RIGHT - MARGIN)
-                place(canvas, text, MARGIN, y)
-                text.height + GAP
-            }
+private class Block(val height: Float, val draw: Canvas.(Float) -> Unit)
+
+private fun block(line: Line, report: Report): Block = when (line.kind) {
+    Kind.RULE -> Block(2 * GAP) { y -> drawLine(MARGIN, y + GAP, RIGHT, y + GAP, paint(1f, GREY)) }
+    Kind.ROW -> {
+        val label = layout(line.text, paint(11f), (RIGHT - MARGIN) * 0.6f)
+        val value = layout(line.value, paint(11f, bold = true), (RIGHT - MARGIN) * 0.4f, Layout.Alignment.ALIGN_OPPOSITE)
+        Block(maxOf(label.height, value.height) + GAP / 2) { y ->
+            place(this, label, MARGIN, y)
+            place(this, value, MARGIN + (RIGHT - MARGIN) * 0.6f, y)
         }
     }
+    else -> {
+        val text = layout(line.text, style(line.kind, report), RIGHT - MARGIN)
+        Block(text.height + GAP) { y -> place(this, text, MARGIN, y) }
+    }
+}
+
+// Watermark on top of every page, so no page of a demo report reads as real.
+private fun finish(doc: PdfDocument, page: PdfDocument.Page, report: Report) {
     if (report.demo) {
         val mark = paint(96f, Red.toArgb(), bold = true).apply {
             alpha = 60
             textAlign = Paint.Align.CENTER
         }
-        canvas.withRotation(-35f, WIDTH / 2f, HEIGHT / 2f) { drawText(report.watermark, WIDTH / 2f, HEIGHT / 2f, mark) }
+        page.canvas.withRotation(-35f, WIDTH / 2f, HEIGHT / 2f) { drawText(report.watermark, WIDTH / 2f, HEIGHT / 2f, mark) }
     }
+    doc.finishPage(page)
 }
 
 private fun style(kind: Kind, report: Report) = when (kind) {

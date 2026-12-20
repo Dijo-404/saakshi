@@ -1,0 +1,18 @@
+<resources>
+    <string name="loan_title">लोन गाइड</string>
+    <string name="loan_unverified">कुंजी सत्यापित नहीं: साइन करने वाली कुंजी असली ऐप की साबित नहीं हुई है, इसलिए इस गाइड को सावधानी से लें।</string>
+    <string name="loan_tenure">अवधि</string>
+    <string name="loan_months">%1$d महीने</string>
+    <string name="loan_rate">सालाना ब्याज, पूरे प्रतिशत में</string>
+    <string name="loan_rate_invalid">0 से 100 तक कोई पूर्ण संख्या डालें</string>
+    <string name="loan_max_emi">सबसे बड़ी सुरक्षित मासिक EMI</string>
+    <string name="loan_principal">यह EMI इतना लोन चुकाती है (%1$d महीने, %2$d%% सालाना)</string>
+    <string name="loan_share">मासिक कमाई का इस्तेमाल हुआ हिस्सा</string>
+    <string name="loan_share_value">%1$d.%2$d%%</string>
+    <string name="loan_basis">पासपोर्ट की हफ़्तेवार कमाई (मीडियन) से: %1$s प्रति माह (हफ़्तेवार × 52 ÷ 12)।</string>
+    <string name="loan_policy">सिर्फ़ गाइड: फ़ैसला आपकी लोन नीति करेगी।</string>
+    <string name="loan_none_income">गाइड नहीं: पासपोर्ट में कोई धनात्मक हफ़्तेवार कमाई नहीं है।</string>
+    <string name="loan_none_weeks">गाइड नहीं: कम से कम 4 हफ़्ते चाहिए।</string>
+    <string name="loan_none_unwitnessed">गाइड नहीं: बिना गवाही वाले हफ़्ते काम वाले हफ़्तों से कम नहीं हैं।</string>
+    <string name="loan_none_large">गाइड नहीं: हफ़्तेवार कमाई समर्थित सीमा से बाहर है।</string>
+</resources>

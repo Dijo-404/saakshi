@@ -86,6 +86,33 @@ class ReportTest {
     }
 
     @Test
+    fun loanGuideAtDefaultTenureAndRate() {
+        val r = build(Verdict(Status.VALID, payload = payload, demo = true))
+        assertTrue(r.lines.contains(Line(Kind.HEADING, "${R.string.loan_title}")))
+        assertEquals("₹7,020", r.value(R.string.loan_max_emi))
+        assertEquals("₹74,238", r.lines.first { it.text == "${R.string.loan_principal}|12|24" }.value)
+        assertEquals("${R.string.loan_share_value}|30|0", r.value(R.string.loan_share))
+        assertTrue(r.has(R.string.loan_policy))
+        assertFalse(r.has(R.string.loan_unverified))
+    }
+
+    @Test
+    fun loanGuideCaveatWhenUnverifiedAndAbsentWhenInvalid() {
+        assertTrue(build(Verdict(Status.UNVERIFIED, Reason.NOT_ATTESTED, payload = payload)).lines.contains(Line(Kind.WARN, "${R.string.loan_unverified}")))
+        val invalid = build(Verdict(Status.INVALID, Reason.TAMPERED, payload = payload))
+        assertFalse(invalid.has(R.string.loan_title))
+        assertFalse(invalid.has(R.string.loan_max_emi))
+    }
+
+    @Test
+    fun loanGuideExplainsWhyNot() {
+        val few = payload.copy(summary = payload.summary.copy(weeksCovered = 3, stabilityBand = Band.INSUFFICIENT))
+        val r = build(Verdict(Status.VALID, payload = few))
+        assertTrue(r.lines.contains(Line(Kind.NOTE, "${R.string.loan_none_weeks}")))
+        assertFalse(r.has(R.string.loan_max_emi))
+    }
+
+    @Test
     fun unreadableNamesTheReason() {
         val r = build(Verdict(Status.INVALID, Reason.UNREADABLE))
         assertEquals(Line(Kind.NOTE, "${R.string.lender_reason_unreadable}"), r.lines[2])
@@ -123,6 +150,9 @@ class ReportTest {
         assertTrue(r.has(R.string.payload_band_note))
         assertFalse(r.lines.any { "5,400" in it.value || "5,218" in it.value })
         assertEquals(null, historyRow(Outcome(Verdict(Status.VALID, payload = band), 1, at)).weeklyPaise)
+        assertEquals(500_000L, loanIncome(band))
+        assertTrue(r.has(R.string.loan_max_emi))
+        assertEquals(0L, loanIncome(band.copy(summary = band.summary.copy(weeklyIncomeBandPaise = Bounds(max = 200_000)))))
     }
 
     @Test
@@ -136,6 +166,7 @@ class ReportTest {
         assertEquals("EXPIRED", row.status)
         assertEquals(540000L, row.weeklyPaise)
         assertFalse(r.lines.any { it.kind == Kind.WARN })
+        assertFalse(r.has(R.string.loan_title))
     }
 
     @Test
