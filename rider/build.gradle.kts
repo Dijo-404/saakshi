@@ -20,6 +20,7 @@ android {
         targetSdk = 37
         versionCode = 3
         versionName = "0.3.1"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     flavorDimensions += "mode"
@@ -71,6 +72,7 @@ android {
     sourceSets["main"].assets.directories += rootProject.file("ml/data/sample").path
     sourceSets["dev"].assets.directories += rootProject.file("samples").path
     sourceSets["demo"].assets.directories += rootProject.file("samples").path
+    sourceSets["androidTest"].assets.directories += rootProject.file("shared/test-vectors").path
 }
 
 val sherpa = rootProject.layout.projectDirectory.file(".gradle/sherpa/sherpa-onnx-2.0.4.aar").asFile
@@ -118,4 +120,7 @@ dependencies {
     implementation(libs.pdfbox.android) { exclude(group = "org.bouncycastle") }
     testImplementation(libs.junit)
     testImplementation(libs.pdfbox)
+    androidTestImplementation(libs.test.runner)
+    androidTestImplementation(libs.test.rules)
+    androidTestImplementation(libs.test.ext.junit)
 }
