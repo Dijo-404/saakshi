@@ -20,7 +20,7 @@
     </plurals>
     <string name="payload_band_toggle">Show an income range instead of exact figures</string>
     <string name="payload_band_toggle_note">Lenders see a range such as ₹5,000 – ₹6,000 a week, not your exact figures.</string>
-    <string name="payload_explain_fuel">Fuel at %1$s a km costs about %2$s a week, which leaves %3$s.</string>
+    <string name="payload_explain_fuel">Fuel at %1$s a km costs about %2$s in a typical week. A typical week after fuel: %3$s. Each is the middle week of its own weekly figures, so they need not add up exactly.</string>
     <string name="payload_explain_band">You chose to show a range, not exact figures.</string>
     <string name="payload_fuel_title">Fuel cost</string>
     <string name="payload_fuel_setting">Fuel cost per km (₹)</string>

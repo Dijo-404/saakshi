@@ -9,6 +9,7 @@ import saakshi.shared.scoring.Week
 object Export {
     const val SCHEMA = "saakshi.income-summary/1"
     const val NOTE = "Only the passport is signed; weeks are an unsigned breakdown from the same records."
+    const val NOTE_BAND = "Only the passport is signed; weekly figures are left out because the rider chose to show a range."
 
     fun json(file: String, weeks: List<Week>): String {
         val passport = Canonical.parse(file) as JsonObject
@@ -18,7 +19,7 @@ object Export {
             put("schema", JsonPrimitive(SCHEMA))
             put("passport", passport)
             if (!band) put("weeks", JsonArray(weeks.map(::week)))
-            put("note", JsonPrimitive(NOTE))
+            put("note", JsonPrimitive(if (band) NOTE_BAND else NOTE))
         }
         return Canonical.encode(JsonObject(fields))
     }

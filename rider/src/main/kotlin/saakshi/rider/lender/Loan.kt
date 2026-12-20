@@ -37,18 +37,21 @@ val TENURES = listOf(6, 12, 18, 24)
 const val DEFAULT_TENURE = 12
 const val DEFAULT_RATE_PCT = 24
 
-enum class Basis { MEDIAN, NET, RANGE }
+enum class Basis { MEDIAN, NET, RANGE, NET_RANGE }
 
 /** A weekly income for the guide and where it came from; [paise] null: the lowest band, which has no lower end. */
 data class Income(val paise: Long?, val basis: Basis)
 
 /**
  * The one place that picks which verified income the guide relies on: net income after fuel when the passport
- * has it, else income; a BAND passport (D48) gives the lower end of its range.
+ * has it, else income; a BAND passport (D48) gives the lower end of its range, the net range first.
  */
 fun loanIncome(p: Payload): Income {
     val e = p.expenses
-    if (p.band) return Income((e?.weeklyNetBandPaise ?: p.summary.weeklyIncomeBandPaise)?.min, Basis.RANGE)
+    if (p.band) {
+        e?.weeklyNetBandPaise?.let { return Income(it.min, Basis.NET_RANGE) }
+        return Income(p.summary.weeklyIncomeBandPaise?.min, Basis.RANGE)
+    }
     return e?.weeklyNetMedianPaise?.let { Income(it, Basis.NET) } ?: Income(p.summary.weeklyIncomeMedianPaise ?: 0, Basis.MEDIAN)
 }
 
@@ -59,7 +62,8 @@ fun showsLoan(status: Status) = status == Status.VALID || status == Status.UNVER
 fun loanLines(p: Payload, months: Int, ratePct: Int, str: (Int, Array<out Any>) -> String): List<Line> {
     fun s(id: Int, vararg args: Any) = str(id, args)
     val income = loanIncome(p)
-    val weekly = income.paise ?: return listOf(Line(Kind.NOTE, s(R.string.loan_none_low_band)))
+    val weekly = income.paise
+        ?: return listOf(Line(Kind.NOTE, s(if (income.basis == Basis.NET_RANGE) R.string.loan_none_low_net else R.string.loan_none_low_band)))
     val sum = p.summary
     return when (val g = Afford.guide(weekly, sum.stabilityBand, sum.weeksCovered, sum.unwitnessedWeeks, months, ratePct * 100)) {
         is Guide.Ok -> listOf(
@@ -77,6 +81,7 @@ private fun basisText(basis: Basis) = when (basis) {
     Basis.MEDIAN -> R.string.loan_basis
     Basis.NET -> R.string.loan_basis_net
     Basis.RANGE -> R.string.loan_basis_range
+    Basis.NET_RANGE -> R.string.loan_basis_net_range
 }
 
 private fun noGuideText(reason: NoGuide) = when (reason) {

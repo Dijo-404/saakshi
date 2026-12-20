@@ -325,7 +325,7 @@ private fun Issued(graph: Graph, issued: Issue.Issued) {
                         graph.store.addConsent(row)
                         if (action == ConsentRow.SHARED_JSON) export(context, issued) else share(context, issued.row)
                     }
-                }) { Text(stringResource(R.string.passport_share)) }
+                }) { Text(stringResource(label(action))) }
             },
             dismissButton = { Link({ asking = null }) { Text(stringResource(R.string.passport_share_cancel)) } },
         )
@@ -448,13 +448,16 @@ private fun FullBrightness() {
     }
 }
 
-private suspend fun share(context: Context, row: PassportRow) = send(context, "${row.id}.saakshi", row.file, "application/vnd.saakshi+json")
+private fun label(action: String) = if (action == ConsentRow.SHARED_JSON) R.string.passport_export_json else R.string.passport_share
+
+private suspend fun share(context: Context, row: PassportRow) =
+    send(context, "${row.id}.saakshi", row.file, "application/vnd.saakshi+json", label(ConsentRow.SHARED_FILE))
 
 // Offline JSON for lender systems (D55): the same signed file plus weekly rows, left out for a range passport.
 private suspend fun export(context: Context, issued: Issue.Issued) =
-    send(context, "saakshi-${issued.row.id}.json", Export.json(issued.row.file, issued.weeks), "application/json")
+    send(context, "saakshi-${issued.row.id}.json", Export.json(issued.row.file, issued.weeks), "application/json", label(ConsentRow.SHARED_JSON))
 
-private suspend fun send(context: Context, name: String, text: String, type: String) {
+private suspend fun send(context: Context, name: String, text: String, type: String, title: Int) {
     val file = withContext(Dispatchers.IO) {
         File(context.cacheDir, "share").apply { mkdirs() }.resolve(name).apply { writeText(text) }
     }
@@ -463,5 +466,5 @@ private suspend fun send(context: Context, name: String, text: String, type: Str
         .setType(type)
         .putExtra(Intent.EXTRA_STREAM, uri)
         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    context.startActivity(Intent.createChooser(send, context.getString(R.string.passport_share)))
+    context.startActivity(Intent.createChooser(send, context.getString(title)))
 }

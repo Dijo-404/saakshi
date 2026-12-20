@@ -20,7 +20,7 @@
     </plurals>
     <string name="payload_band_toggle">सही रकम की जगह कमाई का दायरा दिखाएँ</string>
     <string name="payload_band_toggle_note">लोन देने वाले आपकी सही रकम नहीं, बल्कि हफ़्ते में ₹5,000 – ₹6,000 जैसा दायरा देखेंगे।</string>
-    <string name="payload_explain_fuel">%1$s प्रति किमी के हिसाब से ईंधन पर हर हफ़्ते लगभग %2$s खर्च होते हैं, और %3$s बचते हैं।</string>
+    <string name="payload_explain_fuel">%1$s प्रति किमी के हिसाब से एक आम हफ़्ते में ईंधन पर लगभग %2$s खर्च होते हैं। ईंधन के बाद एक आम हफ़्ता: %3$s। हर आंकड़ा अपने हफ़्तेवार आंकड़ों का बीच वाला हफ़्ता है, इसलिए इनका जोड़-घटाव ठीक-ठीक मेल न खाए, ऐसा हो सकता है।</string>
     <string name="payload_explain_band">आपने सही रकम की जगह एक दायरा दिखाना चुना है।</string>
     <string name="payload_fuel_title">ईंधन का खर्च</string>
     <string name="payload_fuel_setting">प्रति किमी ईंधन का खर्च (₹)</string>

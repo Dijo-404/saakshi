@@ -152,8 +152,8 @@ class ReportTest {
         assertFalse(r.lines.any { "5,400" in it.value || "5,218" in it.value })
         assertEquals(null, historyRow(Outcome(Verdict(Status.VALID, payload = band), 1, at)).weeklyPaise)
         // The net range is the lowest band: no guide, and it says why.
-        assertEquals(Income(null, Basis.RANGE), loanIncome(band))
-        assertTrue(r.lines.contains(Line(Kind.NOTE, "${R.string.loan_none_low_band}")))
+        assertEquals(Income(null, Basis.NET_RANGE), loanIncome(band))
+        assertTrue(r.lines.contains(Line(Kind.NOTE, "${R.string.loan_none_low_net}")))
         assertFalse(r.has(R.string.loan_max_emi))
     }
 
@@ -167,14 +167,15 @@ class ReportTest {
             summary = v2.summary.copy(weeklyIncomeMedianPaise = null, earningsPerActiveHourPaise = null, weeklyIncomeBandPaise = Bounds(500_000, 600_000)),
             expenses = v2.expenses!!.copy(weeklyNetMedianPaise = null, weeklyNetBandPaise = Bounds(400_000, 500_000)),
         )
-        assertEquals(Income(400_000, Basis.RANGE), loanIncome(band))
+        assertEquals(Income(400_000, Basis.NET_RANGE), loanIncome(band))
         assertEquals(Income(500_000, Basis.RANGE), loanIncome(band.copy(expenses = null)))
         assertEquals(Income(null, Basis.RANGE), loanIncome(band.copy(expenses = null, summary = band.summary.copy(weeklyIncomeBandPaise = Bounds(max = 200_000)))))
     }
 
     @Test
     fun loanBasisNamesTheSource() {
-        fun basis(p: Payload) = build(Verdict(Status.VALID, payload = p)).lines.single { it.text.startsWith("${R.string.loan_basis}") || it.text.startsWith("${R.string.loan_basis_net}") || it.text.startsWith("${R.string.loan_basis_range}") }.text
+        val ids = listOf(R.string.loan_basis, R.string.loan_basis_net, R.string.loan_basis_range, R.string.loan_basis_net_range)
+        fun basis(p: Payload) = build(Verdict(Status.VALID, payload = p)).lines.single { line -> ids.any { line.text.startsWith("$it|") } }.text
         assertEquals("${R.string.loan_basis}|₹23,400", basis(payload))
         assertEquals("${R.string.loan_basis_net}|₹22,611.33", basis(v2))
         val band = v2.copy(
@@ -183,6 +184,9 @@ class ReportTest {
             expenses = null,
         )
         assertEquals("${R.string.loan_basis_range}|₹21,666.66", basis(band))
+        // The emulator case: income ₹5,000–₹6,000, net after fuel ₹3,000–₹4,000; the guide says it used the net range.
+        val net = band.copy(expenses = v2.expenses!!.copy(weeklyNetMedianPaise = null, weeklyNetBandPaise = Bounds(300_000, 400_000)))
+        assertEquals("${R.string.loan_basis_net_range}|₹13,000", basis(net))
     }
 
     @Test

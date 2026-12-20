@@ -18,4 +18,6 @@
     <string name="loan_basis_net">From the median weekly net income after fuel in the passport: %1$s a month (weekly × 52 ÷ 12).</string>
     <string name="loan_basis_range">From the lower end of the weekly range in the passport: %1$s a month (weekly × 52 ÷ 12).</string>
     <string name="loan_none_low_band">No guide: weekly income below ₹2,000.</string>
+    <string name="loan_basis_net_range">From the lower end of the weekly net range after fuel in the passport: %1$s a month (weekly × 52 ÷ 12).</string>
+    <string name="loan_none_low_net">No guide: weekly net income after fuel below ₹2,000.</string>
 </resources>

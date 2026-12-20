@@ -33,6 +33,7 @@ class ExportTest {
             Canonical.encode(first),
         )
         assertEquals(JsonPrimitive(true), ((root["weeks"] as JsonArray)[1] as JsonObject)["demo"])
+        assertEquals(JsonPrimitive(Export.NOTE), root["note"])
     }
 
     @Test
@@ -40,6 +41,8 @@ class ExportTest {
         val file = file(Disclosure.BAND)
         val root = Canonical.parse(Export.json(file, weeks)) as JsonObject
         assertFalse("weeks" in root)
+        assertEquals(JsonPrimitive(Export.NOTE_BAND), root["note"])
+        assertFalse("weeks are" in Export.NOTE_BAND)
         assertFalse("540000" in Export.json(file, weeks))
         assertEquals(Canonical.parse(file), root["passport"])
     }

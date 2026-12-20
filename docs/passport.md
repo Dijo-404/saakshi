@@ -86,7 +86,7 @@ Shared through the Android share sheet (Nearby Share, WhatsApp, email) as `appli
 ```json
 { "schema": "saakshi.income-summary/1", "passport": <the exact .saakshi object>, "weeks": [{ "weekStart": "2026-12-07", "earningsPaise": 540000, "activeMin": 600, "daysWorked": 3, "distanceM": 52000, "demo": false }], "note": "Only the passport is signed; weeks are an unsigned breakdown from the same records." }
 ```
-Verify `passport` as a `.saakshi` file (§5); `weeks` is not signed. A BAND passport has no `weeks`.
+Verify `passport` as a `.saakshi` file (§5); `weeks` is not signed. A BAND passport has no `weeks`, and its `note` reads "Only the passport is signed; weekly figures are left out because the rider chose to show a range."
 
 ## 5. Verification algorithm (Lender role, `rider/lender` + `shared/verify`)
 0. Input: camera scan, **Open file** (`ACTION_OPEN_DOCUMENT`; `.saakshi` or `.txt`) or paste. VIEW and SEND intent filters for `application/vnd.saakshi+json`, `application/json`, `application/octet-stream` and `text/plain`. A passport shared to the app while in the Rider role opens a dialog offering to switch to Lender (screen lock required). Input starting with `SAAKSHI1.` is the QR form; otherwise it is the file JSON.
