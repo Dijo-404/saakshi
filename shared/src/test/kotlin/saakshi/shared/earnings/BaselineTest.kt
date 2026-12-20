@@ -5,7 +5,6 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import saakshi.shared.model.PayoutKind
@@ -92,7 +91,7 @@ class BaselineTest {
         val tunedRegex = score(tuned, regexOnly)
         val tunedMerged = score(tuned, withLlm)
         val heldRegex = score(heldout, regexOnly)
-        assertEquals("tuned set regression", 29, tunedRegex.exact)
+        assertTrue("tuned set regression: ${tunedRegex.exact}/30", tunedRegex.exact >= 29)
 
         val header = "| Set | Method | n | Exact (kind + amount) | Precision (money events) | Recall (money events) | Amount right when detected | NONE kept NONE |\n|---|---|---|---|---|---|---|---|"
         val report = buildString {
