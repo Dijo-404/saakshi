@@ -184,3 +184,9 @@ test('demo passport round trip', async () => {
   const other = await createDemoPassport({ now: at });
   assert.notEqual(other.payload.subject, demo.payload.subject);
 });
+
+test('web/public/vectors are byte copies of shared/test-vectors', () => {
+  for (const name of ['valid-v2.qr.txt', 'valid-v2.saakshi', 'band-v2.qr.txt', 'demo.qr.txt', 'tampered-amount.qr.txt', 'wrong-key.qr.txt', 'expired-v2.qr.txt']) {
+    assert.equal(readFileSync(new URL(`../public/vectors/${name}`, import.meta.url), 'utf8'), vector(name), name);
+  }
+});
