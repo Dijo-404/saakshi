@@ -15,6 +15,7 @@ Open-source libraries and models used in Saakshi. Add a row in the same commit t
 | AI4Bharat IndicConformer (if used) | Speech recognition (fallback) | Check the model card | https://huggingface.co/ai4bharat |
 | ML Kit Barcode Scanning | QR scanning in the verifier | ML Kit Terms | https://developers.google.com/ml-kit |
 | PdfBox-Android (Apache PDFBox port; Apache PDFBox 2.0 in unit tests) | Statement PDF text extraction | Apache 2.0 | https://github.com/TomRoush/PdfBox-Android |
+| Google Play services Location (Activity Recognition Transition API) | On-device "start riding" detection for the shift suggestion (D54) | Android SDK License (Google APIs) | https://developers.google.com/location-context/activity-recognition |
 | ZXing core | QR generation | Apache 2.0 | https://github.com/zxing/zxing |
 | JUnit 4 | Unit tests | EPL 1.0 | https://junit.org/junit4/ |
 | PyTorch | Model training | BSD-3-Clause | https://pytorch.org |

@@ -61,6 +61,7 @@
 | F18 | **Location-off warning** on the Shift tab | P1 | Built. With the phone's location off, the tab says speed and fake-location checks can't run and offers Turn on location |
 | F19 | **Earnings chart**: net income per IST week for the 13-week passport period | P2 | Built. Demo weeks striped, negative weeks marked, TalkBack summary |
 | F20 | **App lock**: fingerprint or screen lock on open and after 30 s in the background | P2 | Built. Settings → Lock Saakshi; turning it off needs the lock |
+| F28 | **Shift start suggestion**: when the phone notices the rider start riding, a notification asks "Start your shift?" (opt-in, Rider and Tester) | P2 | Built (D54). Settings → Suggest starting a shift when I start riding; never starts a shift without the tap; at most once per 30 min; not in the Lender role. Not yet tested on a phone; battery cost not measured |
 
 ## 4. Success metrics (measured and reported in README and deck)
 

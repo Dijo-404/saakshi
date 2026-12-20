@@ -53,6 +53,7 @@ import saakshi.rider.role.Role as AppRole
 import saakshi.rider.role.RolePicker
 import saakshi.rider.shift.KeepScreen
 import saakshi.rider.shift.ShiftService
+import saakshi.rider.shift.Transitions
 import saakshi.rider.sim.SimScreen
 import saakshi.rider.telemetry.Telemetry
 import saakshi.rider.ui.Cta
@@ -110,6 +111,8 @@ private fun Main(graph: Graph, role: AppRole, onRole: (AppRole) -> Unit, check: 
             Dots()
         }
         if (role.can(Perm.RIDE)) {
+            SuggestShift(graph)
+            Dots()
             if (BuildConfig.LOGGER) {
                 Ghost({ open(Sub.LOGGER) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.settings_logger)) }
             }
@@ -250,18 +253,18 @@ private fun Demo(graph: Graph) {
 private fun Tools() {
     val hud by Telemetry.hud.collectAsStateWithLifecycle()
     val cpu by Telemetry.forceCpu.collectAsStateWithLifecycle()
-    Toggle(R.string.settings_hud, hud, Telemetry::setHud)
-    Toggle(R.string.settings_force_cpu, cpu, Telemetry::setForceCpu)
+    Toggle(R.string.settings_hud, hud, set = Telemetry::setHud)
+    Toggle(R.string.settings_force_cpu, cpu, set = Telemetry::setForceCpu)
 }
 
 @Composable
-private fun Toggle(@StringRes label: Int, on: Boolean, set: (Boolean) -> Unit) {
+internal fun Toggle(@StringRes label: Int, on: Boolean, enabled: Boolean = true, set: (Boolean) -> Unit) {
     Row(
-        Modifier.fillMaxWidth().toggleable(on, role = Role.Switch, onValueChange = set),
+        Modifier.fillMaxWidth().toggleable(on, enabled = enabled, role = Role.Switch, onValueChange = set),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(stringResource(label), Modifier.weight(1f))
-        Switch(on, onCheckedChange = null)
+        Switch(on, onCheckedChange = null, enabled = enabled)
     }
 }
 
@@ -298,6 +301,7 @@ private fun Delete(graph: Graph) {
                             graph.issuer.last.value = null
                             graph.signer.reset()
                             graph.prefs.wipe()
+                            Transitions.sync(graph.app)
                             graph.app.cacheDir.resolve("share").deleteRecursively()
                             graph.app.filesDir.resolve("logs").deleteRecursively()
                             graph.app.filesDir.resolve("telemetry").deleteRecursively()

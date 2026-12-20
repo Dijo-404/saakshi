@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="suggest_setting">நான் ஓட்டத் தொடங்கும்போது ஷிஃப்ட் தொடங்கப் பரிந்துரை</string>
+    <string name="suggest_note">நீங்கள் ஓட்டத் தொடங்கும்போது இந்த போனில் Android கண்டறியும், Saakshi கேட்கும் (30 நிமிடங்களுக்கு ஒருமுறைக்கு மேல் இல்லை). உங்கள் தட்டல் இல்லாமல் ஷிஃப்ட் ஒருபோதும் தொடங்காது.</string>
+    <string name="suggest_unavailable">இந்த போனில் Google Play சேவைகள் இல்லை, எனவே நீங்கள் ஓட்டத் தொடங்குவதை Saakshi கண்டறிய முடியாது.</string>
+    <string name="suggest_denied">ஷிஃப்ட் பரிந்துரைக்க Saakshi-க்கு உடல் செயல்பாடு மற்றும் அறிவிப்பு அனுமதிகள் தேவை.</string>
+    <string name="suggest_channel">ஷிஃப்ட் பரிந்துரைகள்</string>
+    <string name="suggest_title">நீங்கள் ஓட்டுவது போல் தெரிகிறது. ஷிஃப்ட்டைத் தொடங்கவா?</string>
+    <string name="suggest_start">ஷிஃப்ட் தொடங்கு</string>
+    <string name="suggest_not_now">இப்போது வேண்டாம்</string>
+</resources>
