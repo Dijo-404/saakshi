@@ -158,6 +158,8 @@ textarea:focus { border-color: var(--ink); }
 .verdict { position: relative; overflow: hidden; min-height: 240px; border-radius: 16px; border: 2px dashed var(--line); padding: 1.5rem; background: var(--sheet); }
 .verdict.ok { border: 2px solid var(--ok); background: #eaf6ed; }
 .verdict.warn { border: 2px solid #c98a00; background: #fdf5e1; }
+.verdict.exp { border: 2px solid #c2410c; background: #fdeee4; }
+.verdict.exp h3 { color: #9a3412; }
 .verdict.bad { border: 2px solid var(--bad); background: #fbecea; }
 .verdict.ok h3 { color: var(--ok); }
 .verdict.warn h3 { color: var(--warn); }

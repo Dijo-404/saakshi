@@ -173,8 +173,9 @@ export default function App() {
         <section id="verify" aria-labelledby="verify-h">
           <h2 id="verify-h">For lenders: check a passport</h2>
           <p className="lede">
-            This is what the Lender role in the app does. Green means the signature and the key both check out. Yellow means the data is unchanged
-            but this device has not yet seen the full file that proves which app made the key. Red means do not trust it.
+            This is what the Lender role in the app does. In the app, green means the signature and the key both check out. Yellow means the data
+            is unchanged, but the key is not proven yet: this web checker does not check the key attestation chain, so here yellow is the best
+            result. Orange means expired. Red means do not trust it.
           </p>
           <Verify />
           <div className="cols lender-notes">

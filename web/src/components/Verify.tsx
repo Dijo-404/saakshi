@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { core, type Summary, type Verdict } from '../core.ts'
 
 const SAMPLES = [
@@ -13,7 +13,7 @@ const SAMPLES = [
 const VIEW: Record<Verdict['status'], { tone: string; title: string }> = {
   VALID: { tone: 'ok', title: 'Valid' },
   SIGNATURE_OK_KEY_NOT_VERIFIED: { tone: 'warn', title: 'Signature OK · key not verified' },
-  EXPIRED: { tone: 'warn', title: 'Expired' },
+  EXPIRED: { tone: 'exp', title: 'Expired' },
   INVALID: { tone: 'bad', title: 'Invalid' },
 }
 
@@ -27,7 +27,7 @@ function rows(s?: Summary): [string, string][] {
   const out: [string, string][] = []
   if (s.weeklyIncomeMedianPaise !== undefined) out.push(['Weekly income (median)', rupees(s.weeklyIncomeMedianPaise)])
   if (s.incomeBandPaise) out.push(['Weekly income (range chosen by worker)', range(s.incomeBandPaise)])
-  out.push(['Stability', s.stabilityBand])
+  out.push(['Stability band', s.stabilityBand])
   out.push(['Weeks covered', `${s.weeks} (${s.periodFrom} to ${s.periodTo})`])
   out.push(['Work time a week (median)', `${Math.floor(s.weeklyActiveMinMedian / 60)} h ${s.weeklyActiveMinMedian % 60} min`])
   out.push(['Days worked', String(s.daysWorkedTotal)])
@@ -56,6 +56,17 @@ export default function Verify() {
       setBusy(false)
     }
   }
+
+  // The demo flow hands its freshly made QR here ("Check it as a lender").
+  useEffect(() => {
+    const on = (e: Event) => {
+      const t = (e as CustomEvent<string>).detail
+      setText(t)
+      check(t)
+    }
+    addEventListener('saakshi:check', on)
+    return () => removeEventListener('saakshi:check', on)
+  }, [])
 
   async function sample(name: string) {
     const t = await (await fetch(`/vectors/${name}`)).text()
@@ -99,7 +110,7 @@ export default function Verify() {
       <div className={`verdict ${view ? view.tone : ''}`} aria-live="polite">
         {busy && <p>Checking…</p>}
         {err && <p role="alert">{err}</p>}
-        {!busy && !err && !res && <p className="small">The result shows here. Nothing you paste leaves this page. This web checker does not check the key attestation chain, so its best result is yellow; green needs the Saakshi app.</p>}
+        {!busy && !err && !res && <p className="small">The result shows here. Nothing you paste leaves this page.</p>}
         {res && view && (
           <>
             {res.demo && <div className="watermark" aria-hidden="true">DEMO DATA</div>}

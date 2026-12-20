@@ -107,6 +107,15 @@ export default function Demo() {
                 </div>
                 <p className="small">Made from sample data. A lender would see the DEMO label.</p>
                 <button onClick={download}>Download .saakshi file</button>
+                <button
+                  className="ghost"
+                  onClick={() => {
+                    dispatchEvent(new CustomEvent('saakshi:check', { detail: pass!.qr }))
+                    document.getElementById('verify')?.scrollIntoView()
+                  }}
+                >
+                  Check it as a lender
+                </button>
                 <button className="ghost" onClick={reset}>Start again</button>
               </motion.div>
             ) : stage === 'error' ? (
