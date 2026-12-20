@@ -65,6 +65,16 @@ Not filled in yet. The first Moto g32 measurements (classifier latency on CPU an
 | LLM tokens/s | _TBD_ | | |
 | Battery drain per hour of shift | _TBD_ | | |
 
+## Moto g32 benchmarks, 20 Dec (placeholder: the lead fills these from the phone run)
+
+| Metric | Value | Notes |
+|---|---|---|
+| Classifier latency per window, CPU | _TBD_ | |
+| Classifier latency per window, GPU | _TBD_ | |
+| Passport generation / verification | _TBD_ | |
+| LLM payout parse on the phone | _TBD_ | |
+| Battery temperature / thermal status during the benchmark | _TBD_ | |
+
 ## Emulator and host numbers (not a phone, 20 Dec)
 
 No phone was free, so these come from an Android emulator (x86_64, android-36, 4 cores, headless, SwiftShader graphics) and this Linux host (x86_64, Intel Core Ultra 9 185H). They are not phone numbers and do not replace the table above.
