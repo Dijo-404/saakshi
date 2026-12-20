@@ -20,6 +20,8 @@ junit = "4.13.2"
 pdfbox-android = "2.0.27.0"
 pdfbox = "2.0.37"
 playLocation = "21.4.0"
+ktlintGradle = "15.0.1"
+ktlint = "1.8.0"
 
 [libraries]
 core = { module = "androidx.core:core-ktx", version.ref = "core" }
@@ -57,3 +59,4 @@ kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
+ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlintGradle" }

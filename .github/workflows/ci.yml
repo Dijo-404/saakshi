@@ -33,6 +33,7 @@ jobs:
       - name: Test, build and lint
         run: >
           ./gradlew --console=plain
+          ktlintCheck
           test
           :rider:assembleDevDebug :rider:assembleDemoDebug
           :rider:processProdDebugManifest
