@@ -64,4 +64,4 @@ Packages drop `in` because it is a Kotlin keyword (D17). The separate `check` an
 6. `shared/test-vectors/tampered-amount.qr.txt` → INVALID.
 7. Voice (en): "How much did I earn this week?" → spoken answer matching the ledger.
 8. Phone location on and Saakshi chosen as the mock location app (Developer options): in the Tester role, Settings → Payout Sim → turn on **Fake location**, start a shift and wait 1 min → the passport refuses, with reason `MOCK_LOCATION_RECENT`. Turn Fake location off, end the shift, reset with Settings → Delete my data. Run this step last.
-9. Roles: in the Rider role there is no Check tab, and a shared passport asks to switch to Lender. Switching role asks for the screen lock.
+9. Roles: in the Worker role (role id `RIDER` unchanged) there is no Check tab, and a shared passport asks to switch to Lender. Switching role asks for the screen lock.
