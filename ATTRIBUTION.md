@@ -28,7 +28,6 @@ Open-source libraries and models used in Saakshi. Add a row in the same commit t
 | React, React DOM | Website (`web/`) UI | MIT | https://react.dev |
 | Vite, @vitejs/plugin-react, TypeScript (build only) | Website build and type check | MIT / MIT / Apache 2.0 | https://vite.dev, https://www.typescriptlang.org |
 | three.js, @react-three/fiber | Website 3D passport card | MIT | https://threejs.org, https://github.com/pmndrs/react-three-fiber |
-| Motion (motion/react) | Website demo transitions | MIT | https://motion.dev |
 | Lenis | Website smooth scrolling | MIT | https://github.com/darkroomengineering/lenis |
 | node-qrcode (`qrcode`) | Website QR rendering | MIT | https://github.com/soldair/node-qrcode |
 
