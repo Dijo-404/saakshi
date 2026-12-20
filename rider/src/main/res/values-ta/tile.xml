@@ -1,0 +1,8 @@
+<resources>
+    <string name="tile_label">ஷிஃப்ட்</string>
+    <string name="tile_on">ஷிஃப்டில்</string>
+    <string name="tile_off">ஷிஃப்ட் இல்லை</string>
+    <string name="tile_add">விரைவு அமைப்புகளில் ஷிஃப்ட் டைலைச் சேர்</string>
+    <string name="tile_add_note">ஆப்பைத் திறக்காமலே விரைவு அமைப்புகள் பேனலில் இருந்து ஷிஃப்டைத் தொடங்கலாம் அல்லது முடிக்கலாம்.</string>
+    <string name="tile_added">ஷிஃப்ட் டைல் விரைவு அமைப்புகளில் உள்ளது.</string>
+</resources>

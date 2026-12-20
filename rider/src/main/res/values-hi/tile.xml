@@ -1,0 +1,8 @@
+<resources>
+    <string name="tile_label">शिफ़्ट</string>
+    <string name="tile_on">शिफ़्ट पर</string>
+    <string name="tile_off">शिफ़्ट बंद</string>
+    <string name="tile_add">क्विक सेटिंग्स में शिफ़्ट टाइल जोड़ें</string>
+    <string name="tile_add_note">ऐप खोले बिना क्विक सेटिंग्स पैनल से शिफ़्ट शुरू या ख़त्म करें।</string>
+    <string name="tile_added">शिफ़्ट टाइल क्विक सेटिंग्स में है।</string>
+</resources>

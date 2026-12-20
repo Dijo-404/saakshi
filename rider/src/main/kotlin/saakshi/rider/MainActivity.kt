@@ -40,14 +40,17 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         if (savedInstanceState == null) incoming = intent
-        addOnNewIntentListener { incoming = it }
+        addOnNewIntentListener {
+            incoming = it
+            shown(it)?.let { t -> tab = t }
+        }
         // Installs set up before roles existed were riders.
         role = if (graph.prefs.onboarded) graph.prefs.role ?: Role.RIDER else null
         ready = graph.prefs.riderReady
         locked = savedInstanceState?.getBoolean(LOCKED) ?: graph.prefs.appLock
         // Kept across process death, so a restored activity still runs the background check in onStart.
         stoppedAt = savedInstanceState?.getLong(STOPPED) ?: 0L
-        tab = savedInstanceState?.getString(TAB)?.let { name -> Tab.entries.firstOrNull { it.name == name } }
+        tab = savedInstanceState?.getString(TAB)?.let(::tabNamed) ?: shown(intent)
         setContent {
             SaakshiTheme {
                 LaunchedEffect(incoming) {
@@ -108,10 +111,16 @@ class MainActivity : ComponentActivity() {
         ready = graph.prefs.riderReady
     }
 
-    private companion object {
-        const val LOCKED = "locked"
-        const val STOPPED = "stoppedAt"
-        const val TAB = "tab"
-        const val GRACE_MS = 30_000L
+    private fun tabNamed(name: String) = Tab.entries.firstOrNull { it.name == name }
+
+    // The Quick Settings tile opens the Shift tab when it can't start the shift itself (D52).
+    private fun shown(intent: Intent?) = intent?.getStringExtra(SHOW_TAB)?.let(::tabNamed)
+
+    companion object {
+        const val SHOW_TAB = "saakshi.tab"
+        private const val LOCKED = "locked"
+        private const val STOPPED = "stoppedAt"
+        private const val TAB = "tab"
+        private const val GRACE_MS = 30_000L
     }
 }

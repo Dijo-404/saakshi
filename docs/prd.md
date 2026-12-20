@@ -61,6 +61,7 @@
 | F18 | **Location-off warning** on the Shift tab | P1 | Built. With the phone's location off, the tab says speed and fake-location checks can't run and offers Turn on location |
 | F19 | **Earnings chart**: net income per IST week for the 13-week passport period | P2 | Built. Demo weeks striped, negative weeks marked, TalkBack summary |
 | F20 | **App lock**: fingerprint or screen lock on open and after 30 s in the background | P2 | Built. Settings → Lock Saakshi; turning it off needs the lock |
+| F26 | **Quick Settings shift tile**: start or end a shift from the Quick Settings panel | P2 | Built. Shows On shift / Off shift; unavailable in the Lender role or before setup; opens the Shift tab when a permission is missing; Settings → Add Shift tile to Quick Settings on Android 13+ |
 
 ## 4. Success metrics (measured and reported in README and deck)
 

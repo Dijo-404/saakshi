@@ -1,6 +1,11 @@
 package saakshi.rider.settings
 
+import android.app.StatusBarManager
+import android.content.ComponentName
+import android.graphics.drawable.Icon
+import android.os.Build
 import androidx.activity.compose.BackHandler
+import androidx.annotation.RequiresApi
 import androidx.activity.compose.LocalActivity
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
@@ -32,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -53,6 +59,7 @@ import saakshi.rider.role.Role as AppRole
 import saakshi.rider.role.RolePicker
 import saakshi.rider.shift.KeepScreen
 import saakshi.rider.shift.ShiftService
+import saakshi.rider.shift.Tile
 import saakshi.rider.sim.SimScreen
 import saakshi.rider.telemetry.Telemetry
 import saakshi.rider.ui.Cta
@@ -115,6 +122,7 @@ private fun Main(graph: Graph, role: AppRole, onRole: (AppRole) -> Unit, check: 
             }
             Ghost({ open(Sub.MODELS) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.settings_models)) }
             Ghost({ open(Sub.KEEP) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.settings_keep)) }
+            if (Build.VERSION.SDK_INT >= 33) AddTile()
             Dots()
             Delete(graph)
         }
@@ -150,6 +158,29 @@ private fun AppLock(graph: Graph, rider: Boolean) {
         }
     }
     Text(stringResource(if (rider) R.string.lock_setting_note else R.string.lock_setting_note_lender), style = MaterialTheme.typography.bodySmall)
+}
+
+@RequiresApi(33)
+@Composable
+private fun AddTile() {
+    val context = LocalContext.current
+    var added by remember { mutableStateOf(false) }
+    val label = stringResource(R.string.tile_label)
+    Ghost(
+        {
+            context.getSystemService(StatusBarManager::class.java).requestAddTileService(
+                ComponentName(context, Tile::class.java),
+                label,
+                Icon.createWithResource(context, R.drawable.ic_shift),
+                context.mainExecutor,
+            ) { result ->
+                added = result == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED ||
+                    result == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED
+            }
+        },
+        Modifier.fillMaxWidth(),
+    ) { Text(stringResource(R.string.tile_add)) }
+    Text(stringResource(if (added) R.string.tile_added else R.string.tile_add_note), style = MaterialTheme.typography.bodySmall)
 }
 
 @Composable
