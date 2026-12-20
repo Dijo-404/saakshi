@@ -21,6 +21,7 @@ Round 2 update, after the first submission the same day.
 - The Rider role is now labelled "Worker" (role id `RIDER` unchanged). README and docs speak of gig workers, not only riders.
 
 ### Fixed
+- LLM parser: when inference fails on the GPU or NPU after a successful load (seen on a Moto g32's Adreno 610 with Gemma 4 E2B: `Invalid work group size`), the parser now retries on the next accelerator instead of failing every call.
 - A `.saakshi` file nested very deeply (for example 200,000 `[`) crashed `Verifier.verify` with StackOverflowError. `Canonical` now refuses JSON nested deeper than 32 levels; real passports nest about 4.
 - Switching to online freelance work during a running shift left GPS on for the rest of the shift. GPS now turns off at the next motion change.
 - PAYOUT_WITHOUT_SHIFT no longer flags every payout of an online freelance (PAYOUT_ONLY) worker.

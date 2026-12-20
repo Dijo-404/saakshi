@@ -28,7 +28,9 @@ const val MAX_TOKENS = 40
 
 enum class Accel { NPU, GPU, CPU }
 
-fun order(forceCpu: Boolean): List<Accel> = if (forceCpu) listOf(Accel.CPU) else Accel.entries
+/** [broken]: accelerators that loaded but then failed at inference (e.g. an OpenCL kernel this GPU cannot run); CPU is never skipped. */
+fun order(forceCpu: Boolean, broken: Set<Accel> = emptySet()): List<Accel> =
+    (if (forceCpu) listOf(Accel.CPU) else Accel.entries).filter { it == Accel.CPU || it !in broken }
 
 fun idle(lastUse: Long, now: Long): Boolean = now - lastUse >= IDLE_MS
 
@@ -41,6 +43,7 @@ class Gemma(private val context: Context) : Llm {
     private var engine: Engine? = null
     private var accel = Accel.CPU
     private var cpuOnly = false
+    private val broken = mutableSetOf<Accel>()
     private var lastUse = 0L
 
     override suspend fun parse(title: String, text: String): Parsed? =
@@ -51,10 +54,19 @@ class Gemma(private val context: Context) : Llm {
     private suspend fun infer(prompt: String, maxTokens: Int): Result<String>? = lock.withLock {
         withContext(Dispatchers.IO) {
             if (engine != null && cpuOnly != Telemetry.forceCpu.value) unload()
-            val engine = engine ?: load() ?: return@withContext null
-            val start = System.nanoTime()
-            val reply = runCatching { chat(engine, prompt, maxTokens) }
-                .onFailure { Log.w(TAG, "inference failed", it) }
+            var engine = engine ?: load() ?: return@withContext null
+            var start = System.nanoTime()
+            var reply = runCatching { chat(engine, prompt, maxTokens) }
+                .onFailure { Log.w(TAG, "inference failed on $accel", it) }
+            if (reply.isFailure && accel != Accel.CPU) {
+                // Loaded is not the same as works: fall back to the next accelerator for the rest of this process.
+                broken += accel
+                unload()
+                engine = load() ?: return@withContext reply
+                start = System.nanoTime()
+                reply = runCatching { chat(engine, prompt, maxTokens) }
+                    .onFailure { Log.w(TAG, "inference failed on $accel", it) }
+            }
             val ms = (System.nanoTime() - start) / 1_000_000
             lastUse = SystemClock.elapsedRealtime()
             scope.launch {
@@ -73,7 +85,7 @@ class Gemma(private val context: Context) : Llm {
     private fun load(): Engine? {
         val model = Models.llm(context) ?: return null
         val force = Telemetry.forceCpu.value
-        for (candidate in order(force)) {
+        for (candidate in order(force, broken)) {
             val config = EngineConfig(modelPath = model.path, backend = backend(candidate), cacheDir = context.cacheDir.path)
             val loaded = Engine(config)
             if (runCatching { loaded.initialize() }.onFailure { Log.w(TAG, "$candidate unavailable", it) }.isSuccess) {

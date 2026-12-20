@@ -16,6 +16,8 @@ class GemmaTest {
     fun acceleratorOrder() {
         assertEquals(listOf(Accel.NPU, Accel.GPU, Accel.CPU), order(forceCpu = false))
         assertEquals(listOf(Accel.CPU), order(forceCpu = true))
+        assertEquals(listOf(Accel.NPU, Accel.CPU), order(forceCpu = false, broken = setOf(Accel.GPU)))
+        assertEquals(listOf(Accel.CPU), order(forceCpu = false, broken = setOf(Accel.NPU, Accel.GPU, Accel.CPU)))
     }
 
     @Test
