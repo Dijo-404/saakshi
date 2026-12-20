@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-labelledby="t d">
+  <title id="t">Saakshi</title>
+  <desc id="d">Saakshi: your phone is your payslip. iQOO Builders Cup 2026, FinTech and Commerce, Team Horizon.</desc>
+  <rect width="1280" height="320" fill="#111111"/>
+  <rect x="0" y="312" width="1280" height="8" fill="#F08048"/>
+  <g transform="translate(96 88)">
+    <rect x="4" y="4" width="136" height="136" rx="20" fill="none" stroke="#F08048" stroke-width="8"/>
+    <rect x="28" y="28" width="28" height="28" fill="#FAFAFA"/>
+    <rect x="88" y="28" width="28" height="28" fill="#FAFAFA"/>
+    <rect x="28" y="88" width="28" height="28" fill="#FAFAFA"/>
+    <path d="M78 102 l14 14 l26 -30" fill="none" stroke="#F08048" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace">
+    <text x="288" y="160" fill="#FAFAFA" font-size="76" font-weight="700">Saakshi</text>
+    <text x="292" y="208" fill="#F08048" font-size="30">your phone is your payslip</text>
+    <text x="292" y="250" fill="#959595" font-size="20">iQOO Builders Cup 2026 · FinTech and Commerce · Team Horizon</text>
+  </g>
+</svg>
