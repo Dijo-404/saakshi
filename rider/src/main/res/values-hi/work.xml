@@ -1,0 +1,20 @@
+<resources>
+    <string name="work_title">आपके काम का प्रकार</string>
+    <string name="work_why">साक्षी कई तरह के गिग काम के लिए है। अपने काम से सबसे मिलता प्रकार चुनें: इससे तय होता है कि शिफ़्ट कैसे दर्ज हो। यह इसी फ़ोन पर रहता है और पासपोर्ट में नहीं जाता।</string>
+    <string name="work_note">चलते-फिरते काम में मोशन सेंसर और GPS इस्तेमाल होते हैं। घरेलू सेवा और देखभाल में काम की जगह पर बिताया समय काम गिना जाता है। ऑनलाइन काम में GPS इस्तेमाल नहीं होता। इसे कभी भी बदल सकते हैं।</string>
+    <string name="work_delivery">डिलीवरी</string>
+    <string name="work_delivery_about">खाना, किराना या पार्सल डिलीवरी</string>
+    <string name="work_ride">सवारी</string>
+    <string name="work_ride_about">बाइक टैक्सी, ऑटो या कैब ड्राइवर</string>
+    <string name="work_logistics">माल ढुलाई</string>
+    <string name="work_logistics_about">टेम्पो, पोर्टर, सामान शिफ़्टिंग या माल के ट्रिप</string>
+    <string name="work_home">घरेलू सेवाएँ</string>
+    <string name="work_home_about">ब्यूटी, सफ़ाई, मरम्मत, इलेक्ट्रीशियन या प्लंबर विज़िट</string>
+    <string name="work_care">देखभाल और घरेलू काम</string>
+    <string name="work_care_about">घरेलू सहायक, रसोइया, केयरगिवर या आया</string>
+    <string name="work_online">ऑनलाइन और फ़्रीलांस</string>
+    <string name="work_online_about">ऑनलाइन भुगतान वाले रिमोट काम, डिज़ाइन, ट्यूशन या डेटा का काम</string>
+    <string name="shift_at_job">काम पर</string>
+    <string name="shift_visits_note">घरेलू सेवा और देखभाल: पहले काम के लिए निकलते समय शिफ़्ट शुरू करें। ग्राहक के घर पर एक जगह रुके रहने का समय भी काम गिना जाता है।</string>
+    <string name="shift_payout_only_note">ऑनलाइन काम: साक्षी GPS इस्तेमाल नहीं करता। आपका पासपोर्ट आपके भुगतानों से बनता है; हर हफ़्ता गिना जाए, इसके लिए काम करते समय शिफ़्ट शुरू करें।</string>
+</resources>

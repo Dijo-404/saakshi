@@ -39,6 +39,7 @@ import saakshi.rider.BuildConfig
 import saakshi.rider.R
 import saakshi.rider.graph
 import saakshi.rider.telemetry.Stats
+import saakshi.shared.model.CaptureMode
 import saakshi.shared.shift.Fix
 import saakshi.shared.shift.Motion
 import saakshi.shared.shift.Sample
@@ -156,11 +157,13 @@ class ShiftService : LifecycleService(), SensorEventListener {
     override fun onAccuracyChanged(sensor: Sensor, accuracy: Int) = Unit
 
     private fun requestGps(motion: Motion?) {
-        val ms = if (motion == Motion.VEHICLE) 10_000L else 60_000L
+        // PAYOUT_ONLY picked mid-shift: drop GPS at the next motion change too, not only at shift start.
+        val ms = if (graph.prefs.work.mode == CaptureMode.PAYOUT_ONLY) 0L else if (motion == Motion.VEHICLE) 10_000L else 60_000L
         if (ms == gpsMs) return
         gpsMs = ms
         val lm = getSystemService(LocationManager::class.java)
         lm.removeUpdates(gps)
+        if (ms == 0L) return
         try {
             lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, ms, 0f, gps, mainLooper)
         } catch (e: SecurityException) {

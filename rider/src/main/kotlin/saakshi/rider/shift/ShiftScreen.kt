@@ -63,6 +63,7 @@ import saakshi.rider.ui.Link
 import saakshi.rider.ui.Mark
 import saakshi.rider.ui.Round
 import saakshi.rider.ui.openSettings
+import saakshi.shared.model.CaptureMode
 import saakshi.shared.model.SegmentKind
 import saakshi.shared.shift.Motion
 import saakshi.shared.time.Ist
@@ -106,6 +107,7 @@ private fun Shift(graph: Graph, onKeep: () -> Unit) {
     }
     val shiftStart = remember(running, now) { graph.prefs.shiftStart }
     val killed = !running && shiftStart != 0L
+    val mode = remember { graph.prefs.work.mode }
     val dayStart = Ist.startOf(Ist.date(now))
     val loaded by remember(dayStart) {
         flow<List<SegmentRow>?> { emitAll(graph.store.segments(dayStart, dayStart + DAY_MS)) }.flowOn(Dispatchers.IO)
@@ -172,12 +174,14 @@ private fun Shift(graph: Graph, onKeep: () -> Unit) {
                 }
                 else -> {
                     Cta(begin, Modifier.fillMaxWidth()) { Text(stringResource(R.string.shift_start)) }
+                    if (mode == CaptureMode.VISITS) Text(stringResource(R.string.shift_visits_note))
+                    if (mode == CaptureMode.PAYOUT_ONLY) Text(stringResource(R.string.shift_payout_only_note))
                     if (!located(context)) Text(stringResource(R.string.shift_why_location))
                     if (needsNotify(context)) Text(stringResource(R.string.shift_why_notify))
                     if (denied) Text(stringResource(R.string.shift_denied), color = MaterialTheme.colorScheme.error)
                 }
             }
-            if (!gpsOn) {
+            if (!gpsOn && mode != CaptureMode.PAYOUT_ONLY) {
                 Text(stringResource(R.string.shift_gps_off), color = MaterialTheme.colorScheme.error)
                 Ghost({ context.openSettings(Settings.ACTION_LOCATION_SOURCE_SETTINGS) }, Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.shift_gps_turn_on))
@@ -193,7 +197,7 @@ private fun Shift(graph: Graph, onKeep: () -> Unit) {
             Timeline(entries)
         }
         if (entries.isEmpty() && loaded != null) item { Text(stringResource(R.string.shift_empty)) }
-        items(entries) { Line(it) }
+        items(entries) { Line(it, mode == CaptureMode.VISITS) }
     }
 }
 
@@ -213,13 +217,13 @@ private fun Timeline(entries: List<Entry>) {
 }
 
 @Composable
-private fun Line(e: Entry) {
+private fun Line(e: Entry, visits: Boolean) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Box(Modifier.size(12.dp).background(color(e), CircleShape))
         // Rounded like the clock times beside it, so 21:58–22:01 reads as 3 min.
         val minutes = (e.end / 60_000) - (e.start / 60_000)
         Column(Modifier.weight(1f)) {
-            Text(stringResource(label(e)), fontWeight = FontWeight.SemiBold)
+            Text(stringResource(label(e, visits)), fontWeight = FontWeight.SemiBold)
             Text("${CLOCK.format(Instant.ofEpochMilli(e.start))}–${CLOCK.format(Instant.ofEpochMilli(e.end))}", style = MaterialTheme.typography.bodySmall)
         }
         Text(stringResource(R.string.shift_minutes, minutes))
@@ -239,12 +243,17 @@ private fun color(e: Entry): Color {
     }
 }
 
-private fun label(e: Entry): Int {
+// VISITS: standing still at a customer's home is the job itself, so WAITING reads as "At a job".
+private fun label(e: Entry, visits: Boolean): Int {
     if (e !is Seg) return R.string.shift_paused
     return when (SegmentKind.valueOf(e.row.kind)) {
         SegmentKind.RIDING -> R.string.shift_riding
         SegmentKind.DROP_OFF -> R.string.shift_drop_off
-        SegmentKind.WAITING -> if (e.row.provisional) R.string.shift_waiting_maybe else R.string.shift_waiting
+        SegmentKind.WAITING -> when {
+            e.row.provisional -> R.string.shift_waiting_maybe
+            visits -> R.string.shift_at_job
+            else -> R.string.shift_waiting
+        }
         SegmentKind.OFF_SHIFT -> R.string.shift_off
     }
 }

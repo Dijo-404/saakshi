@@ -23,6 +23,11 @@ private val platforms = mapOf(
     "com.quickbite.partner" to "QuickBite Partner",
     "com.zipkart.rider" to "ZipKart Rider",
     "com.ridenow.driver" to "RideNow Driver",
+    "com.ridekar.driver" to "RideKar Driver",
+    "com.haulmate.partner" to "HaulMate Partner",
+    "com.tidynest.pro" to "TidyNest Pro",
+    "com.kincare.helper" to "KinCare Helper",
+    "com.taskloom.work" to "TaskLoom",
 )
 
 fun platform(pkg: String) = platforms[pkg] ?: pkg
@@ -37,7 +42,10 @@ fun parseSamples(json: String): List<Sample> =
 class Poster(private val context: Context) {
     private val manager = NotificationManagerCompat.from(context)
 
-    val samples: List<Sample> = parseSamples(context.assets.open("notifications.json").bufferedReader().use { it.readText() })
+    // Delivery samples first (n01 leads), then the other kinds of gig work.
+    val samples: List<Sample> = listOf("notifications.json", "notifications_more.json").flatMap { name ->
+        parseSamples(context.assets.open(name).bufferedReader().use { it.readText() })
+    }
 
     init {
         manager.createNotificationChannels(

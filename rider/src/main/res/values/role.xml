@@ -1,8 +1,8 @@
 <resources>
-    <string name="role_rider">Rider</string>
-    <string name="role_rider_about">I deliver or drive. Record shifts and earnings and make my Income Passport.</string>
+    <string name="role_rider">Worker</string>
+    <string name="role_rider_about">I do gig work: delivery, rides, logistics, home services, care or online tasks. Record shifts and earnings and make my Income Passport.</string>
     <string name="role_lender">Lender</string>
-    <string name="role_lender_about">I check riders\' Income Passports. Only a short list of past checks is kept, encrypted, on this phone.</string>
+    <string name="role_lender_about">I check workers\' Income Passports. Only a short list of past checks is kept, encrypted, on this phone.</string>
     <string name="role_tester">Tester</string>
     <string name="role_tester_about">Demo and testing: every screen, plus Payout Sim. Everything made here is DEMO.</string>
     <string name="onboarding_role_title">How will you use Saakshi?</string>
@@ -21,6 +21,6 @@
     <string name="tab_verify">Check</string>
     <string name="lender_title">Check an Income Passport</string>
     <string name="lender_forget">Forget trusted keys</string>
-    <string name="lender_forget_note">Keys proven by a full passport file are forgotten. The next QR-only check of those riders shows KEY NOT VERIFIED until their file is checked again.</string>
+    <string name="lender_forget_note">Keys proven by a full passport file are forgotten. The next QR-only check of those workers shows KEY NOT VERIFIED until their file is checked again.</string>
     <string name="sim_back">Back</string>
 </resources>

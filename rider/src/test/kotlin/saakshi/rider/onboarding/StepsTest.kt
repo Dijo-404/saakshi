@@ -8,8 +8,8 @@ import saakshi.rider.role.Role
 class StepsTest {
     @Test
     fun notificationStepOnlyFromApi33() {
-        assertEquals(listOf(Step.LANGUAGE, Step.ROLE, Step.LOCATION, Step.ACCESS, Step.MIC, Step.KEEP), steps(29))
-        assertEquals(listOf(Step.LANGUAGE, Step.ROLE, Step.LOCATION, Step.ACCESS, Step.MIC, Step.KEEP), steps(32))
+        assertEquals(listOf(Step.LANGUAGE, Step.ROLE, Step.WORK, Step.LOCATION, Step.ACCESS, Step.MIC, Step.KEEP), steps(29))
+        assertEquals(listOf(Step.LANGUAGE, Step.ROLE, Step.WORK, Step.LOCATION, Step.ACCESS, Step.MIC, Step.KEEP), steps(32))
         assertEquals(Step.entries, steps(33))
         assertEquals(Step.entries, steps(37))
     }
@@ -38,7 +38,7 @@ class StepsTest {
 
     @Test
     fun switchingIntoRiderAsksOnlyRiderPermissions() {
-        assertEquals(listOf(Step.LOCATION, Step.NOTIFY, Step.ACCESS, Step.MIC, Step.KEEP), steps(33, Role.TESTER, riderOnly = true))
-        assertEquals(listOf(Step.LOCATION, Step.ACCESS, Step.MIC, Step.KEEP), steps(29, Role.RIDER, riderOnly = true))
+        assertEquals(listOf(Step.WORK, Step.LOCATION, Step.NOTIFY, Step.ACCESS, Step.MIC, Step.KEEP), steps(33, Role.TESTER, riderOnly = true))
+        assertEquals(listOf(Step.WORK, Step.LOCATION, Step.ACCESS, Step.MIC, Step.KEEP), steps(29, Role.RIDER, riderOnly = true))
     }
 }

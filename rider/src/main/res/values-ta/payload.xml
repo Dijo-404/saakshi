@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="payload_expired">காலாவதியானது</string>
-    <string name="payload_expired_detail">இந்த பாஸ்போர்ட் %1$s அன்று காலாவதியானது: புதியதைத் தருமாறு ரைடரிடம் கேளுங்கள்.</string>
-    <string name="payload_expired_short">இந்த பாஸ்போர்ட் காலாவதியாகியிருந்தது: புதியதைத் தருமாறு ரைடரிடம் கேளுங்கள்.</string>
+    <string name="payload_expired_detail">இந்த பாஸ்போர்ட் %1$s அன்று காலாவதியானது: புதியதைத் தருமாறு தொழிலாளரிடம் கேளுங்கள்.</string>
+    <string name="payload_expired_short">இந்த பாஸ்போர்ட் காலாவதியாகியிருந்தது: புதியதைத் தருமாறு தொழிலாளரிடம் கேளுங்கள்.</string>
     <string name="payload_valid_until">செல்லுபடியாகும் நாள் வரை</string>
     <string name="payload_valid_until_line">%1$s வரை செல்லுபடியாகும்</string>
     <string name="payload_band_below">%1$s-க்குக் கீழ்</string>
     <string name="payload_band_above">%1$s அல்லது அதற்கு மேல்</string>
     <string name="payload_band_range">%1$s – %2$s</string>
-    <string name="payload_band_note">ரைடர் சரியான தொகைக்குப் பதிலாக ஒரு வரம்பைக் காட்டத் தேர்ந்தெடுத்தார்.</string>
-    <string name="payload_fuel">வாரத்திற்கு எரிபொருள் (ரைடரின் மதிப்பீடு, கி.மீ.க்கு %1$s)</string>
+    <string name="payload_band_note">தொழிலாளர் சரியான தொகைக்குப் பதிலாக ஒரு வரம்பைக் காட்டத் தேர்ந்தெடுத்தார்.</string>
+    <string name="payload_fuel">வாரத்திற்கு எரிபொருள் (தொழிலாளரின் மதிப்பீடு, கி.மீ.க்கு %1$s)</string>
     <string name="payload_distance">வாரத்திற்கு தூரம் (இடைநிலை)</string>
     <string name="payload_km">%1$s கி.மீ.</string>
     <string name="payload_net">எரிபொருளுக்குப் பின் நிகர வார வருமானம்</string>

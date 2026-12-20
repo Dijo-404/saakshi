@@ -23,4 +23,15 @@ class SamplesTest {
             samples.map { platform(it.pkg) }.toSet(),
         )
     }
+
+    @Test
+    fun otherGigWorkHasFictionalNames() {
+        val more = parseSamples(File("../samples/notifications_more.json").readText())
+        assertEquals(30, more.size)
+        assertTrue(more.none { it.id in samples.map(Sample::id) })
+        assertEquals(
+            setOf("RideKar Driver", "HaulMate Partner", "TidyNest Pro", "KinCare Helper", "TaskLoom"),
+            more.map { platform(it.pkg) }.toSet(),
+        )
+    }
 }

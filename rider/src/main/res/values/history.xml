@@ -7,7 +7,7 @@
     <string name="history_no_id">Passport ID unreadable</string>
     <string name="history_weekly">Weekly income (median) %1$s</string>
     <string name="history_clear">Clear check history</string>
-    <string name="history_clear_confirm">Delete the list of past checks on this phone? Rider data and trusted keys stay.</string>
+    <string name="history_clear_confirm">Delete the list of past checks on this phone? Worker data and trusted keys stay.</string>
     <string name="history_clear_yes">Clear</string>
     <string name="history_cleared">Check history cleared.</string>
     <string name="history_note">The last 200 checks are kept, encrypted, on this phone. \"Delete my data\" does not remove them.</string>

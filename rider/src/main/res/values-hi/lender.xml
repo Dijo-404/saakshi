@@ -1,5 +1,5 @@
 <resources>
-    <string name="lender_intro">राइडर का इनकम पासपोर्ट जाँचें। इंटरनेट की ज़रूरत नहीं; कुछ भी इस फ़ोन से बाहर नहीं जाता।</string>
+    <string name="lender_intro">कामगार का इनकम पासपोर्ट जाँचें। इंटरनेट की ज़रूरत नहीं; कुछ भी इस फ़ोन से बाहर नहीं जाता।</string>
     <string name="lender_scan_qr">QR स्कैन करें</string>
     <string name="lender_open_file">फ़ाइल खोलें</string>
     <string name="lender_paste_hint">या पासपोर्ट का टेक्स्ट पेस्ट करें</string>
@@ -14,11 +14,11 @@
     <string name="lender_valid_detail">असली साक्षी ऐप ने सुरक्षित हार्डवेयर में हस्ताक्षर किए, और उसके बाद कुछ नहीं बदला।</string>
     <string name="lender_reason_not_attested">कुंजी अभी सत्यापित नहीं: पूरी पासपोर्ट फ़ाइल (.saakshi) एक बार खोलें</string>
     <string name="lender_reason_cert_not_pinned">ऐप प्रमाणपत्र पिन नहीं है</string>
-    <string name="lender_reason_future">पासपोर्ट के अनुसार यह आज के बाद जारी हुआ है। राइडर के फ़ोन की घड़ी आगे हो सकती है: नया पासपोर्ट माँगें।</string>
+    <string name="lender_reason_future">पासपोर्ट के अनुसार यह आज के बाद जारी हुआ है। कामगार के फ़ोन की घड़ी आगे हो सकती है: नया पासपोर्ट माँगें।</string>
     <string name="lender_reason_unreadable">यह पढ़ने योग्य साक्षी पासपोर्ट नहीं है।</string>
     <string name="lender_reason_unsupported">यह पासपोर्ट वर्ज़न या फ़ॉर्मैट समर्थित नहीं है।</string>
     <string name="lender_reason_tampered">हस्ताक्षर के बाद डेटा बदला गया है, या किसी दूसरी कुंजी से हस्ताक्षर हुआ है।</string>
-    <string name="lender_reason_subject">राइडर ID हस्ताक्षर वाली कुंजी से मेल नहीं खाती।</string>
+    <string name="lender_reason_subject">कामगार ID हस्ताक्षर वाली कुंजी से मेल नहीं खाती।</string>
     <string name="lender_reason_chain">कुंजी की प्रमाणपत्र शृंखला Google हार्डवेयर अटेस्टेशन रूट तक नहीं पहुँचती।</string>
     <string name="lender_reason_key_mismatch">अटेस्ट की गई कुंजी वह नहीं है जिससे इस पासपोर्ट पर हस्ताक्षर हुए।</string>
     <string name="lender_reason_app">यह कुंजी असली साक्षी ऐप ने नहीं बनाई।</string>
@@ -58,11 +58,11 @@
     <string name="lender_reason_no_proof">इस फ़ाइल में इस बात का सबूत नहीं है कि इसकी कुंजी किसी असली फ़ोन पर साक्षी ऐप ने बनाई। आँकड़े साइन किए हुए हैं, पर सावधानी से देखें।</string>
     <string name="lender_invalid_action">यह पासपोर्ट स्वीकार न करें। इसे बदला गया है, या यह असली साक्षी ऐप से नहीं आया।</string>
     <string name="lender_not_passport_title">यह साक्षी पासपोर्ट नहीं है</string>
-    <string name="lender_not_passport">यह फ़ाइल साक्षी पासपोर्ट नहीं है, इसलिए कुछ नहीं जाँचा गया। राइडर की भेजी .saakshi फ़ाइल चुनें, या उनका QR स्कैन करें।</string>
+    <string name="lender_not_passport">यह फ़ाइल साक्षी पासपोर्ट नहीं है, इसलिए कुछ नहीं जाँचा गया। कामगार की भेजी .saakshi फ़ाइल चुनें, या उनका QR स्कैन करें।</string>
     <string name="lender_camera_settings">सेटिंग्स खोलें</string>
     <string name="lender_camera_blocked">साक्षी के लिए कैमरा बंद है। सेटिंग्स → अनुमतियाँ → कैमरा में इसे चालू करें।</string>
     <string name="lender_cancel">रद्द करें</string>
     <string name="lender_integrity_clean">कोई चेतावनी संकेत नहीं। लोकेशन असली थी और पूरे समय हलचल रफ़्तार से मेल खाती रही।</string>
-    <string name="lender_integrity_some">चेतावनी संकेत मिले। एक-दो कमज़ोर GPS सिग्नल से आ सकते हैं; ज़्यादा हों तो रिकॉर्ड नकली हो सकता है। राइडर से इनके बारे में पूछें।</string>
-    <string name="lender_integrity_help">हर संख्या बताती है कि राइडर की शिफ़्ट रिकॉर्ड होते समय वह संकेत कितनी बार दिखा। 0 सबसे अच्छा है।</string>
+    <string name="lender_integrity_some">चेतावनी संकेत मिले। एक-दो कमज़ोर GPS सिग्नल से आ सकते हैं; ज़्यादा हों तो रिकॉर्ड नकली हो सकता है। कामगार से इनके बारे में पूछें।</string>
+    <string name="lender_integrity_help">हर संख्या बताती है कि कामगार की शिफ़्ट रिकॉर्ड होते समय वह संकेत कितनी बार दिखा। 0 सबसे अच्छा है।</string>
 </resources>

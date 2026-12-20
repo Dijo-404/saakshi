@@ -3,7 +3,7 @@ package saakshi.rider.onboarding
 import saakshi.rider.role.Perm
 import saakshi.rider.role.Role
 
-enum class Step { LANGUAGE, ROLE, LOCATION, NOTIFY, ACCESS, MIC, KEEP }
+enum class Step { LANGUAGE, ROLE, WORK, LOCATION, NOTIFY, ACCESS, MIC, KEEP }
 
 private val ROLE_ONLY = setOf(Step.LANGUAGE, Step.ROLE)
 

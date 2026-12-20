@@ -15,7 +15,12 @@ import java.io.File
 class RegexParserTest {
     private class Sample(val id: String, val title: String, val text: String, val kind: PayoutKind?, val paise: Long)
 
-    private val samples = Json.parseToJsonElement(File("../samples/notifications.json").readText())
+    private val samples = load("notifications.json")
+
+    // Rides, logistics, home services, care and online work: every one must parse on the regex path alone.
+    private val more = load("notifications_more.json")
+
+    private fun load(name: String) = Json.parseToJsonElement(File("../samples/$name").readText())
         .jsonObject.getValue("samples").jsonArray.map { it.jsonObject }.map { s ->
             val expect = s.getValue("expect").jsonObject
             val kind = expect.getValue("kind").jsonPrimitive.content
@@ -45,6 +50,25 @@ class RegexParserTest {
             if (r.kind == s.kind && r.amountPaise == s.paise) correct++
         }
         assertTrue("regex-only $correct/30", correct >= 29)
+    }
+
+    @Test
+    fun moreGigTypes() {
+        assertEquals(30, more.size)
+        assertTrue(more.any { it.kind == null })
+        for (s in more) {
+            val p = RegexParser.parse(s.title, s.text)
+            assertEquals(s.id, s.kind != null, p.confident)
+            assertEquals(s.id, s.kind, p.kind)
+            assertEquals(s.id, s.paise, p.amountPaise)
+        }
+    }
+
+    @Test
+    fun hinglishDepositAndFutureAreTraps() {
+        assertTrue(RegexParser.parse("Cash", "₹300 kal tak jama karna hai").trap)
+        assertTrue(RegexParser.parse("ऑफ़र", "कल ₹50 बोनस मिलेंगे").trap)
+        assertTrue(RegexParser.parse("बकाया", "कृपया ₹200 का भुगतान करें").trap)
     }
 
     @Test

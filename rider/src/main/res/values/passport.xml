@@ -4,7 +4,7 @@
     <string name="passport_failed">Could not make the passport. Please try again.</string>
     <string name="passport_refused">Passport not signed</string>
     <string name="passport_refused_mock">A fake-location app was active. Turn it off and wait 24 hours.</string>
-    <string name="passport_refused_history">No work time counted yet. Saakshi counts riding, waiting between orders and drop-offs, not time standing still. Earnings count only in weeks with work time.</string>
+    <string name="passport_refused_history">No work time counted yet. Saakshi counts time working during a shift: on the move, waiting between jobs, drop-offs and time at a job. Earnings count only in weeks with work time, so start a shift when you work.</string>
     <string name="passport_refused_pending">Some earnings have waited more than 7 days. Open Earnings and tap ✓ to confirm or ✗ to reject each one.</string>
     <string name="passport_demo">DEMO DATA: not real earnings</string>
     <string name="passport_qr">Income Passport QR code</string>

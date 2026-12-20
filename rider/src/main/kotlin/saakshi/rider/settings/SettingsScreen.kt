@@ -129,6 +129,8 @@ private fun Main(graph: Graph, role: AppRole, onRole: (AppRole) -> Unit, check: 
         if (role.can(Perm.RIDE)) {
             // Re-read after Delete my data, which clears the fuel rate and turns the suggestion off.
             key(wiped) {
+                Work(graph)
+                Dots()
                 FuelRate(graph)
                 SuggestShift(graph)
             }
@@ -293,6 +295,17 @@ private fun Demo(graph: Graph) {
         enabled = !loading,
     ) { Text(stringResource(R.string.settings_history)) }
     if (loaded) Text(stringResource(R.string.settings_history_done))
+}
+
+@Composable
+private fun Work(graph: Graph) {
+    var current by remember { mutableStateOf(graph.prefs.work) }
+    Text(stringResource(R.string.work_title), style = MaterialTheme.typography.titleMedium)
+    WorkProfiles(current) {
+        graph.prefs.work = it
+        current = it
+    }
+    Text(stringResource(R.string.work_note), style = MaterialTheme.typography.bodySmall)
 }
 
 @Composable
