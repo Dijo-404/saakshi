@@ -1,6 +1,6 @@
 // Drives the first-visit boot screen in index.html. Each line turns "ok" when its real step is done:
-// fonts, the page's first render, then the hero's 3D card. It leaves as soon as the page is ready and
-// the card is drawn, or at 1.2 s if the card is slower; it never waits past the page's own readiness.
+// fonts, the page's first render, then the hero's 3D card if it is on the first screen. It leaves as soon
+// as those are done, or at 1.2 s if the card is slower; it never waits past the page's own readiness.
 type Step = 'fonts' | 'page' | 'card'
 const WEIGHT: Record<Step, number> = { fonts: 3, page: 4, card: 3 }
 const CAP_MS = 1200
@@ -34,6 +34,9 @@ function check() {
   if (finished || !done.has('page') || (shown && !done.has('fonts'))) return
   const left = CAP_MS - performance.now()
   if (!shown || done.has('card') || left <= 0) return finish()
+  // Where the card starts below the first screen (a phone), the page is ready without it: one layout read, once.
+  const card = document.querySelector('.scene')
+  if (card && card.getBoundingClientRect().top >= innerHeight) return mark('card', 'below the fold')
   setTimeout(check, left)
 }
 

@@ -62,9 +62,10 @@ function Icon({ name }: { name: string }) {
   )
 }
 
-const PROBLEM: { icon: string; n: string; what: string; src: [string, string] }[] = [
-  { icon: 'people', n: '~1.2 crore', what: 'people did gig and platform work in FY25, up from 77 lakh in FY21', src: [PIB, 'Economic Survey 2025-26, via PIB'] },
-  { icon: 'bank', n: '>70 %', what: 'of 2,547 delivery drivers surveyed had never had a formal or digital loan', src: [IDI, 'IDinsight, 2024-25'] },
+// n is what shows; say is what a screen reader reads instead, where a symbol would read badly.
+const PROBLEM: { icon: string; n: string; say?: string; what: string; src: [string, string] }[] = [
+  { icon: 'people', n: '~1.2 crore', say: 'About 1.2 crore', what: 'people did gig and platform work in FY25, up from 77 lakh in FY21', src: [PIB, 'Economic Survey 2025-26, via PIB'] },
+  { icon: 'bank', n: '>70 %', say: 'Over 70 %', what: 'of 2,547 delivery drivers surveyed had never had a formal or digital loan', src: [IDI, 'IDinsight, 2024-25'] },
   { icon: 'shock', n: '₹61,456', what: 'average money shock, which 39 % of those drivers faced', src: [IDI, 'IDinsight, 2024-25'] },
   { icon: 'lender', n: '47 %', what: 'of the drivers hit by a shock borrowed from moneylenders', src: [IDI, 'IDinsight, 2024-25'] },
 ]
@@ -75,7 +76,16 @@ export function ProblemStrip() {
       {PROBLEM.map((s, i) => (
         <li key={s.n} style={v({ '--i': i })}>
           <Icon name={s.icon} />
-          <span className="stat-n">{s.n}</span>
+          <span className="stat-n">
+            {s.say ? (
+              <>
+                <span className="sr">{s.say}</span>
+                <span aria-hidden="true">{s.n}</span>
+              </>
+            ) : (
+              s.n
+            )}
+          </span>
           <span>{s.what}</span>
           <a href={s.src[0]}>{s.src[1]}</a>
         </li>
