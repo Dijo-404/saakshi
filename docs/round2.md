@@ -66,6 +66,12 @@ Script in `pitch.md`. All three members on camera. Murugan's story, 20 s of the 
 - [x] Added since the plan: Lender check history, app lock, Fake location tool, location-off warning, earnings chart (`prd.md` F16–F20)
 - [ ] Play Integrity (F15): not built
 
+## Added on 20 Dec
+
+- [x] Passport v2 with expiry, income ranges, fuel and net income, restored weeks; loan affordability guide; loan-readiness coach; Quick Settings shift tile; encrypted backup and restore; shift start suggestion; JSON export for lender systems (`prd.md` F21–F29, `architecture.md` D47–D55). JVM unit tests in `shared`; some screens checked on an emulator; no phone test recorded yet
+- [x] Emulator and host measurements (not a phone; `ml/REPORT.md`, `prd.md` §4)
+- [ ] Account Aggregator / DigiLocker (F30): not built, needs regulatory onboarding and the internet
+
 ## Final submission check (do this together, 20 Dec)
 
 - [ ] Every link opens in an incognito window without signing in

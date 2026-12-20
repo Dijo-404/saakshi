@@ -21,6 +21,25 @@
 4. When several kind groups match, the most specific wins: DEDUCTION > TIP > INCENTIVE > PAYOUT.
 5. No amount → NONE, without the LLM. A trap → NONE, without the LLM (not confident, so nothing is stored). **Confident** = exactly one distinct amount + at least one kind group + no trap. Otherwise → LLM.
 
+## Flow in the app (`rider/earnings/PayoutListener.kt`)
+
+```mermaid
+flowchart TD
+    N["Notification posted"] --> SRC{"source in the allowlist? (own notifications only with saakshi.sim in TOOLS builds)"}
+    SRC -- no --> DROP["ignored"]
+    SRC -- yes --> RX["RegexParser.parse(title, text)"]
+    RX -- "no amount" --> NONE["NONE: nothing stored"]
+    RX -- "confident: one amount, a kind, no trap" --> VAL
+    RX -- "unsure" --> LLM{"LLM model installed?"}
+    LLM -- no --> DROP2["nothing stored (the rider can add it manually)"]
+    LLM -- yes --> ASK["LiteRT-LM with the prompt below"]
+    ASK --> ACC["acceptLlm: JSON parses, kind known, amount equals one found in the text"]
+    ACC -- "fails, or NONE" --> NONE
+    ACC -- passes --> VAL{"0 < paise <= 5,000,000?"}
+    VAL -- no --> NONE
+    VAL -- yes --> PEND["pending payout (Payout Sim source: demo = true); the rider confirms or rejects"]
+```
+
 ## LLM prompt (LiteRT-LM, temperature 0, max 40 output tokens)
 ```
 You extract money events from delivery-app notifications.

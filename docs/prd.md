@@ -54,7 +54,7 @@
 | F11 | **LLM explanation** of the passport in the rider's language | P1 | Cites only numbers passed in; never invents figures. A reply with any number not given is discarded for a template explanation |
 | F12 | **Key attestation** check in the verifier (via the full passport file) | P1 | Verifier shows "Key in secure hardware: yes", with the app identity matched |
 | F13 | Statement PDF import | P2 | Parses `samples/statement.pdf` into 14 pending entries; narration text is never stored |
-| F14 | Consent log (who saw which passport, when) | P2 | Room `consents` table (DB v2); logs QR shown and file shared with an optional "shared with" note; cleared by Delete my data |
+| F14 | Consent log (who saw which passport, when) | P2 | Room `consents` table (DB v2); logs QR shown, file shared and JSON exported (F29) with an optional "shared with" note; cleared by Delete my data |
 | F15 | Play Integrity verdict | P2 | Needs Play Console setup and a server; skip unless everything else is done. Not built |
 | F16 | **Lender check history**: "Recent checks" on the Check tab (time, verdict, passport ID, weekly income, DEMO) | P1 | Built. Newest 200 kept, encrypted; INVALID rows store no income; survives the rider's Delete my data; Settings → Clear check history |
 | F17 | **Fake location tool** in Payout Sim (Tester role, dev and demo builds) | P1 | Built. Acceptance step 8 needs no third-party app or adb; the passport refuses with `MOCK_LOCATION_RECENT` |

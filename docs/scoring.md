@@ -39,6 +39,34 @@ Deterministic, pure Kotlin in `shared/scoring`, 100% unit-tested. **No LLM, no f
 | `fuelPaise[w]` | distanceM[w] × fuelPaisePerKm ÷ 1000, truncating |
 | `net[w]` | earningsPaise[w] − fuelPaise[w] (may be negative) |
 
+How the rules above and below fit together (`Scoring.score` in `shared/scoring/Scoring.kt`):
+
+```mermaid
+flowchart TD
+    SEGS["segments (active kinds only: RIDING, DROP_OFF, WAITING)"] --> CLIP["clip to [period start, asOf], cut at each IST midnight"]
+    CLIP --> DAY["per-day minutes, floor once per day"]
+    CLIP --> DIST["distance share by time, cumulative"]
+    DAY --> ACT["activeMin[w], ridingMin[w]"]
+    DAY --> DW["daysWorked[w]: days with at least 60 active min"]
+    PAYS["confirmed payouts"] --> EARN["earningsPaise[w] = PAYOUT + INCENTIVE + TIP - DEDUCTION"]
+    DIST --> DM["distanceM[w]"]
+    DM --> FUEL["fuelPaise[w] = distanceM x rate / 1000"]
+    EARN --> NET["net[w] = earnings - fuel"]
+    FUEL --> NET
+    ACT --> UNW["unwitnessed[w]: earnings > 0 and activeMin < 60"]
+    EARN --> UNW
+    ACT --> COV["covered weeks: activeMin > 0"]
+    COV --> SUM["summary: weeksCovered, medians (lower median), per-hour rate, cvPermille, stabilityBand"]
+    EARN --> SUM
+    UNW --> SUM
+    COV --> EXP["expenses (only when rate > 0): distance, fuel and net medians"]
+    NET --> EXP
+    INTEG["integrity events in [period.from, asOf]"] --> CNT["integrity counts"]
+    SUM --> SCORE["Score"]
+    EXP --> SCORE
+    CNT --> SCORE
+```
+
 ## Passport summary
 | Field | Rule |
 |---|---|
@@ -71,6 +99,24 @@ Signing is refused when any of these hold. The gate returns every failing reason
 1. Any non-demo MOCK_FIX in (asOf − 24 h, asOf] → reason `MOCK_LOCATION_RECENT`. Demo integrity events never block.
 2. weeksCovered = 0 → reason `NO_HISTORY`
 3. Any `pending` payout whose notification time is more than 7 days before `asOf` → reason `PENDING_ENTRIES` (asks the rider to confirm or reject them)
+
+```mermaid
+flowchart TD
+    START["Generate passport at asOf"] --> M{"non-demo MOCK_FIX in (asOf - 24 h, asOf]?"}
+    M -- yes --> R1["add MOCK_LOCATION_RECENT"]
+    M -- no --> H
+    R1 --> H{"weeksCovered = 0?"}
+    H -- yes --> R2["add NO_HISTORY"]
+    H -- no --> P
+    R2 --> P{"pending payout older than 7 days?"}
+    P -- yes --> R3["add PENDING_ENTRIES"]
+    P -- no --> D
+    R3 --> D{"any reason?"}
+    D -- yes --> REF["refused: UI shows the first reason, nothing is signed"]
+    D -- no --> SIGN["build payload and sign"]
+```
+
+`Gate.check` in `shared/scoring/Gate.kt`. The coach (below) reads the same reasons.
 
 ## Restored weeks (D53)
 `Scoring.score(..., self)` takes the current key's subject. A week is **restored** when any segment counted in it (an active kind, inside the period) or any confirmed payout counted in it has a non-empty `origin` other than `self`. `Score.restored` = `{weeks, from}` when at least one week is restored: `weeks` = the number of restored weeks, `from` = the distinct origins of those rows, sorted, the first 4. It goes into the v2 payload as `restored` (`passport.md`); no restored week, no field. Rows recorded on this phone have an empty origin. Each `Week` also carries `demo` (any counted demo segment, demo payout or Payout Sim payout) for the JSON export (D55).
@@ -115,7 +161,7 @@ Shown to the lender on the result screen (VALID, and UNVERIFIED with a "key not 
 
 | Step | Rule |
 |---|---|
-| Income | One weekly figure in paise, picked in one place (`lender/Loan.kt` `loanIncome`). FULL: `expenses.weeklyNetMedianPaise` (net after fuel) when present, else `summary.weeklyIncomeMedianPaise`. BAND (D48): the lower bound (`min`) of `expenses.weeklyNetBandPaise` when present, else of `summary.weeklyIncomeBandPaise`; the lowest band has no `min` → no guide, "weekly income below ₹2,000". The basis note names the source: median income, net income after fuel, or lower end of the range (`ReportTest.loanIncomePicksOneSourcePerPassport`, `loanBasisNamesTheSource`) |
+| Income | One weekly figure in paise, picked in one place (`lender/Loan.kt` `loanIncome`). FULL: `expenses.weeklyNetMedianPaise` (net after fuel) when present, else `summary.weeklyIncomeMedianPaise`. BAND (D48): the lower bound (`min`) of `expenses.weeklyNetBandPaise` when present, else of `summary.weeklyIncomeBandPaise`; the lowest band has no `min` → no guide, "weekly income below ₹2,000". If that net band is the lowest one, the note says "weekly net income after fuel below ₹2,000". The basis note names the source: median income, net income after fuel, lower end of the range, or lower end of the net range after fuel (`Basis` in `lender/Loan.kt`; `ReportTest.loanIncomePicksOneSourcePerPassport`, `loanBasisNamesTheSource`) |
 | No guide | income ≤ 0 → "no positive weekly income"; income > 10^12 paise → "outside the supported range"; band `INSUFFICIENT` or weeksCovered < 4 → "needs at least 4 weeks"; unwitnessedWeeks ≥ weeksCovered → no guide |
 | Monthly income | `weekly × 52 / 12`, truncated |
 | Base share (per-mille) | Band A 400, B 300, C 200 |

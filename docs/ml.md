@@ -69,12 +69,12 @@ Resampling and windowing are implemented twice, in `ml/core/signal.py` and `shar
 Per window, for each of the 8 channels: mean, std, min, max, p10, p50, p90, zero-crossing rate; FFT energy in bands 0–1, 1–3, 3–6 and 6–12.5 Hz on |a| and |g|. Plus GNSS median speed when present. LightGBM or sklearn `HistGradientBoostingClassifier`. Report macro F1. This sets the bar the CNN must beat.
 
 ### 5.2 Production: 1D-CNN (`ml/train_cnn.py`, PyTorch)
-```
-Input  [B, 8, 125]
-Conv1d(8→32, k=5) → BN → ReLU → MaxPool(2)
-Conv1d(32→64, k=5) → BN → ReLU → MaxPool(2)
-Conv1d(64→64, k=3) → BN → ReLU
-GlobalAvgPool → Dropout(0.3) → Linear(64→3)
+```mermaid
+flowchart TD
+    IN["Input [B, 8, 125]"] --> C1["Conv1d 8 to 32, k=5, BN, ReLU, MaxPool(2)"]
+    C1 --> C2["Conv1d 32 to 64, k=5, BN, ReLU, MaxPool(2)"]
+    C2 --> C3["Conv1d 64 to 64, k=3, BN, ReLU"]
+    C3 --> GAP["GlobalAvgPool"] --> DO["Dropout(0.3)"] --> FC["Linear 64 to 3: VEHICLE, WALKING, STATIONARY"]
 ```
 - Per-channel standardisation; save the means and stds into `ml/export/norm.json` (the app applies the same).
 - **Augmentation:** a random 3D rotation applied to the (ax, ay, az) and (gx, gy, gz) triplets together (makes it orientation-invariant); Gaussian jitter σ = 0.05; magnitude scaling 0.9–1.1; time shift.
@@ -89,7 +89,26 @@ GlobalAvgPool → Dropout(0.3) → Linear(64→3)
 - Output: `activity_v{N}.tflite`, `norm.json`, `labels.json` → `ml/export/`. `--install` copies them to `rider/src/main/assets/models/` and refuses a model trained on synthetic data unless `--allow-synthetic`. This model is small (< 200 KB; the current int8 export is 40 KB), is committed to git and ships inside the APK. So far only a synthetic-trained model exists, so none is committed and the app runs its heuristic classifier.
 
 ### 5.4 Pipeline (`ml/pipeline.py`)
-One command: `synth` (only with `--synthetic`) → `prepare` → coverage check → `baseline` → `train` → `export` → `evaluate` → gates. A stage is skipped when the hash of its inputs, code and config section is unchanged. It exits non-zero when a stage fails, a class has too few windows in a split, or (on real data only) a §3 coverage target is short, the shipped model's test macro F1 is below 0.85, or the shipped model scores below the GBT. `--coverage` stops after the coverage check (the daily check).
+One command: `synth` (only with `--synthetic`) → `prepare` → coverage check → `baseline` → `train` → `export` → `evaluate` → gates (→ `install` with `--install`).
+
+```mermaid
+flowchart TD
+    RAW[("data/raw: logger CSVs")] --> PREP
+    SYN["synth.py (only with --synthetic)"] --> SRAW[("data/synthetic")] --> PREP["prepare.py: resample 25 Hz, windows, split by session"]
+    PREP --> COV{"coverage check against the section 3 targets"}
+    COV -- "too few windows in a split, or a target short (real data)" --> FAIL
+    COV -- "passed, with --coverage" --> STOP["stop (daily check)"]
+    COV -- passed --> BASE["baseline.py: GBT on handcrafted features"]
+    BASE --> TRAIN["train_cnn.py: 1D-CNN, runs/run-id"]
+    TRAIN --> EXPORT["export.py: float32 and int8 LiteRT, pick int8 if within 0.02"]
+    EXPORT --> EVAL["evaluate.py: held-out person, LOPO, end to end, REPORT.md"]
+    EVAL --> GATES{"shipped macro F1 at least 0.85 and at least the GBT?"}
+    GATES -- "no, real data" --> FAIL["exit non-zero"]
+    GATES -- "yes, or synthetic (warn only)" --> OK["done"]
+    OK -- "--install" --> INST["export.py --install: copy into rider assets (refuses synthetic unless --allow-synthetic)"]
+```
+
+A stage is skipped when the hash of its inputs, code and config section is unchanged. It exits non-zero when a stage fails, a class has too few windows in a split, or (on real data only) a §3 coverage target is short, the shipped model's test macro F1 is below 0.85, or the shipped model scores below the GBT. `--coverage` stops after the coverage check (the daily check).
 
 ## 6. Evaluation (`ml/evaluate.py`) → `ml/REPORT.md`
 - Macro F1, per-class precision and recall, a confusion matrix (PNG in `ml/figures/`), for the GBT, the float CNN and the shipped LiteRT model, on the held-out person.
