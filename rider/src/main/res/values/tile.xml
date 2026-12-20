@@ -1,0 +1,8 @@
+<resources>
+    <string name="tile_label">Shift</string>
+    <string name="tile_on">On shift</string>
+    <string name="tile_off">Off shift</string>
+    <string name="tile_add">Add Shift tile to Quick Settings</string>
+    <string name="tile_add_note">Start or end a shift from the Quick Settings panel without opening the app.</string>
+    <string name="tile_added">The Shift tile is in Quick Settings.</string>
+</resources>

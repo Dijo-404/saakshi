@@ -16,7 +16,8 @@ One app (`in.saakshi.rider`) with three roles (`architecture.md` D39). Rider per
 | `RECORD_AUDIO` | Voice questions | First tap on the mic | |
 | `WAKE_LOCK` | `PARTIAL_WAKE_LOCK` during a shift or logger session | Normal (manifest only) | |
 | `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` | The direct "Let app always run in background?" request | Keep Saakshi running → Turn off battery optimisation | Falls back to the battery-optimisation list if the request can't open |
-| `ACCESS_BACKGROUND_LOCATION` | **Not requested** | — | Not needed: the service starts while the app is visible |
+| `BIND_QUICK_SETTINGS_TILE` (on the `shift.Tile` service) | Quick Settings **Shift** tile starts or ends a shift (D52) | Added by the rider: Settings → **Add Shift tile to Quick Settings** (Android 13+), or by editing the Quick Settings panel | Not a runtime permission; it only lets the system bind the tile. Taps open the transparent `shift.Trampoline` activity, so the service still starts while the app is visible |
+| `ACCESS_BACKGROUND_LOCATION` | **Not requested** | — | Not needed: the service starts while the app is visible (also from the Shift tile, via its trampoline activity) |
 | `ACTIVITY_RECOGNITION` | **Not requested** | — | We use raw accelerometer and gyroscope, which need no permission |
 | `INTERNET` | **`demo` and `prod`: not requested** | — | Models are loaded from a folder the user picks. Only `src/dev/AndroidManifest.xml` adds INTERNET, for model download. `demo`/`prod` remove `INTERNET` and `ACCESS_NETWORK_STATE` merged in by libraries (`tools:node="remove"`) |
 
@@ -51,6 +52,23 @@ One app (`in.saakshi.rider`) with three roles (`architecture.md` D39). Rider per
     android:name=".shift.ShiftService"
     android:exported="false"
     android:foregroundServiceType="location"/>
+
+<!-- Quick Settings shift tile (D52); taps go through the no-history Trampoline activity -->
+<service
+    android:name=".shift.Tile"
+    android:exported="true"
+    android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+    <intent-filter>
+        <action android:name="android.service.quicksettings.action.QS_TILE"/>
+    </intent-filter>
+</service>
+<activity
+    android:name=".shift.Trampoline"
+    android:exported="false"
+    android:noHistory="true"
+    android:excludeFromRecents="true"
+    android:taskAffinity=""
+    android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
 
 <service
     android:name=".earnings.PayoutListener"

@@ -258,7 +258,7 @@ private fun motionLabel(m: Motion) = when (m) {
 private fun granted(context: Context, permission: String) =
     ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
 
-private fun located(context: Context) =
+internal fun located(context: Context) =
     granted(context, Manifest.permission.ACCESS_FINE_LOCATION) || granted(context, Manifest.permission.ACCESS_COARSE_LOCATION)
 
 private fun needsNotify(context: Context) =
