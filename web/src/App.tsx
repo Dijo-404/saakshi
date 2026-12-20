@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { booted, mark } from './boot.ts'
+import Catch from './components/Catch.tsx'
 import Demo from './components/Demo.tsx'
 import Proof, { Badge } from './components/Proof.tsx'
 import Readout from './components/Readout.tsx'
@@ -31,10 +32,14 @@ const cardReady = () => mark('card')
 
 function PassportFigure() {
   const [qr, setQr] = useState('')
-  const [gl] = useState(webgl)
+  // Falls back to the flat card without WebGL, or when the QR text or the 3D chunk fails to load.
+  const [gl, setGl] = useState(webgl)
   useEffect(() => {
     if (!gl) return mark('card', 'flat')
-    fetch('/vectors/demo.qr.txt').then((r) => r.text()).then((t) => setQr(t.trim()))
+    fetch('/vectors/demo.qr.txt')
+      .then((r) => (r.ok ? r.text() : Promise.reject(r.status)))
+      .then((t) => setQr(t.trim()))
+      .catch(() => setGl(false))
   }, [gl])
   const flat = (
     <div className="flat-card" role="img" aria-label="An Income Passport card with a DEMO mark">
@@ -50,9 +55,11 @@ function PassportFigure() {
         {gl ? (
           <div className="scene" role="img" aria-label="A slowly turning Income Passport card with a QR code and a DEMO mark">
             {qr ? (
-              <Suspense fallback={<Skel art="card" label="Loading the passport card" />}>
-                <PassportScene qrText={qr} onReady={cardReady} />
-              </Suspense>
+              <Catch fallback={null} onError={() => setGl(false)}>
+                <Suspense fallback={<Skel art="card" label="Loading the passport card" />}>
+                  <PassportScene qrText={qr} onReady={cardReady} />
+                </Suspense>
+              </Catch>
             ) : (
               <Skel art="card" label="Loading the passport card" />
             )}

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import type { Progress } from '../mock/MockApp.tsx'
+import Catch from './Catch.tsx'
 import Skel from './Skel.tsx'
 
 // The mock app (screens, strings, QR) loads only when the demo comes near, so first paint stays small.
@@ -57,7 +58,7 @@ export default function Demo() {
   useEffect(() => {
     const el = frame.current!
     // Load the app ahead of time; open the phone once most of it is on screen.
-    const pre = new IntersectionObserver(([e]) => e.isIntersecting && (setNear(true), load(), pre.disconnect()), { rootMargin: '800px 0px' })
+    const pre = new IntersectionObserver(([e]) => e.isIntersecting && (setNear(true), load().catch(() => {}), pre.disconnect()), { rootMargin: '800px 0px' })
     const io = new IntersectionObserver(([e]) => e.isIntersecting && (setOpen(true), io.disconnect()), { threshold: 0.35 })
     pre.observe(el)
     io.observe(el)
@@ -98,9 +99,11 @@ export default function Demo() {
       <div ref={frame} className={`device${open ? ' open' : ''}`}>
         <div className="device-screen" role="region" aria-label="Saakshi app in mock mode">
           {near ? (
-            <Suspense fallback={<Skel art="phone" label="Loading the Saakshi app" />}>
-              <MockApp key={run} onProgress={onProgress} />
-            </Suspense>
+            <Catch fallback={<p className="load-fail">The app did not load. Reload the page to try again.</p>}>
+              <Suspense fallback={<Skel art="phone" label="Loading the Saakshi app" />}>
+                <MockApp key={run} onProgress={onProgress} />
+              </Suspense>
+            </Catch>
           ) : (
             <Skel art="phone" label="The Saakshi app loads as you scroll near it" />
           )}
