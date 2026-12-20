@@ -74,16 +74,16 @@
 
 ## 4. Success metrics (measured and reported in README and deck)
 
-Status as of 19 Dec. Numbers are from the Moto g32 (README "Proof"); the iQOO numbers are still open. The last column, added 20 Dec, is from an emulator (x86_64, android-36) or this Linux host (Intel Core Ultra 9 185H) because no phone was free; those are not phone numbers.
+Status as of 20 Dec. Numbers are from the Moto g32 (README "Proof", ml/REPORT.md); the iQOO numbers are still open. The last column, added 20 Dec, is from an emulator (x86_64, android-36) or this Linux host (Intel Core Ultra 9 185H) because no phone was free; those are not phone numbers.
 
 | Metric | Target | Status | Emulator / host (not a phone) |
 |---|---|---|---|
 | Activity model macro F1 (held-out sessions) | ≥ 0.85 | Not measured: the only model so far is trained on synthetic data | Host, **SYNTHETIC** data only: GBT 1.000, float CNN 1.000, int8 1.000 (`ml/REPORT.md`). Real data: not measured (no real sessions logged yet) |
-| Activity model latency per window (int8) | < 10 ms | Synthetic-trained int8 model (40 KB): CPU < 1 ms; GPU median 8 ms, p95 12 ms (67 windows) | Emulator, same synthetic int8 model: CPU < 1 ms (35 windows); GPU not available on the emulator |
+| Activity model latency per window (int8) | < 10 ms | Synthetic-trained int8 model (40 KB), 20 Dec, 289 windows: CPU median 0.44 ms, p95 0.74 ms; GPU median 2.6 ms, p95 12.7 ms (18 Dec: CPU < 1 ms; GPU median 8 ms over 67 windows). Shipped heuristic: median 14 µs | Emulator, same synthetic int8 model: CPU < 1 ms (35 windows); GPU not available on the emulator |
 | Notification parse accuracy (sample set) | ≥ 95% | Regex path ≥ 29/30 in a JVM unit test; on-device LLM path not measured | Emulator, Parser eval: regex 29/30; LLM path 17/30 with Qwen2.5-1.5B-Instruct q8 (stand-in for Gemma); regex + LLM 29/30 (recomputed from the emulator run with the merge rule; 26/30 before it) |
-| LLM decode speed (phone used) | report the measured number | Not measured: no LLM model on a test phone yet | Host, same model, LiteRT-LM 0.20.1 benchmark, CPU 4 threads: decode 23.7 tokens/s, prefill 207 tokens/s. Emulator CPU: median 11.7 s per notification |
-| Passport generation time | < 2 s | 156 ms | Emulator: median 12 ms of 5, range 10–16 ms (software Keystore) |
-| Verification time | < 1 s | 25–54 ms | Not measured |
+| LLM decode speed (phone used) | report the measured number | Not measured: on 20 Dec the Qwen2.5-1.5B q8 stand-in (1.6 GB) was killed by the low-memory killer while loading on the Moto g32, on GPU and CPU. Gemma 3 1B int4 (0.6 GB) still to try | Host, same model, LiteRT-LM 0.20.1 benchmark, CPU 4 threads: decode 23.7 tokens/s, prefill 207 tokens/s. Emulator CPU: median 11.7 s per notification |
+| Passport generation time | < 2 s | 20 Dec: median 286 ms of 5 (283–345 ms), TEE key; 18 Dec: 156 ms | Emulator: median 12 ms of 5, range 10–16 ms (software Keystore) |
+| Verification time | < 1 s | 20 Dec: 52 ms for a full `.saakshi` (1 run); 18 Dec: 25–54 ms | Not measured |
 | Spoof attempts blocked in testing | 100% of mock-location runs | 1 of 1 run blocked: Moto g32, 18 Dec, in-app Fake location with phone location on (MOCK_LOCATION_RECENT). With phone location off no GPS reaches the app, so nothing can be checked (F18 warns) | Not measured |
 | Battery drain during a logged shift | ≤ 3% per hour (measured over ≥ 1 h) | ≈ 1.4 %/h for Saakshi alone (≈ 55 mAh/h of a 3901 mAh battery, GPS 93 % of it): an Android batterystats estimate over 20 min, screen excluded, indoors with no GPS fix. A measured ≥ 1 h drain is still open | Not measurable on an emulator |
 
