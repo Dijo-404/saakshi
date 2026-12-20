@@ -69,7 +69,7 @@ const MESSAGES: Record<Reason, string> = {
   TAMPERED: 'The signature does not match: the passport was changed or signed with another key.',
   SUBJECT: 'The passport subject does not match its key.',
   FUTURE: 'The passport says it was issued after today.',
-  NOT_ATTESTED: 'Signature OK, but this key has not been proven by a full passport file.',
+  NOT_ATTESTED: 'Signature OK, but the key is not verified: no attested key the browser can trust. Check the full .saakshi file in the Saakshi app.',
   CHAIN_NOT_CHECKED: 'Signature OK. Hardware-key attestation is checked in the Saakshi app, not in the browser.',
 };
 
