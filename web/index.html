@@ -12,8 +12,41 @@
     <meta property="og:description" content="A worker-owned Income Passport for gig workers, signed on the phone and verified by QR, offline." />
     <meta property="og:image" content="/og.png" />
     <meta name="twitter:card" content="summary_large_image" />
+    <style>
+      /* First-visit boot screen; src/boot.ts flips each line as its real step finishes. Inline so it paints before the bundle. */
+      #boot { position: fixed; inset: 0; z-index: 50; background: #fafafa; color: #414141; font: 400 16px/24px ui-monospace, 'SF Mono', Menlo, Consolas, 'JetBrains Mono', monospace; padding: 24px; transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+      #boot[hidden] { display: none; }
+      #boot.out { opacity: 0; transform: translateY(-8px); pointer-events: none; }
+      #boot p { margin: 0; white-space: pre; animation: boot-in 0.15s cubic-bezier(0.4, 0, 0.2, 1) both; }
+      #boot p:nth-child(2) { animation-delay: 50ms; } #boot p:nth-child(3) { animation-delay: 100ms; } #boot p:nth-child(4) { animation-delay: 150ms; } #boot p:nth-child(5) { animation-delay: 200ms; }
+      #boot b { color: #000; font-weight: 700; }
+      #boot i { font-style: normal; color: #737373; }
+      #boot i.ok { color: #13862e; font-weight: 600; }
+      #boot .cur { display: inline-block; width: 1ch; height: 18px; vertical-align: -3px; margin-left: 1ch; background: #000; animation: boot-blink 1s steps(1) infinite; }
+      @keyframes boot-in { from { opacity: 0; transform: translateY(4px); } }
+      @keyframes boot-blink { 50% { opacity: 0; } }
+    </style>
   </head>
   <body>
+    <div id="boot" aria-hidden="true" hidden>
+      <p><b>saakshi v0.4.0</b> · text-mode site</p>
+      <p data-s="fonts">fonts ........... <i>wait</i></p>
+      <p data-s="page">page ............ <i>wait</i></p>
+      <p data-s="card">passport card ... <i>wait</i></p>
+      <p>[<span class="fill">..........</span>] <i class="pct">loading</i><span class="cur"></span></p>
+    </div>
+    <script>
+      // Shown once per tab session, never under reduced motion; removed after 8 s if the bundle never arrives.
+      try {
+        var boot = document.getElementById('boot')
+        if (sessionStorage.getItem('saakshi-boot') || matchMedia('(prefers-reduced-motion: reduce)').matches) boot.remove()
+        else {
+          sessionStorage.setItem('saakshi-boot', '1')
+          boot.hidden = false
+          setTimeout(function () { boot.remove() }, 8000)
+        }
+      } catch (e) {}
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
