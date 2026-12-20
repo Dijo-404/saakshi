@@ -68,7 +68,7 @@ function PassportFigure() {
           flat
         )}
       </div>
-      <figcaption className="fig-cap">FIG. 01 · An Income Passport card. The QR holds a sample passport, marked DEMO.</figcaption>
+      <figcaption className="fig-cap">FIG. 01 · An Income Passport card.{gl ? ' The QR holds a sample passport, marked DEMO.' : ' Sample data, marked DEMO.'}</figcaption>
     </figure>
   )
 }
