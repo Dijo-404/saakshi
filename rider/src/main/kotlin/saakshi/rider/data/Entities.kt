@@ -56,6 +56,18 @@ data class IntegrityRow(
     @ColumnInfo(defaultValue = "") val origin: String = "",
 )
 
+// A bank credit from a shared or pasted SMS (BankSms): parsed fields only, never the text. Not in backups: the
+// rider can share the SMS again. demo: fed by the Payout Sim.
+@Entity(tableName = "bank", indices = [Index(value = ["refHash"], unique = true)])
+data class BankRow(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val time: Long,
+    val amountPaise: Long,
+    val account: String,
+    val refHash: String,
+    val demo: Boolean = false,
+)
+
 @Entity(tableName = "passports")
 data class PassportRow(
     @PrimaryKey val id: String,

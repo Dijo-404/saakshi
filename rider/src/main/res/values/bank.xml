@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bank_matched">Bank-matched</string>
+    <string name="bank_title">Bank SMS cross-check</string>
+    <string name="bank_why">Paste or share a bank credit SMS. Saakshi keeps only the amount, date and last account digits, and matches it to a confirmed payout. No SMS permission is used.</string>
+    <string name="bank_hint">Bank SMS text</string>
+    <string name="bank_check">Check SMS</string>
+    <string name="bank_saved">Bank credit recorded</string>
+    <string name="bank_duplicate">This bank credit was already recorded</string>
+    <string name="bank_not_credit">Not a bank credit SMS. Debits, OTPs and offers are ignored.</string>
+    <plurals name="bank_count">
+        <item quantity="one">%1$d of %2$d confirmed payout matched to a bank SMS</item>
+        <item quantity="other">%1$d of %2$d confirmed payouts matched to a bank SMS</item>
+    </plurals>
+    <string name="sim_send_bank">Send sample bank SMS</string>
+    <string name="sim_bank_why">Records a fictional bank credit of ₹1,240.50 dated today (DEMO), so a confirmed n01 payout shows Bank-matched.</string>
+</resources>

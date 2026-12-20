@@ -37,9 +37,19 @@ val MIGRATE_4_5 = object : Migration(4, 5) {
     override fun migrate(db: SupportSQLiteDatabase) = ORIGIN_SQL.forEach(db::execSQL)
 }
 
+val BANK_SQL = listOf(
+    "CREATE TABLE IF NOT EXISTS `bank` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `time` INTEGER NOT NULL, " +
+        "`amountPaise` INTEGER NOT NULL, `account` TEXT NOT NULL, `refHash` TEXT NOT NULL, `demo` INTEGER NOT NULL)",
+    "CREATE UNIQUE INDEX IF NOT EXISTS `index_bank_refHash` ON `bank` (`refHash`)",
+)
+
+val MIGRATE_5_6 = object : Migration(5, 6) {
+    override fun migrate(db: SupportSQLiteDatabase) = BANK_SQL.forEach(db::execSQL)
+}
+
 @Database(
-    entities = [SegmentRow::class, PayoutRow::class, IntegrityRow::class, PassportRow::class, ConsentRow::class, CheckRow::class],
-    version = 5,
+    entities = [SegmentRow::class, PayoutRow::class, IntegrityRow::class, PassportRow::class, ConsentRow::class, CheckRow::class, BankRow::class],
+    version = 6,
     exportSchema = false,
 )
 abstract class Db : RoomDatabase() {
@@ -52,7 +62,7 @@ abstract class Db : RoomDatabase() {
             System.loadLibrary("sqlcipher")
             return Room.databaseBuilder(context, Db::class.java, NAME)
                 .openHelperFactory(SupportOpenHelperFactory(key))
-                .addMigrations(MIGRATE_1_2, MIGRATE_2_3, MIGRATE_3_4, MIGRATE_4_5)
+                .addMigrations(MIGRATE_1_2, MIGRATE_2_3, MIGRATE_3_4, MIGRATE_4_5, MIGRATE_5_6)
                 .build()
         }
     }
