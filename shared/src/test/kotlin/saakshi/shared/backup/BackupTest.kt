@@ -132,6 +132,19 @@ class BackupTest {
     }
 
     @Test
+    fun demoMarkedEvenWithoutDemoColumn() {
+        val bare = mapOf(
+            "segments" to listOf(row("start" to 1, "end" to 2, "kind" to "RIDING")),
+            "payouts" to listOf(row("time" to 5, "amountPaise" to 100, "kind" to "PAYOUT", "sourcePkg" to "x", "dedupe" to "d")),
+            "integrity" to listOf(row("time" to 7, "type" to "MOCK_FIX")),
+        )
+        val opened = Backup.open(Backup.seal(bare, now, SoftSigner(Fixtures.keyA), pass), pass, verifier, now, allowSoftware = true)
+        listOf("segments", "payouts", "integrity").forEach { t ->
+            assertTrue(opened.tables.getValue(t).single().getValue("demo").jsonPrimitive.boolean)
+        }
+    }
+
+    @Test
     fun editedPlaintextRefusedEvenInTools() {
         val file = Backup.seal(tables, now, SoftSigner(Fixtures.keyA), pass)
         val plain = Backup.decrypt(file, pass).decodeToString().replace("124050", "924050")

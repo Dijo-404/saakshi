@@ -3,13 +3,13 @@
     <string name="backup_note">உங்கள் ஷிஃப்ட்கள், வருமானம், நம்பகத்தன்மை நிகழ்வுகள் ஆகியவற்றின் நகலை நீங்கள் தேர்ந்தெடுக்கும் கோப்பில், கடவுச்சொற்றொடரால் பூட்டி வைத்திருங்கள். இந்த போனை இழந்தால், புதிய போனில் மீட்டெடுக்கலாம்.</string>
     <string name="backup_save">பதிவுகளைக் காப்புப்பிரதி எடு</string>
     <string name="backup_restore">பதிவுகளை மீட்டெடு</string>
-    <string name="backup_busy">மீட்டெடுக்கும் முன் ஷிஃப்ட், ரீப்ளே அல்லது லாகரை நிறுத்துங்கள்.</string>
+    <string name="backup_busy">காப்புப்பிரதி எடுக்கும் அல்லது மீட்டெடுக்கும் முன் ஷிஃப்ட், ரீப்ளே அல்லது லாகரை நிறுத்துங்கள்.</string>
     <string name="backup_warning">இந்தக் கடவுச்சொற்றொடரை சாக்ஷியால் மீட்க முடியாது. மறந்துவிட்டால், காப்புப்பிரதியைத் திறக்க முடியாது.</string>
     <string name="backup_passphrase">கடவுச்சொற்றொடர் (குறைந்தது 8 எழுத்துகள்)</string>
     <string name="backup_again">கடவுச்சொற்றொடரை மீண்டும் உள்ளிடுக</string>
     <string name="backup_short">குறைந்தது 8 எழுத்துகளைப் பயன்படுத்துங்கள்.</string>
     <string name="backup_mismatch">இரண்டு கடவுச்சொற்றொடர்களும் வேறுபடுகின்றன.</string>
-    <string name="backup_choose">சேமிக்கும் இடத்தைத் தேர்ந்தெடு</string>
+    <string name="backup_save_go">காப்புப்பிரதியைச் சேமி</string>
     <string name="backup_restore_go">மீட்டெடு</string>
     <string name="backup_saved">காப்புப்பிரதி சேமிக்கப்பட்டது. பதிவுகள்: %1$d.</string>
     <string name="backup_restored">சேர்க்கப்பட்டவை — காலவரிசைப் பகுதிகள்: %1$d, பணம்பெறல்கள்: %2$d, நம்பகத்தன்மை நிகழ்வுகள்: %3$d. இந்த போனில் ஏற்கனவே உள்ள பதிவுகள் தவிர்க்கப்பட்டன.</string>

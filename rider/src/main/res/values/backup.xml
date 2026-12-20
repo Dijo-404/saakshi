@@ -3,13 +3,13 @@
     <string name="backup_note">Keep a copy of your shifts, earnings and integrity events in a file you choose, locked with a passphrase. If you lose this phone, restore it on the new one.</string>
     <string name="backup_save">Back up records</string>
     <string name="backup_restore">Restore records</string>
-    <string name="backup_busy">Stop the shift, replay or logger before restoring.</string>
+    <string name="backup_busy">Stop the shift, replay or logger before backing up or restoring.</string>
     <string name="backup_warning">Saakshi cannot recover this passphrase. If you forget it, the backup cannot be opened.</string>
     <string name="backup_passphrase">Passphrase (at least 8 characters)</string>
     <string name="backup_again">Passphrase again</string>
     <string name="backup_short">Use at least 8 characters.</string>
     <string name="backup_mismatch">The two passphrases differ.</string>
-    <string name="backup_choose">Choose where to save</string>
+    <string name="backup_save_go">Save backup</string>
     <string name="backup_restore_go">Restore</string>
     <string name="backup_saved">Backup saved. Records: %1$d.</string>
     <string name="backup_restored">Added timeline segments: %1$d, payouts: %2$d, integrity events: %3$d. Records already on this phone were skipped.</string>

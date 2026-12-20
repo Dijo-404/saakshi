@@ -42,6 +42,9 @@ object Backup {
     const val MIN_PASSPHRASE = 8
     val TABLES = listOf("segments", "payouts", "integrity", "consents")
 
+    // Tables whose rows carry a demo flag (rule 5); consents have none.
+    private val DEMO_TABLES = setOf("segments", "payouts", "integrity")
+
     private val MAGIC = "SAAKSHIBAK".toByteArray()
     private const val MAX_ITERATIONS = 5_000_000
     private const val SALT = 16
@@ -74,7 +77,7 @@ object Backup {
         val demo = reason != null
         val tables = runCatching {
             val all = p["tables"] as JsonObject
-            TABLES.associateWith { t -> (all[t] as? JsonArray).orEmpty().map { row -> (row as JsonObject).let { if (demo) marked(it) else it } } }
+            TABLES.associateWith { t -> (all[t] as? JsonArray).orEmpty().map { row -> (row as JsonObject).let { if (demo && t in DEMO_TABLES) marked(it) else it } } }
         }.getOrElse { throw Refused(Problem.UNREADABLE) }
         val createdAt = (p["createdAt"] as? JsonPrimitive)?.longOrNull ?: throw Refused(Problem.UNREADABLE)
         return Opened(tables, createdAt, demo)
@@ -112,7 +115,8 @@ object Backup {
         }
     }
 
-    private fun marked(row: JsonObject) = if ("demo" in row) JsonObject(row + ("demo" to JsonPrimitive(true))) else row
+    // Set even when the column is missing: an absent flag would decode as real data.
+    private fun marked(row: JsonObject) = JsonObject(row + ("demo" to JsonPrimitive(true)))
 
     private fun cipher(mode: Int, passphrase: CharArray, salt: ByteArray, iterations: Int, iv: ByteArray, aad: ByteArray): Cipher {
         val spec = PBEKeySpec(passphrase, salt, iterations, 256)

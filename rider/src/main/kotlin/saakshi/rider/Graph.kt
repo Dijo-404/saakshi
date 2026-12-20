@@ -1,6 +1,7 @@
 package saakshi.rider
 
 import android.content.Context
+import saakshi.rider.backup.Vault
 import saakshi.rider.data.Db
 import saakshi.rider.data.DbKey
 import saakshi.rider.data.Store
@@ -24,4 +25,5 @@ class Graph(val app: Context) {
     val classifier: Classifier
         @Synchronized get() = Telemetry.forceCpu.value.let { cpu -> loaded.getOrPut(cpu) { Classifiers.load(app, cpu) } }
     val replay: Replay by lazy { Replay(this) }
+    val vault: Vault by lazy { Vault(this) }
 }
