@@ -8,7 +8,10 @@
     <string name="bank_saved">Bank credit recorded</string>
     <string name="bank_duplicate">This bank credit was already recorded</string>
     <string name="bank_not_credit">Not a bank credit SMS. Debits, OTPs and offers are ignored.</string>
-    <string name="bank_count">%1$d of %2$d confirmed payouts matched to a bank SMS</string>
+    <plurals name="bank_count">
+        <item quantity="one">%1$d of %2$d confirmed payout matched to a bank SMS</item>
+        <item quantity="other">%1$d of %2$d confirmed payouts matched to a bank SMS</item>
+    </plurals>
     <string name="sim_send_bank">Send sample bank SMS</string>
     <string name="sim_bank_why">Records a fictional bank credit of ₹1,240.50 dated today (DEMO), so a confirmed n01 payout shows Bank-matched.</string>
 </resources>

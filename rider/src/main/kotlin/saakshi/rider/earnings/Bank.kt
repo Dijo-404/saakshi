@@ -1,11 +1,11 @@
 package saakshi.rider.earnings
 
-import androidx.annotation.StringRes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.Dispatchers
@@ -25,8 +25,7 @@ import saakshi.shared.model.PayoutKind
 import saakshi.shared.time.Ist
 import java.time.format.DateTimeFormatter
 
-/** Parses [text] and stores only the parsed fields; the SMS text itself is dropped here. Returns the toast text. */
-@StringRes
+/** Parses [text] and stores only the parsed fields; the SMS text itself is dropped here. Returns the toast's string id. */
 suspend fun saveBankSms(graph: Graph, text: String, demo: Boolean = false): Int {
     val c = BankSms.parse(text, System.currentTimeMillis()) ?: return R.string.bank_not_credit
     val row = BankRow(time = c.time, amountPaise = c.amountPaise, account = c.account, refHash = c.refHash, demo = demo)
@@ -54,7 +53,7 @@ fun BankCount(graph: Graph) {
         }.flowOn(Dispatchers.IO)
     }.collectAsStateWithLifecycle(0 to 0)
     val (matched, confirmed) = counts
-    if (confirmed > 0) Text(stringResource(R.string.bank_count, matched, confirmed), style = MaterialTheme.typography.bodySmall)
+    if (confirmed > 0) Text(pluralStringResource(R.plurals.bank_count, confirmed, matched, confirmed), style = MaterialTheme.typography.bodySmall)
 }
 
 // Fictional bank and ref; dated today so it lands in the window of the Payout Sim's n01 (₹1,240.50).

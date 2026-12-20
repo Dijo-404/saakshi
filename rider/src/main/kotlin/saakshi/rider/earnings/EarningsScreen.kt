@@ -40,6 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -159,7 +160,7 @@ fun EarningsScreen(graph: Graph) {
         }
         if (ledger.isEmpty()) item { Text(stringResource(R.string.earnings_ledger_empty)) } else item { Chart(chart) }
         if (confirmed > 0) {
-            item { Text(stringResource(R.string.bank_count, matched.size, confirmed), style = MaterialTheme.typography.bodySmall) }
+            item { Text(pluralStringResource(R.plurals.bank_count, confirmed, matched.size, confirmed), style = MaterialTheme.typography.bodySmall) }
         }
         ledger.forEach { week ->
             item(key = "week-${week.monday}") {

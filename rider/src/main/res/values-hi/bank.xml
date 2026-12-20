@@ -8,7 +8,10 @@
     <string name="bank_saved">बैंक क्रेडिट दर्ज हुआ</string>
     <string name="bank_duplicate">यह बैंक क्रेडिट पहले ही दर्ज है</string>
     <string name="bank_not_credit">यह बैंक क्रेडिट SMS नहीं है। डेबिट, OTP और ऑफ़र अनदेखे किए जाते हैं।</string>
-    <string name="bank_count">पुष्टि किए %2$d भुगतानों में से %1$d बैंक SMS से मिले</string>
+    <plurals name="bank_count">
+        <item quantity="one">पुष्टि किए %2$d भुगतानों में से %1$d बैंक SMS से मिले</item>
+        <item quantity="other">पुष्टि किए %2$d भुगतानों में से %1$d बैंक SMS से मिले</item>
+    </plurals>
     <string name="sim_send_bank">नमूना बैंक SMS भेजें</string>
     <string name="sim_bank_why">आज की तारीख़ का ₹1,240.50 का काल्पनिक बैंक क्रेडिट दर्ज करता है (DEMO), ताकि पुष्टि किया n01 भुगतान बैंक से मिला दिखे।</string>
 </resources>
