@@ -17,7 +17,7 @@ The profile is a local setting (`Prefs.work`, enum `shared/model/Work.kt`). It i
 
 - **MOTION**: as before. Accelerometer and gyroscope batches, duty-cycled GPS, the activity classifier, `RIDING` / `DROP_OFF` / `WAITING` segments, integrity checks (mock location, teleport, motion mismatch).
 - **VISITS**: the same pipeline and the same segment kinds, so the classifier contract is unchanged. `WAITING` already counts as work time in `ScoringEngine` (`docs/scoring.md`); the Shift timeline labels it **"At a job"**, because standing still at a customer's home is the job. The worker starts a shift when leaving for the first job and stops it after the last.
-- **PAYOUT_ONLY**: no GPS at all (`ShiftService` never requests location, the "GPS off" warning is hidden). Income comes from payout notifications. A shift is optional and started by hand; while it runs it uses only the motion sensors.
+- **PAYOUT_ONLY**: no GPS at all (`ShiftService` never requests location, the "GPS off" warning is hidden). Income comes from payout notifications. A shift is optional and started by hand; while it runs it uses only the motion sensors. Picking this profile mid-shift drops GPS at the next motion change. Android still asks for the location permission before a shift starts, because `ShiftService` is a location-type foreground service; no fixes are requested.
 
 ## Payout notifications
 
