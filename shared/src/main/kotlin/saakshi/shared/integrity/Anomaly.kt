@@ -20,8 +20,9 @@ object Anomalies {
     const val JUMP_FACTOR = 3L
     const val MIN_PRIOR_WEEKS = 3
 
-    fun check(payouts: List<Payout>, segments: List<Segment>, weeks: List<Week>): List<Anomaly> =
-        backdated(payouts) + withoutShift(payouts, segments) + jumps(weeks)
+    /** [payoutOnly]: the worker's capture mode records no shifts (online work), so PAYOUT_WITHOUT_SHIFT is skipped. */
+    fun check(payouts: List<Payout>, segments: List<Segment>, weeks: List<Week>, payoutOnly: Boolean = false): List<Anomaly> =
+        backdated(payouts) + (if (payoutOnly) emptyList() else withoutShift(payouts, segments)) + jumps(weeks)
 
     /**
      * No capture time is stored per payout, so insertion order (id) gives a lower bound: a payout added after one

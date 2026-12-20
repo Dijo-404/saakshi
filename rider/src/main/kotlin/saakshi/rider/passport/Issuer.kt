@@ -11,6 +11,7 @@ import saakshi.shared.coach.Coach
 import saakshi.shared.coach.Tip
 import saakshi.shared.integrity.Anomalies
 import saakshi.shared.integrity.Anomaly
+import saakshi.shared.model.CaptureMode
 import saakshi.shared.passport.AppInfo
 import saakshi.shared.passport.Codec
 import saakshi.shared.passport.Crypto
@@ -74,7 +75,7 @@ class Issuer(private val graph: Graph) {
         Coaching(
             Coach.tips(score, Gate.check(score, inputs.integrity, inputs.pending, now), inputs.integrity, inputs.pending.size, now),
             score.demo,
-            Anomalies.check(inputs.payouts, inputs.segments, score.weeks),
+            Anomalies.check(inputs.payouts, inputs.segments, score.weeks, graph.prefs.work.mode == CaptureMode.PAYOUT_ONLY),
         )
     }
 }

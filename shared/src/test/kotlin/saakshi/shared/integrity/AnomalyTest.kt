@@ -54,6 +54,13 @@ class AnomalyTest {
     }
 
     @Test
+    fun payoutOnlyWorkSkipsNoShiftFlag() {
+        val t0 = 1_800_000_000_000L
+        assertEquals(1, Anomalies.check(listOf(pay(1, t0)), emptyList(), emptyList()).count { it.type == AnomalyType.PAYOUT_WITHOUT_SHIFT })
+        assertEquals(0, Anomalies.check(listOf(pay(1, t0)), emptyList(), emptyList(), payoutOnly = true).count { it.type == AnomalyType.PAYOUT_WITHOUT_SHIFT })
+    }
+
+    @Test
     fun withoutShiftWindowBoundaries() {
         // Shift ended exactly SHIFT_WINDOW_MS before the payout: still witnessed.
         assertEquals(emptyList<Anomaly>(), Anomalies.withoutShift(listOf(pay(1, t0)), listOf(seg(7, t0 - 13 * hour, t0 - SHIFT_WINDOW_MS))))
