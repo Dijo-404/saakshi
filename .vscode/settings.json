@@ -5,6 +5,7 @@
         "**/.kotlin": true,
         "**/build": true,
         "**/.pytest_cache": true,
+        "**/.ruff_cache": true,
         "**/__pycache__": true,
         "local.properties": true
     }
