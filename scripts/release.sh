@@ -29,8 +29,11 @@ digest() {
 rider=$(apk rider/build/outputs/apk/demo/release)
 echo "signed $(digest "$rider")  $rider"
 
-rm -rf dist && mkdir dist
+# Replace only the release files: dist/ can hold other work (it once wiped submission recordings).
+mkdir -p dist
+rm -f dist/saakshi-round2.apk dist/demo-ride.csv dist/models-README.txt dist/SHA256SUMS
 cp "$rider" dist/saakshi-round2.apk
 cp ml/data/sample/demo-ride.csv dist/
 cp docs/models.txt dist/models-README.txt
+(cd dist && sha256sum saakshi-round2.apk demo-ride.csv models-README.txt > SHA256SUMS)
 ls -l dist
