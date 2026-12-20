@@ -19,7 +19,7 @@ const VIEW: Record<Verdict['status'], { tone: string; title: string }> = {
 }
 
 // Display only: paise stay integers; rupees are formatted with integer maths.
-const rupees = (paise: number) => `₹${Math.floor(paise / 100).toLocaleString('en-IN')}`
+const rupees = (paise: number) => `₹${Math.floor(paise / 100).toLocaleString('en-IN')}.${String(paise % 100).padStart(2, '0')}`
 const range = (b?: { min?: number; max?: number }) => (b ? `${b.min !== undefined ? rupees(b.min) : '…'} to ${b.max !== undefined ? rupees(b.max) : '…'}` : '')
 const day = (ms: number) => new Date(ms + 330 * 60_000).toISOString().slice(0, 10)
 
