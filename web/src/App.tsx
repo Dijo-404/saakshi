@@ -419,12 +419,13 @@ export default function App() {
         <div className="dots" aria-hidden="true" />
 
         <section id="demo" className="reveal" aria-labelledby="demo-h">
-          <h2 id="demo-h" className="h">Try it: DEMO MODE</h2>
+          <h2 id="demo-h" className="h">Try it: the app in MOCK MODE</h2>
           <div className="stack">
             <p className="measure">
-              A walk through the app’s demo flow, in this page. The ride shape and the ₹1,240.50 payout are sample data. “Generate passport”
-              signs a real passport with a fresh browser key (WebCrypto), marked DEMO. There are no sensors, Keystore or attestation here, and
-              nothing is sent anywhere.
+              A clone of the Saakshi app, running in this page with the app’s own screens and English, Tamil and Hindi text. Everything in it is
+              sample data marked DEMO. There are no sensors, permissions, Keystore or attestation here, and nothing is sent anywhere.
+              “Generate Income Passport” signs the app’s sample 13-week score (from its shared test vectors) with a fresh browser key; the rows
+              you make on screen are not scored. The Check tab runs the same verifier as the panel below.
             </p>
             <Demo />
           </div>
@@ -536,7 +537,7 @@ export default function App() {
               data. <a href={doc('docs/baseline.md')}>docs/baseline.md</a>
             </li>
             <li>
-              <strong>This website</strong>: a browser demo that signs a DEMO passport and a browser verifier for QR text or a{' '}
+              <strong>This website</strong>: a mock-mode clone of the app that signs a DEMO passport, and a browser verifier for QR text or a{' '}
               <code>.saakshi</code> file.
             </li>
             <li>

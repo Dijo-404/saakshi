@@ -156,27 +156,30 @@ pre.ascii { overflow-x: auto; color: var(--title); font: inherit; line-height: 2
 .shots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-left: 1px solid var(--rule); border-top: 1px solid var(--rule); }
 .shots img { border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); width: 100%; background: var(--white); }
 
-/* demo: a phone frame of 1px boxes */
-.demo { display: grid; gap: 24px; align-items: start; }
-@media (min-width: 1024px) { .demo { grid-template-columns: minmax(0, 1fr) 400px; } }
-.steps { list-style: none; padding: 0; border-top: 1px solid var(--rule); }
-.steps > li { border: 1px solid var(--rule); border-top: 0; padding: 16px; display: grid; gap: 8px; justify-items: start; }
-.steps > li.now { background: var(--white); }
-.mark { color: var(--muted); }
-.now .mark { color: var(--blue); font-weight: 600; }
-.done .mark { color: var(--green); font-weight: 600; }
-.phone { border: 1px solid var(--rule); background: var(--white); }
-.phone-bar { background: var(--orange); color: var(--rev); display: flex; justify-content: space-between; padding: 8px 16px; border-bottom: 1px solid var(--rule); font-weight: 600; }
-.phone-body { padding: 16px; min-height: 480px; }
-.screen > * + * { margin-top: 16px; }
-.screen button { width: 100%; justify-content: center; }
-.timeline { list-style: none; padding: 0; border-top: 1px solid var(--rule); }
-.seg { border: 1px solid var(--rule); border-top: 0; padding: 4px 8px; display: flex; justify-content: space-between; gap: 8px; }
-.seg.active { background: var(--blue); color: var(--white); border-color: var(--blue); }
-.notif { border: 1px solid var(--rule); padding: 8px; display: grid; gap: 8px; }
-.notif strong { color: var(--title); }
-.qr-wrap { border: 1px solid var(--rule); padding: 8px; display: grid; justify-items: center; gap: 8px; }
-.qr-wrap img { width: 100%; max-width: 280px; image-rendering: pixelated; }
+/* demo: the guide in the page's own boxes; the device is hardware, so it alone is rounded and shadowed */
+.demo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
+@media (min-width: 1024px) { .demo { grid-template-columns: minmax(0, 1fr) auto; } }
+.guide > li { padding: 8px 8px 8px calc(2ch + 8px); border-left: 2px solid transparent; }
+.guide > li + li { margin-top: 0; }
+.guide > li.now { background: var(--white); border-left-color: var(--orange); }
+.guide > li.now::before { color: var(--orange); }
+.guide > li.done::before { color: var(--green); }
+.guide-body { display: block; }
+.guide > li:not(.now) .guide-body { color: var(--muted); }
+.demo-guide .row { margin-top: 16px; }
+.device { width: 414px; height: 868px; padding: 12px; border-radius: 52px; background: #1b1b1b; box-shadow: 0 0 0 1px #000, 0 24px 60px rgba(0, 0, 0, 0.28); justify-self: center; position: relative; }
+.device::before { content: ''; position: absolute; top: 22px; left: 50%; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: #000; z-index: 2; }
+.device-screen { width: 390px; height: 844px; border-radius: 40px; overflow: hidden; background: #fafafa; }
+.device-boot { height: 100%; display: grid; place-items: center; color: var(--title); font-weight: 700; }
+@media (prefers-reduced-motion: no-preference) {
+  .device { opacity: 0; transform: scale(0.9) translateY(24px); transition: opacity 0.5s ease-out, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .device.open { opacity: 1; transform: none; }
+}
+@media (max-width: 479px) {
+  .device { width: 100%; height: auto; padding: 0; border-radius: 0; background: none; box-shadow: none; border: 1px solid var(--rule); }
+  .device::before { display: none; }
+  .device-screen { width: 100%; height: min(844px, calc(100svh - 48px)); min-height: 640px; border-radius: 0; }
+}
 
 /* verify panel */
 .verify { display: grid; gap: 24px; align-items: start; }
@@ -255,5 +258,4 @@ blockquote > * + * { margin-top: 8px; }
   .pipes li:not(:last-child)::after { padding: 0 8px; }
   .tabs [role='tabpanel'] { padding: 16px; }
   .foot-grid { grid-template-columns: 1fr; }
-  .phone-body { min-height: 0; }
 }
