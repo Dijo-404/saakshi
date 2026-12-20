@@ -63,7 +63,7 @@ Details, model files and CI: [`docs/setup.md`](docs/setup.md).
 
 | What | Phone | Number |
 |---|---|---|
-| Activity classifier macro-F1 (held-out riders) | — | TBD |
+| Activity classifier macro-F1 (held-out riders), real data | — | Not measured (no real sessions logged yet) |
 | Activity classifier latency per window | iQOO | TBD |
 | LLM payout parse latency / tokens per second | iQOO | TBD |
 | Speech-to-text latency (5 s question) | iQOO | TBD |
@@ -73,6 +73,11 @@ Details, model files and CI: [`docs/setup.md`](docs/setup.md).
 | Passport generation / verification | Moto g32 | 156 ms / 25–54 ms |
 | Battery per hour of shift, Saakshi only | Moto g32 | ≈ 55 mAh/h ≈ 1.4 %/h of 3901 mAh, GPS 93 % of it. Android batterystats estimate over 20 min, screen excluded, indoors with no GPS fix; not a measured drain |
 | Battery temperature / thermal status during tests | Moto g32 | 31 °C, status 0 |
+| Activity classifier macro-F1 on **SYNTHETIC** data (held-out synthetic person P3; proves the pipeline runs, says nothing about real rides) | Host (Linux x86_64, Intel Core Ultra 9 185H), not a phone | GBT 1.000; float CNN 1.000; int8 LiteRT 1.000 (`ml/REPORT.md`, run `57879a27bfb2`) |
+| Activity classifier latency per window (the same synthetic-trained int8 model, sample ride replayed at 20×) | Emulator (x86_64, android-36), not a phone | CPU < 1 ms (35 logged windows, all 0 ms at the HUD's 1 ms resolution); GPU not available: LiteRT's OpenGL delegate fails to compile the model under SwiftShader, so it ran on CPU |
+| Passport generation | Emulator (x86_64, android-36), not a phone | Median 12 ms of 5 (10–16 ms). The emulator's Keystore is software, not a phone's TEE |
+| LLM payout parse (Settings → Earnings → Parser eval, 30 samples), Qwen2.5-1.5B-Instruct q8 `.litertlm` (1.6 GB, Apache 2.0; a stand-in, not the planned Gemma) | Emulator (x86_64, android-36), not a phone, CPU, 4 cores | LLM path 17/30; regex 29/30 (handles 80 %); regex + LLM 26/30; median 11.7 s per notification. The app's own tokens/s figure reads 0 (characters ÷ 4 over the whole call, rounded down) |
+| LLM speed, same model, LiteRT-LM 0.20.1 `litert-lm benchmark` (256 prefill, 64 decode tokens, 3 runs) | Host (Linux x86_64, Intel Core Ultra 9 185H), not a phone, CPU, 4 threads | Decode 23.7 tokens/s; prefill 207 tokens/s |
 
 ## Repository guide
 
@@ -99,6 +104,6 @@ Round 1 idea shortlisted. The Round 2 prototype is being built from 16 to 20 Dec
 
 Still open for Round 2:
 - The activity model is trained on synthetic data only, so there is no real F1 yet. No model is committed, and the app uses its heuristic classifier until a real-data model exists. `demo-ride.csv` and `ml/REPORT.md` are synthetic and say so.
-- The iQOO numbers, a measured battery drain over ≥ 1 h, and the LLM and speech-to-text numbers (those models are not on a test phone yet).
+- The iQOO numbers, a measured battery drain over ≥ 1 h, and the LLM and speech-to-text numbers on a phone (those models are not on a test phone yet). The LLM rows above come from an emulator and this Linux host, not a phone.
 - The Tamil and Hindi text has been reviewed by a non-native speaker; a native-speaker check is still to do.
 - Play Integrity (F15) is not built: it needs a Play Console project and a server.

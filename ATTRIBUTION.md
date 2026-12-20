@@ -10,6 +10,7 @@ Open-source libraries and models used in Saakshi. Add a row in the same commit t
 | LiteRT (TensorFlow Lite) | Activity model inference | Apache 2.0 | https://ai.google.dev/edge/litert |
 | LiteRT-LM | On-device LLM runtime | Apache 2.0 | https://github.com/google-ai-edge/LiteRT-LM |
 | Gemma (small instruction-tuned model) | Payout text parsing | Gemma Terms of Use | https://ai.google.dev/gemma/terms |
+| Qwen2.5-1.5B-Instruct (LiteRT-LM q8 file) | Stand-in LLM for the emulator and host parser measurements only; not shipped | Apache 2.0 | https://huggingface.co/litert-community/Qwen2.5-1.5B-Instruct |
 | sherpa-onnx | Offline speech-to-text | Apache 2.0 | https://github.com/k2-fsa/sherpa-onnx |
 | Whisper (tiny/small; Tamil and Hindi fine-tunes) | Speech recognition models | MIT (base); check each fine-tune's card | https://huggingface.co/ippocode/indic-asr-onnx |
 | AI4Bharat IndicConformer (if used) | Speech recognition (fallback) | Check the model card | https://huggingface.co/ai4bharat |
