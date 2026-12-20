@@ -16,7 +16,7 @@
 ## The five links
 
 ### 1. Prototype: GitHub Release
-- **Link:** `https://github.com/Dijo-404/saakshi/releases/tag/v0.3.1`
+- **Link:** `https://github.com/Dijo-404/saakshi/releases/tag/v0.4.0`
 - **Contents:** the three files `scripts/release.sh` writes to `dist/` (see `setup.md` §6):
   - `saakshi-round2.apk` (one app: the Rider, Lender and Tester roles, chosen at first-run setup)
   - `models-README.txt` (a copy of `docs/models.txt`: where to get the model files and how to load them)

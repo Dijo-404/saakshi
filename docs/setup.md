@@ -68,7 +68,7 @@ It builds `:rider:assembleDemoRelease`, runs `scripts/manifest.sh`, verifies the
 | `models-README.txt` | `docs/models.txt` |
 
 Then:
-1. GitHub → Releases → **Draft a new release** → tag `v0.3.0` → attach the three files from `dist/`.
+1. GitHub → Releases → **Draft a new release** → tag `v0.4.0` → attach the three files from `dist/`.
 2. Paste the judge quick test (below) into the release notes.
 3. Install from the release page on a phone that has never had the app, and run the quick test.
 
