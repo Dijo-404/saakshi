@@ -138,6 +138,7 @@
 .mk-tabs { font-size: 11px; display: flex; margin: 6px 10px 4px; padding: 4px; border: 1px solid var(--mk-hair); border-radius: 24px; background: var(--mk-field); flex: none; }
 .mk-tabs button { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; border: 0; background: none; border-radius: 19px; padding: 6px 2px; min-height: 56px; color: var(--mk-muted); font-size: inherit; line-height: 14px; font-weight: 500; }
 .mk-tabs button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk-tabs.mk-measure button { font-weight: 700; }
 .mk-tabs button.mk-on { background: var(--mk-reverse); color: #fafafa; font-weight: 700; }
 .mk-gesture { height: 18px; flex: none; position: relative; }
 .mk-gesture::after { content: ''; position: absolute; left: 50%; top: 6px; width: 108px; height: 4px; margin-left: -54px; border-radius: 2px; background: #222; }

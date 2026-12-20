@@ -289,9 +289,22 @@ export default function MockApp({ onProgress }: { onProgress?: (p: Progress) => 
     const el = nav.current
     if (!el) return
     const spans = [...el.querySelectorAll('span')]
-    let px = 11
-    el.style.fontSize = `${px}px`
-    while (px > 7 && spans.some((x) => x.scrollWidth > x.clientWidth)) el.style.fontSize = `${(px -= 0.5)}px`
+    // Measured in bold (the selected tab's weight) with the text's true width: scrollWidth rounds and misses a sub-pixel overflow.
+    const range = document.createRange()
+    const over = (x: HTMLElement) => (range.selectNodeContents(x), range.getBoundingClientRect().width > x.getBoundingClientRect().width + 0.01)
+    const fit = () => {
+      let px = 11
+      el.classList.add('mk-measure')
+      el.style.fontSize = `${px}px`
+      while (px > 7 && spans.some(over)) el.style.fontSize = `${(px -= 0.5)}px`
+      el.classList.remove('mk-measure')
+    }
+    fit()
+    // Again when the screen gets narrower or wider (a phone turned, a window resized); only width matters.
+    let w = el.clientWidth
+    const ro = new ResizeObserver(() => el.clientWidth !== w && ((w = el.clientWidth), fit()))
+    ro.observe(el)
+    return () => ro.disconnect()
   }, [s.lang, s.role, done])
 
   useEffect(() => {
