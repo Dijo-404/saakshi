@@ -6,6 +6,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
 import saakshi.shared.earnings.Parsed
+import saakshi.shared.earnings.merge
 import saakshi.shared.model.PayoutKind
 
 data class Sample(val id: String, val title: String, val text: String, val kind: PayoutKind?, val paise: Long)
@@ -55,7 +56,7 @@ fun score(outcomes: List<Outcome>): Score {
         regexHandled = outcomes.count { it.regex.confident },
         regexCorrect = outcomes.count { hit(it.sample, it.regex) },
         llmCorrect = if (withLlm) outcomes.count { hit(it.sample, it.llm) } else null,
-        combinedCorrect = if (withLlm) outcomes.count { hit(it.sample, if (it.regex.confident) it.regex else it.llm) } else null,
+        combinedCorrect = if (withLlm) outcomes.count { hit(it.sample, merge(it.sample.title, it.sample.text, it.regex, it.llm)) } else null,
         medianMs = median(outcomes.mapNotNull { it.llmMs }),
         medianTps = median(outcomes.mapNotNull { it.llmTps?.toLong() }),
     )
