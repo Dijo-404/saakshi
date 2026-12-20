@@ -1,6 +1,6 @@
 <resources>
     <string name="loan_title">கடன் வழிகாட்டி</string>
-    <string name="loan_unverified">சாவி சரிபார்க்கப்படவில்லை: இந்த வழிகாட்டியை நம்பும் முன் முழு .saakshi கோப்பைச் சரிபார்க்கவும்.</string>
+    <string name="loan_unverified">சாவி சரிபார்க்கப்படவில்லை: கையொப்பமிட்ட சாவி உண்மையான ஆப்பினுடையது என நிரூபிக்கப்படவில்லை, எனவே இந்த வழிகாட்டியைக் கவனத்துடன் பயன்படுத்தவும்.</string>
     <string name="loan_tenure">காலம்</string>
     <string name="loan_months">%1$d மாதங்கள்</string>
     <string name="loan_rate">ஆண்டு வட்டி, முழு சதவீதத்தில்</string>
@@ -13,6 +13,6 @@
     <string name="loan_policy">வழிகாட்டி மட்டுமே: முடிவு உங்கள் கடன் கொள்கையைப் பொறுத்தது.</string>
     <string name="loan_none_income">வழிகாட்டி இல்லை: பாஸ்போர்ட்டில் நேர்மறை வாராந்திர வருமானம் இல்லை.</string>
     <string name="loan_none_weeks">வழிகாட்டி இல்லை: குறைந்தது 4 வாரங்கள் தேவை.</string>
-    <string name="loan_none_unwitnessed">வழிகாட்டி இல்லை: பாஸ்போர்ட்டின் ஒவ்வொரு வாரத்திலும் சான்றில்லா வருமானம் உள்ளது.</string>
+    <string name="loan_none_unwitnessed">வழிகாட்டி இல்லை: சான்றில்லா வாரங்கள் வேலை செய்த வாரங்களுக்குக் குறையாமல் உள்ளன.</string>
     <string name="loan_none_large">வழிகாட்டி இல்லை: வாராந்திர வருமானம் ஆதரிக்கப்படும் வரம்புக்கு வெளியே உள்ளது.</string>
 </resources>
