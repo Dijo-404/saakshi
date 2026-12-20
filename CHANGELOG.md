@@ -1,0 +1,94 @@
+# Changelog
+
+All notable changes to Saakshi. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions are the rider app's `versionName` (`rider/build.gradle.kts`). Decision numbers (D) are in `docs/architecture.md`; feature numbers (F) are in `docs/prd.md`.
+
+## [0.3.0] - 2026-12-20
+
+Round 2 submission build.
+
+### Added
+- Passport payload v2 (D47, F21). New passports carry `"v": 2` and `expiresAt`. The rider picks 7, 30 (default) or 90 days on the Passport tab. The verifier shows a new orange **EXPIRED** status once that date has passed. INVALID still wins over EXPIRED. v1 passports verify as before.
+- Income range instead of exact figures (D48, F22). "Show an income range instead of exact figures" on the Passport tab issues a BAND passport. It carries fixed weekly income and net income bands and no exact income field. The lender screen and the PDF say the rider chose a range.
+- Fuel cost and net income (D49, F23). Shift distance is stored per segment (DB v4) from GPS fixes, or from replay speed when a log has no coordinates. Settings → Fuel cost per km sets the rate. Earnings shows a weekly fuel line. The lender sees distance, fuel and net weekly income.
+- Restored weeks in the passport. The v2 payload has an optional `restored {weeks, from}` block. The lender result, PDF, Recent checks and the passport card say how many weeks came from another key's backup.
+- Loan affordability guide on the lender result (D50, F24). It shows the largest safe monthly EMI and the loan it repays, for 6, 12, 18 or 24 months at a rate the lender types. It uses net income after fuel when the passport has it, else income; a range passport uses the lower end. Exact annuity maths in `shared/loan`. Shown for VALID and UNVERIFIED (with a caveat) only, and in the PDF. Never signed.
+- Loan-readiness coach on the Passport tab (D51, F25). Up to 3 rule-based tips, such as how many more steady weeks fill the 13-week period. "Ready to show a lender" comes first once nothing blocks. DEMO label on demo data. No LLM.
+- Quick Settings Shift tile (D52, F26). Starts or ends a shift from the panel. Unavailable in the Lender role and before setup.
+- Encrypted backup and restore of the rider's records (D53, F27). Settings → Back up records writes a `.saakshibak` file: AES-256-GCM, passphrase of at least 8 characters, signed and attested with the passport key. Restore merges by content in one transaction and reports what it added.
+- Shift start suggestion (D54, F28). Opt-in. When Play services activity transitions see the rider start riding, a notification asks "Start your shift?". It never starts a shift without the tap, and posts at most once per 30 min. Not yet tested on a phone; battery cost not measured.
+- Offline JSON export for lender systems (D55, F29). Passport tab → "Export for lender systems (JSON)" shares `saakshi-<id>.json`: the exact `.saakshi` object plus an unsigned weekly breakdown. BAND passports leave the weeks out.
+- Test vectors `valid-v2`, `band-v2`, `expired-v2`, `restored-v2`, `tampered-v2` and `unknown-field-v2` in `shared/test-vectors/`. The v1 vectors are unchanged.
+- Measurements on an emulator and a Linux host (not a phone): synthetic-data F1, classifier latency, passport time, LLM parse accuracy and speed. See README "Measured numbers" and `ml/REPORT.md`.
+
+### Changed
+- Version 0.3.0 (versionCode 2). New passports record `app.ver` 0.3.0.
+- The loan guide names the net range for BAND passports.
+- The weekly fuel line no longer reads as income minus fuel.
+- The JSON export dialog and chooser say JSON.
+- The ride suggestion notification follows the app language.
+- The Shift tile ends a running shift in any role.
+
+### Fixed
+- The fuel rate field resets after Delete my data.
+- Demo mark on the weekly fuel line.
+- Backup errors no longer show a raw reason code.
+- Odometer drops steps faster than 150 km/h. Replay distance has a standing-still floor.
+- A BAND passport card no longer says "not enough work" for the per-hour rate.
+- Coach week counts follow the rolling 13-week window. No-income riders get a tip instead of a 100 % variation. Demo and out-of-period integrity events no longer trigger the GPS tip.
+- The loan guide caveat is file-neutral. It used to tell lenders who had already opened the `.saakshi` file to go and check it.
+- Shift tile: notification permission no longer blocks a tile start; app language is used below API 33.
+- Shift suggestion: a stale Start shift tap rechecks the setting and the role. The suggestion is cleared when turned off, in the Lender role and after Delete my data. It re-registers on app open after a force stop.
+
+### Security
+- Passports issued more than a day in the future are INVALID (reason FUTURE).
+- Certificate chain dates are judged at signing time: at `issuedAt` for passports and at `createdAt` for backups.
+- Backups use 600,000 PBKDF2 iterations. Older backups made with 210,000 still open.
+- Restore forces `demo = true` on every row of an unattested backup and on rows that lack the demo column. Demo is forced after decoding, so a crafted file cannot clear it.
+- Restore refuses rows that miss a required column and validates enum columns.
+- Restored rows keep their provenance (the signer subject as `origin`, DB v5). Scoring counts weeks from another key as restored, and the passport says so.
+- Restore clips incoming shifts to time no stored shift covers, and dedupes payouts, integrity events and consents, so a backup cannot double count work.
+- The passphrase is asked after the file is picked, so no secret crosses activities or lands in saved state. An empty file is deleted on cancel or failure. Backup files have a size cap and backup is off during a shift.
+- Delete my data and backup save or restore share one lock.
+- The verifier accepts only 7, 30 or 90-day validity, fuel rates of 1 to 10,000 paise and bands from the fixed table. Unknown v2 fields are INVALID.
+- An EXPIRED verdict keeps the key state, and the result and PDF say when the key is unproven.
+
+## [0.2.0] - 2026-12-19
+
+### Added
+- One app with three roles: Rider, Lender and Tester (D39). Saakshi Check and Payout Sim merged into the rider app. Switching role asks for the screen lock.
+- First-run onboarding: language, location, notifications, notification access, microphone, keep running.
+- Lender PDF report (A4) of a verification for the loan file.
+- Lender check history: the newest 200 checks, encrypted on the phone (DB v3, F16).
+- Optional app lock that survives process death.
+- Fake location tool in the Tester role for the spoof test (F17).
+- Location-off warning on the Shift tab (F18).
+- Earnings chart of the last 13 IST weeks (F19).
+- Monospace design system, floating tab bar, passport card and verdict animations, landscape layout.
+- Adaptive launcher icons.
+- Moto g32 numbers in the README: classifier latency, passport and verification times, an app-only battery estimate.
+
+### Fixed
+- Check opens shared `.saakshi` files on a phone (Moto g32, Android 13). HUD no longer covers buttons. Tamil tab labels fit.
+- Tamil and Hindi meaning errors (non-native review, 116 fixes).
+- Many wording and flow fixes from phone re-tests: lender wording, scanner cancel, readable history, dark-mode contrast, dates in the app language.
+
+## [0.1.0] - 2026-12-16
+
+First working build, written from 16 Dec 2026.
+
+### Added
+- Gradle project: `shared` (pure Kotlin) and the rider app, `dev`, `demo` and `prod` flavours, CI. `demo` and `prod` have no INTERNET permission.
+- Sensor logger with CSV export for training.
+- Scoring, signing gate, IST weeks, smoother, segmenter and integrity monitor, with unit tests.
+- Payout regex parser, voice intents, replay CSV, resampler, windower and heuristic classifier.
+- Passport: canonical JSON, Keystore signing, QR and `.saakshi` file codec, verifier with key attestation, CA chain rules and RootOfTrust.
+- Rider app: shift witness service, payout capture, earnings ledger, passport issuing, settings, replay.
+- LiteRT-LM payout parser for regex misses, with an on-device parser eval.
+- Voice questions: push-to-talk speech-to-text (sherpa-onnx), rule-based answers, offline TTS.
+- Telemetry HUD with a force-CPU toggle.
+- On-device passport explanation (F11), consent log (F14), statement PDF import (F13).
+- ML pipeline: GBT baseline, 1D-CNN, LiteRT export, evaluation, synthetic dataset.
+
+[0.3.0]: https://github.com/Dijo-404/saakshi/releases/tag/v0.3.0
+[0.2.0]: https://github.com/Dijo-404/saakshi/commits/e8c99fe
+[0.1.0]: https://github.com/Dijo-404/saakshi/commits/60227b7
