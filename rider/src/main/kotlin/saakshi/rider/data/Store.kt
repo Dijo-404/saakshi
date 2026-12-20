@@ -1,6 +1,9 @@
 package saakshi.rider.data
 
+import androidx.room.withTransaction
 import kotlinx.coroutines.flow.Flow
+import saakshi.shared.backup.Backup
+import saakshi.shared.backup.Tables
 import saakshi.shared.model.IntegrityEvent
 import saakshi.shared.model.IntegrityType
 import saakshi.shared.model.Payout
@@ -16,6 +19,8 @@ data class Inputs(
     val pending: List<Pending>,
 )
 
+data class Added(val segments: Int, val payouts: Int, val events: Int)
+
 class Store(private val db: Db) {
     private val dao = db.events()
 
@@ -30,7 +35,9 @@ class Store(private val db: Db) {
 
     suspend fun addPayout(row: PayoutRow): Boolean = dao.insertPayout(row) != -1L
 
-    suspend fun addPayouts(rows: List<PayoutRow>) = dao.insertPayouts(rows)
+    suspend fun addPayouts(rows: List<PayoutRow>) {
+        dao.insertPayouts(rows)
+    }
 
     suspend fun setStatus(id: Long, status: String) = dao.setStatus(id, status)
 
@@ -60,6 +67,18 @@ class Store(private val db: Db) {
         },
         pending = dao.payoutsWith(PayoutRow.PENDING).map { Pending(it.id, it.time) },
     )
+
+    suspend fun tables(): Tables = Rows.tables(dao.allSegments(), dao.allPayouts(), dao.allIntegrity(), dao.allConsents())
+
+    /** Adds the backup's rows not already here, in one transaction. Ids are new; demo and payout status are kept. */
+    suspend fun restore(backup: Tables): Added = db.withTransaction {
+        val fresh = Backup.fresh(tables(), Rows.normalised(backup))
+        val segments = Rows.segments(fresh).also { if (it.isNotEmpty()) dao.insertSegments(it) }
+        val payouts = dao.insertPayouts(Rows.payouts(fresh)).count { it != -1L }
+        val integrity = Rows.integrity(fresh).also { addIntegrity(it) }
+        Rows.consents(fresh).also { if (it.isNotEmpty()) dao.insertConsents(it) }
+        Added(segments.size, payouts, integrity.size)
+    }
 
     fun checks(): Flow<List<CheckRow>> = dao.checks()
 

@@ -72,6 +72,7 @@ from the app's own package, flagged with the extra saakshi.sim; its Fake locatio
 | D44 | **Optional app lock** (Settings → Lock Saakshi, any role): BiometricPrompt on open and after > 30 s in the background; turning it off needs the lock; it switches itself off if the phone has no screen lock | Someone else holding the phone shouldn't open the ledger or the passport | Off by default |
 | D45 | **Tester fake-location tool** (`sim/Mock.kt`, dev and demo only; `ACCESS_MOCK_LOCATION` only in those manifests): a GPS test provider at a fixed public coordinate, once Saakshi is the mock location app | The spoof test (acceptance step 8) takes one tap instead of a third-party app or adb | Any mock-location app |
 | D46 | **The Shift tab warns when the phone's location is off**, with a Turn on location button | Without GPS a shift has no speed or fake-location checks, and nothing else tells the rider | — |
+| D53 | **Encrypted, signed backup of the rider's records** (`shared/backup/Backup.kt`, `.saakshibak`; Settings → Back up / Restore records, roles that ride). Plaintext: canonical JSON `{v, createdAt, tables}` holding every column of every non-provisional segment, every payout (pending, confirmed, rejected), integrity event and consent, without local ids; not passports, keys, settings or the lender check history. Rows are the `@Serializable` Room entities, so a new column with a default needs no backup change and an older backup reads as the default. It is signed with the Keystore passport key into a `{p, s, k, chain}` envelope, then encrypted with AES-256-GCM (key from PBKDF2-HMAC-SHA256, 210,000 iterations, 16-byte random salt, 12-byte random IV; header = magic, version, iterations, salt, IV, also the GCM AAD; passphrase ≥ 8 characters, never stored). Restore decrypts, checks the signature, then the key with the passport rules (`Verifier.genuine`: attested chain to a Google root, this package and signing cert, TEE/StrongBox, locked verified boot). A failure refuses the restore with the reason; in `TOOLS` builds an unattested key (emulator) is accepted but every restored row is marked `demo = true` and the screen says so. Rows merge in one transaction, matched by content (payouts by their dedupe key) and not by id; demo flags and payout status are kept. The new phone has a new key, so passports are issued again with it | A lost or replaced phone must not wipe a rider's record, and a rider must not be able to hand-edit a backup to invent income: the signature and attestation prove the rows came from the genuine app on a real phone. Rule 4 holds: the file holds only rows already stored (no coordinates, notification text or audio), is made only when the rider asks, and goes only where the rider saves it | No backup; the record restarts on a new phone |
 
 ## 3. Components
 
@@ -134,8 +135,8 @@ from the app's own package, flagged with the extra saakshi.sim; its Fake locatio
 ## 4. Repository layout
 
 ```
-rider/              the Saakshi app (in.saakshi.rider): role/, lender/ (verifier), sim/ (Payout Sim), shift/, earnings/, ...
-shared/             pure Kotlin: scoring, segmenter, parser, passport, verifier
+rider/              the Saakshi app (in.saakshi.rider): role/, lender/ (verifier), sim/ (Payout Sim), shift/, earnings/, backup/, ...
+shared/             pure Kotlin: scoring, segmenter, parser, passport, verifier, backup
 shared/test-vectors signed sample passports (valid + tampered)
 ml/                 scripts: prepare, train, evaluate, export, synth
 ml/data/raw         (gitignored) raw logs

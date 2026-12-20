@@ -37,7 +37,10 @@ interface EventDao {
     suspend fun insertPayout(row: PayoutRow): Long
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
-    suspend fun insertPayouts(rows: List<PayoutRow>)
+    suspend fun insertPayouts(rows: List<PayoutRow>): List<Long>
+
+    @Query("SELECT * FROM payouts ORDER BY time")
+    suspend fun allPayouts(): List<PayoutRow>
 
     @Query("UPDATE payouts SET status = :status WHERE id = :id")
     suspend fun setStatus(id: Long, status: String)
@@ -62,6 +65,12 @@ interface EventDao {
 
     @Insert
     suspend fun insertConsent(row: ConsentRow)
+
+    @Insert
+    suspend fun insertConsents(rows: List<ConsentRow>)
+
+    @Query("SELECT * FROM consents ORDER BY time")
+    suspend fun allConsents(): List<ConsentRow>
 
     @Query("DELETE FROM segments")
     suspend fun clearSegments()

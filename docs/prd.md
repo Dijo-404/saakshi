@@ -61,6 +61,7 @@
 | F18 | **Location-off warning** on the Shift tab | P1 | Built. With the phone's location off, the tab says speed and fake-location checks can't run and offers Turn on location |
 | F19 | **Earnings chart**: net income per IST week for the 13-week passport period | P2 | Built. Demo weeks striped, negative weeks marked, TalkBack summary |
 | F20 | **App lock**: fingerprint or screen lock on open and after 30 s in the background | P2 | Built. Settings → Lock Saakshi; turning it off needs the lock |
+| F27 | **Encrypted backup and restore** of the rider's records (`.saakshibak`) | P2 | Built. Settings → Back up records (passphrase twice, ≥ 8 characters, lost passphrase = lost backup) and Restore records (adds N timeline segments, N payouts, N integrity events; skips rows already here). Signed with the passport key and attested; an edited or non-genuine backup is refused; emulator backups restore only in dev and demo builds, as DEMO. Passports are signed again with the new phone's key (D53) |
 
 ## 4. Success metrics (measured and reported in README and deck)
 
