@@ -30,7 +30,7 @@ fun report(outcome: Outcome, version: String, str: (Int, Array<out Any>) -> Stri
         expiredKey(v, outcome.file)?.let { add(Line(Kind.WARN, s(it))) }
         if (v.status != Status.INVALID) v.payload?.let {
             addAll(summary(it, str))
-            if (v.status == Status.VALID || v.status == Status.UNVERIFIED) {
+            if (showsLoan(v.status)) {
                 add(Line(Kind.RULE))
                 add(Line(Kind.HEADING, s(R.string.loan_title)))
                 if (v.status == Status.UNVERIFIED) add(Line(Kind.WARN, s(R.string.loan_unverified)))

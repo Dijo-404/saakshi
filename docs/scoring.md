@@ -115,7 +115,7 @@ Shown to the lender on the result screen (VALID, and UNVERIFIED with a "key not 
 
 | Step | Rule |
 |---|---|
-| Income | One weekly figure in paise, picked in one place (`lender/Loan.kt` `loanIncome`). `summary.weeklyIncomeMedianPaise`; a BAND passport (D48) has none, so the lower bound of `weeklyIncomeBandPaise` (the lowest band has no lower bound: no guide) |
+| Income | One weekly figure in paise, picked in one place (`lender/Loan.kt` `loanIncome`). FULL: `expenses.weeklyNetMedianPaise` (net after fuel) when present, else `summary.weeklyIncomeMedianPaise`. BAND (D48): the lower bound (`min`) of `expenses.weeklyNetBandPaise` when present, else of `summary.weeklyIncomeBandPaise`; the lowest band has no `min` → no guide, "weekly income below ₹2,000". The basis note names the source: median income, net income after fuel, or lower end of the range (`ReportTest.loanIncomePicksOneSourcePerPassport`, `loanBasisNamesTheSource`) |
 | No guide | income ≤ 0 → "no positive weekly income"; income > 10^12 paise → "outside the supported range"; band `INSUFFICIENT` or weeksCovered < 4 → "needs at least 4 weeks"; unwitnessedWeeks ≥ weeksCovered → no guide |
 | Monthly income | `weekly × 52 / 12`, truncated |
 | Base share (per-mille) | Band A 400, B 300, C 200 |

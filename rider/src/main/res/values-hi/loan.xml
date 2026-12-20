@@ -15,4 +15,7 @@
     <string name="loan_none_weeks">गाइड नहीं: कम से कम 4 हफ़्ते चाहिए।</string>
     <string name="loan_none_unwitnessed">गाइड नहीं: बिना गवाही वाले हफ़्ते काम वाले हफ़्तों से कम नहीं हैं।</string>
     <string name="loan_none_large">गाइड नहीं: हफ़्तेवार कमाई समर्थित सीमा से बाहर है।</string>
+    <string name="loan_basis_net">पासपोर्ट की ईंधन के बाद की शुद्ध हफ़्तेवार कमाई (मीडियन) से: %1$s प्रति माह (हफ़्तेवार × 52 ÷ 12)।</string>
+    <string name="loan_basis_range">पासपोर्ट के हफ़्तेवार दायरे के निचले सिरे से: %1$s प्रति माह (हफ़्तेवार × 52 ÷ 12)।</string>
+    <string name="loan_none_low_band">गाइड नहीं: हफ़्तेवार कमाई ₹2,000 से कम है।</string>
 </resources>

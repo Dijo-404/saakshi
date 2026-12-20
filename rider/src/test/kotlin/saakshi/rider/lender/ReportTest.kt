@@ -151,9 +151,43 @@ class ReportTest {
         assertTrue(r.has(R.string.payload_band_note))
         assertFalse(r.lines.any { "5,400" in it.value || "5,218" in it.value })
         assertEquals(null, historyRow(Outcome(Verdict(Status.VALID, payload = band), 1, at)).weeklyPaise)
-        assertEquals(500_000L, loanIncome(band))
-        assertTrue(r.has(R.string.loan_max_emi))
-        assertEquals(0L, loanIncome(band.copy(summary = band.summary.copy(weeklyIncomeBandPaise = Bounds(max = 200_000)))))
+        // The net range is the lowest band: no guide, and it says why.
+        assertEquals(Income(null, Basis.RANGE), loanIncome(band))
+        assertTrue(r.lines.contains(Line(Kind.NOTE, "${R.string.loan_none_low_band}")))
+        assertFalse(r.has(R.string.loan_max_emi))
+    }
+
+    @Test
+    fun loanIncomePicksOneSourcePerPassport() {
+        assertEquals(Income(540_000, Basis.MEDIAN), loanIncome(payload))
+        assertEquals(Income(540_000, Basis.MEDIAN), loanIncome(v2.copy(expenses = null)))
+        assertEquals(Income(521_800, Basis.NET), loanIncome(v2))
+        val band = v2.copy(
+            disclosure = Disclosure.BAND,
+            summary = v2.summary.copy(weeklyIncomeMedianPaise = null, earningsPerActiveHourPaise = null, weeklyIncomeBandPaise = Bounds(500_000, 600_000)),
+            expenses = v2.expenses!!.copy(weeklyNetMedianPaise = null, weeklyNetBandPaise = Bounds(400_000, 500_000)),
+        )
+        assertEquals(Income(400_000, Basis.RANGE), loanIncome(band))
+        assertEquals(Income(500_000, Basis.RANGE), loanIncome(band.copy(expenses = null)))
+        assertEquals(Income(null, Basis.RANGE), loanIncome(band.copy(expenses = null, summary = band.summary.copy(weeklyIncomeBandPaise = Bounds(max = 200_000)))))
+    }
+
+    @Test
+    fun loanBasisNamesTheSource() {
+        fun basis(p: Payload) = build(Verdict(Status.VALID, payload = p)).lines.single { it.text.startsWith("${R.string.loan_basis}") || it.text.startsWith("${R.string.loan_basis_net}") || it.text.startsWith("${R.string.loan_basis_range}") }.text
+        assertEquals("${R.string.loan_basis}|₹23,400", basis(payload))
+        assertEquals("${R.string.loan_basis_net}|₹22,611.33", basis(v2))
+        val band = v2.copy(
+            disclosure = Disclosure.BAND,
+            summary = v2.summary.copy(weeklyIncomeMedianPaise = null, earningsPerActiveHourPaise = null, weeklyIncomeBandPaise = Bounds(500_000, 600_000)),
+            expenses = null,
+        )
+        assertEquals("${R.string.loan_basis_range}|₹21,666.66", basis(band))
+    }
+
+    @Test
+    fun loanShownOnlyForValidAndUnverified() {
+        assertEquals(listOf(Status.VALID, Status.UNVERIFIED), Status.entries.filter(::showsLoan))
     }
 
     @Test

@@ -90,7 +90,7 @@ fun Result(outcome: Outcome?, onDone: () -> Unit) {
             expiredKey(verdict, outcome.file)?.let { Text(stringResource(it), fontWeight = FontWeight.Bold) }
             if (verdict.status != Status.INVALID) verdict.payload?.let {
                 Summary(it)
-                if (verdict.status == Status.VALID || verdict.status == Status.UNVERIFIED) LoanCard(it, unverified = verdict.status == Status.UNVERIFIED)
+                if (showsLoan(verdict.status)) LoanCard(it, unverified = verdict.status == Status.UNVERIFIED)
             }
             Text(stringResource(R.string.lender_verified_in, outcome.ms), style = MaterialTheme.typography.bodySmall)
             SavePdf(outcome)

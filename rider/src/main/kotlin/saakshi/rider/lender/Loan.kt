@@ -30,30 +30,53 @@ import saakshi.shared.loan.Afford
 import saakshi.shared.loan.Guide
 import saakshi.shared.loan.NoGuide
 import saakshi.shared.passport.Payload
+import saakshi.shared.passport.Status
+import saakshi.shared.passport.band
 
 val TENURES = listOf(6, 12, 18, 24)
 const val DEFAULT_TENURE = 12
 const val DEFAULT_RATE_PCT = 24
 
-/** The one place that picks which verified income the guide relies on. A BAND passport (D48) gives its band's lower bound. */
-fun loanIncome(p: Payload): Long = p.summary.weeklyIncomeMedianPaise ?: p.summary.weeklyIncomeBandPaise?.min ?: 0
+enum class Basis { MEDIAN, NET, RANGE }
 
-fun loanGuide(p: Payload, months: Int, ratePct: Int): Guide =
-    Afford.guide(loanIncome(p), p.summary.stabilityBand, p.summary.weeksCovered, p.summary.unwitnessedWeeks, months, ratePct * 100)
+/** A weekly income for the guide and where it came from; [paise] null: the lowest band, which has no lower end. */
+data class Income(val paise: Long?, val basis: Basis)
+
+/**
+ * The one place that picks which verified income the guide relies on: net income after fuel when the passport
+ * has it, else income; a BAND passport (D48) gives the lower end of its range.
+ */
+fun loanIncome(p: Payload): Income {
+    val e = p.expenses
+    if (p.band) return Income((e?.weeklyNetBandPaise ?: p.summary.weeklyIncomeBandPaise)?.min, Basis.RANGE)
+    return e?.weeklyNetMedianPaise?.let { Income(it, Basis.NET) } ?: Income(p.summary.weeklyIncomeMedianPaise ?: 0, Basis.MEDIAN)
+}
+
+/** The guide is for passports a lender may rely on now: never INVALID or EXPIRED. */
+fun showsLoan(status: Status) = status == Status.VALID || status == Status.UNVERIFIED
 
 /** Guide figures as report lines, shared by the result card and the PDF. */
 fun loanLines(p: Payload, months: Int, ratePct: Int, str: (Int, Array<out Any>) -> String): List<Line> {
     fun s(id: Int, vararg args: Any) = str(id, args)
-    return when (val g = loanGuide(p, months, ratePct)) {
+    val income = loanIncome(p)
+    val weekly = income.paise ?: return listOf(Line(Kind.NOTE, s(R.string.loan_none_low_band)))
+    val sum = p.summary
+    return when (val g = Afford.guide(weekly, sum.stabilityBand, sum.weeksCovered, sum.unwitnessedWeeks, months, ratePct * 100)) {
         is Guide.Ok -> listOf(
             Line(Kind.ROW, s(R.string.loan_max_emi), rupees(g.maxEmiPaise)),
             Line(Kind.ROW, s(R.string.loan_principal, months, ratePct), rupees(g.principalPaise)),
             Line(Kind.ROW, s(R.string.loan_share), s(R.string.loan_share_value, g.sharePermille / 10, g.sharePermille % 10)),
-            Line(Kind.NOTE, s(R.string.loan_basis, rupees(g.monthlyIncomePaise))),
+            Line(Kind.NOTE, s(basisText(income.basis), rupees(g.monthlyIncomePaise))),
             Line(Kind.NOTE, s(R.string.loan_policy)),
         )
         is Guide.None -> listOf(Line(Kind.NOTE, s(noGuideText(g.reason))))
     }
+}
+
+private fun basisText(basis: Basis) = when (basis) {
+    Basis.MEDIAN -> R.string.loan_basis
+    Basis.NET -> R.string.loan_basis_net
+    Basis.RANGE -> R.string.loan_basis_range
 }
 
 private fun noGuideText(reason: NoGuide) = when (reason) {

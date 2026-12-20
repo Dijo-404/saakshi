@@ -15,4 +15,7 @@
     <string name="loan_none_weeks">No guide: needs at least 4 weeks.</string>
     <string name="loan_none_unwitnessed">No guide: unwitnessed weeks are at least as many as the weeks worked.</string>
     <string name="loan_none_large">No guide: the weekly income is outside the supported range.</string>
+    <string name="loan_basis_net">From the median weekly net income after fuel in the passport: %1$s a month (weekly × 52 ÷ 12).</string>
+    <string name="loan_basis_range">From the lower end of the weekly range in the passport: %1$s a month (weekly × 52 ÷ 12).</string>
+    <string name="loan_none_low_band">No guide: weekly income below ₹2,000.</string>
 </resources>
