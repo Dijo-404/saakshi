@@ -1,6 +1,6 @@
 # Submission checklist: Round 2 and the Finale
 
-Status on 20 Dec 2026, build v0.3.1. Each row says what in Saakshi answers a judging criterion, where the evidence is, and what is still missing. "Emulator" and "host" numbers are not phone numbers. "Synthetic" means generated data, not real rides.
+Status on 20 Dec 2026, build v0.4.0 (first submitted as v0.3.1 earlier the same day). Each row says what in Saakshi answers a judging criterion, where the evidence is, and what is still missing. "Emulator" and "host" numbers are not phone numbers. "Synthetic" means generated data, not real rides.
 
 The Round 2 criteria come from the Cup site. The submission form needs a login, so its fields are not known here. We plan for the usual: repo link, APK, demo video, deck, README. `docs/round2.md` has the five links and the daily checklist.
 
@@ -59,11 +59,26 @@ Measure with HackTracker in mind. Log every number to the HUD CSV and copy it in
 | Asset | Where |
 |---|---|
 | Code repository | https://github.com/Dijo-404/saakshi |
-| Release (APK, `demo-ride.csv`, `models-README.txt`) | https://github.com/Dijo-404/saakshi/releases/tag/v0.3.1 |
+| Release (APK, `demo-ride.csv`, `models-README.txt`) | https://github.com/Dijo-404/saakshi/releases/tag/v0.4.0 (v0.3.1 stays up: https://github.com/Dijo-404/saakshi/releases/tag/v0.3.1) |
+| Website, browser demo and browser verifier | https://saakshi-passport.vercel.app |
 | Demo video | TODO: link (unlisted, "Anyone with the link") |
 | Team video | TODO: link. Script: `docs/video.md` |
 | Pitch deck | Outline in `docs/pitch.md`. TODO: Slides or PDF link |
 | README | https://github.com/Dijo-404/saakshi#readme |
 | Changelog | `CHANGELOG.md` |
 
-`scripts/release.sh` writes `dist/saakshi-round2.apk`. The release tag is `v0.3.1` everywhere (`docs/setup.md` §6, `docs/round2.md`, this file).
+`scripts/release.sh` writes `dist/saakshi-round2.apk`. The release tag is `v0.4.0` everywhere (`docs/setup.md` §6, `docs/round2.md`, README, this file).
+
+## Portal notes (v2)
+
+For the portal's notes field, under 900 characters (`wc -m`: 875). Paste as is.
+
+```
+Updated after our first submission today. New in v0.4.0:
+- Not only delivery: six kinds of gig work (delivery, rides, logistics, home services, care and domestic, online freelance).
+- Try it in a browser, no install: https://saakshi-passport.vercel.app. It signs a DEMO passport and checks a QR or .saakshi file (yellow at best: the key chain is checked only in the app).
+- Bank match: the worker shares a bank credit SMS and Saakshi links it to a payout by exact amount. No SMS permission.
+- Soft anomaly flags (backdated entry, payout with no shift, income jump). They never block a passport.
+- Tests: 10,000 random histories through scoring, 352 JVM tests, 13/13 on-phone tests on a Moto g32, held-out parser baseline (33/45).
+Limits: the activity model is trained only on synthetic data, so the APK uses a heuristic. No iQOO numbers yet. Demo data is always marked DEMO.
+```
