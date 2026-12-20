@@ -51,29 +51,35 @@ Shipped model on every kept window of the held-out session (mixed-label windows 
 
 ## On-device numbers (measured in the rider app's HUD, filled in by hand)
 
-Not filled in yet. The first Moto g32 measurements (classifier latency on CPU and GPU, passport and verification times, a battery estimate) are in the README's "Proof" and `docs/ml.md` §6; the iQOO numbers and the LLM numbers on a phone are not measured.
+The first Moto g32 measurements (classifier latency on CPU and GPU, passport and verification times, a battery estimate) are in the README's "Proof" and `docs/ml.md` §6; the iQOO numbers and the LLM numbers on a phone are not measured.
 
 | Metric | Value | Phone | Notes |
 |---|---|---|---|
-| Classifier latency per window, NPU | _TBD_ | | |
-| Classifier latency per window, GPU | _TBD_ | | |
-| Classifier latency per window, CPU | _TBD_ | | |
-| Parser accuracy, regex path | _TBD_ | | `samples/notifications.json` |
-| Parser accuracy, LLM path | _TBD_ | | |
-| Share handled by regex | _TBD_ | | |
-| LLM median latency | _TBD_ | | |
-| LLM tokens/s | _TBD_ | | |
-| Battery drain per hour of shift | _TBD_ | | |
+| Classifier latency per window, NPU | not available on the Moto g32 (fell back to GPU) | Moto g32 | |
+| Classifier latency per window, GPU | median 2.6 ms, p95 12.7 ms | Moto g32 | synthetic int8 model, speed only |
+| Classifier latency per window, CPU | median 0.44 ms, p95 0.74 ms | Moto g32 | synthetic int8 model, speed only |
+| Parser accuracy, regex path | 29/30 (JVM), held-out 33/45 | host | `samples/notifications.json`, `samples/heldout.json`; see docs/baseline.md |
+| Parser accuracy, LLM path | not measured | Moto g32 | 1.5B stand-in model killed for low memory while loading |
+| Share handled by regex | not measured | Moto g32 | 1.5B stand-in model killed for low memory while loading |
+| LLM median latency | not measured | Moto g32 | 1.5B stand-in model killed for low memory while loading |
+| LLM tokens/s | not measured | Moto g32 | 1.5B stand-in model killed for low memory while loading |
+| Battery drain per hour of shift | not measured | Moto g32 | phone was charging during the run |
 
-## Moto g32 benchmarks, 20 Dec (placeholder: the lead fills these from the phone run)
+## Moto g32 benchmarks, 20 Dec
+
+Snapdragon 680, Android 13. Debug build of `main` at 8d074a1 (package `in.saakshi.rider.bench`) with a local timing hook that logs classifier time in microseconds (the HUD CSV rounds to whole ms); the hook is not committed. The CNN is the synthetic-trained int8 `activity_v1.tflite`, used for speed only and not shipped. Every number below is from a run on the phone.
 
 | Metric | Value | Notes |
 |---|---|---|
-| Classifier latency per window, CPU | _TBD_ | |
-| Classifier latency per window, GPU | _TBD_ | |
-| Passport generation / verification | _TBD_ | |
-| LLM payout parse on the phone | _TBD_ | |
-| Battery temperature / thermal status during the benchmark | _TBD_ | |
+| Classifier per window, heuristic (shipped) | median 14 µs, p95 133 µs (n=289) | Replay at 20×; the HUD shows 0 ms |
+| Classifier per window, CNN, CPU (Force CPU) | median 440 µs, p95 739 µs, max 1.6 ms (n=289) | |
+| Classifier per window, CNN, GPU (NPU not available) | median 2.6 ms, p95 12.7 ms, max 15.1 ms (n=289) | About 2 ms back to back; 10–14 ms on 136 windows that follow an idle gap. CPU is 6× faster at the median |
+| App CPU during replay | median 3–4 % | HUD sampler |
+| Passport generation, TEE key (no StrongBox) | 283, 285, 286, 296, 345 ms; median 286 ms | The app's "Made in N ms"; key generation not included |
+| Passport verification, full `.saakshi` | 52 ms (n=1), VALID + DEMO DATA | The app's "Checked in N ms" |
+| Speech-to-text, sherpa-onnx Whisper tiny int8 (en) | first run 4742 ms (decode 2019 ms); later runs about 2.0 s for 6.6 s of audio (0.30× real time) | LibriSpeech `0.wav` fed to `Stt`, not the live mic; transcript exact in 4 of 4 runs |
+| LLM parse (Qwen2.5-1.5B q8 stand-in, 1.6 GB) | not measured | Low-memory killer while loading, on GPU and CPU; no inference ran. Try Gemma 3 1B int4 (0.6 GB) next |
+| Battery / temperature / thermal | 13 → 12 %, 30.0 → 33.0 °C, status 0 | On a 500 mA charger, so no drain-per-hour figure |
 
 ## Emulator and host numbers (not a phone, 20 Dec)
 
