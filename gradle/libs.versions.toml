@@ -19,6 +19,7 @@ coroutines = "1.11.0"
 junit = "4.13.2"
 pdfbox-android = "2.0.27.0"
 pdfbox = "2.0.37"
+playLocation = "21.4.0"
 
 [libraries]
 core = { module = "androidx.core:core-ktx", version.ref = "core" }
@@ -48,6 +49,7 @@ coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", ve
 junit = { module = "junit:junit", version.ref = "junit" }
 pdfbox-android = { module = "com.tom-roush:pdfbox-android", version.ref = "pdfbox-android" }
 pdfbox = { module = "org.apache.pdfbox:pdfbox", version.ref = "pdfbox" }
+play-location = { module = "com.google.android.gms:play-services-location", version.ref = "playLocation" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

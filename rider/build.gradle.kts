@@ -109,6 +109,7 @@ dependencies {
     implementation(libs.mlkit.barcode)
     implementation(libs.litert)
     implementation(libs.litertlm)
+    implementation(libs.play.location)
     implementation(files(sherpa).builtBy(fetchSherpa))
     // Bouncy Castle is only for certificate-encrypted PDFs, which statement import does not open.
     implementation(libs.pdfbox.android) { exclude(group = "org.bouncycastle") }

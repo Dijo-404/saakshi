@@ -30,6 +30,8 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -64,6 +66,7 @@ import saakshi.rider.role.RolePicker
 import saakshi.rider.shift.KeepScreen
 import saakshi.rider.shift.ShiftService
 import saakshi.rider.shift.Tile
+import saakshi.rider.shift.Transitions
 import saakshi.rider.sim.SimScreen
 import saakshi.rider.telemetry.Telemetry
 import saakshi.rider.ui.Cta
@@ -103,6 +106,7 @@ fun SettingsScreen(graph: Graph, role: AppRole, onRole: (AppRole) -> Unit, check
 
 @Composable
 private fun Main(graph: Graph, role: AppRole, onRole: (AppRole) -> Unit, check: Check, open: (Sub) -> Unit) {
+    var wiped by remember { mutableIntStateOf(0) }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -123,6 +127,8 @@ private fun Main(graph: Graph, role: AppRole, onRole: (AppRole) -> Unit, check: 
         }
         if (role.can(Perm.RIDE)) {
             FuelRate(graph)
+            // Re-read after Delete my data, which turns the suggestion off.
+            key(wiped) { SuggestShift(graph) }
             Dots()
             if (BuildConfig.LOGGER) {
                 Ghost({ open(Sub.LOGGER) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.settings_logger)) }
@@ -133,7 +139,7 @@ private fun Main(graph: Graph, role: AppRole, onRole: (AppRole) -> Unit, check: 
             Dots()
             BackupSection(graph, busy(graph))
             Dots()
-            Delete(graph)
+            Delete(graph) { wiped++ }
         }
         if (role.can(Perm.VERIFY)) {
             Forget(check)
@@ -314,18 +320,18 @@ private fun FuelRate(graph: Graph) {
 private fun Tools() {
     val hud by Telemetry.hud.collectAsStateWithLifecycle()
     val cpu by Telemetry.forceCpu.collectAsStateWithLifecycle()
-    Toggle(R.string.settings_hud, hud, Telemetry::setHud)
-    Toggle(R.string.settings_force_cpu, cpu, Telemetry::setForceCpu)
+    Toggle(R.string.settings_hud, hud, set = Telemetry::setHud)
+    Toggle(R.string.settings_force_cpu, cpu, set = Telemetry::setForceCpu)
 }
 
 @Composable
-private fun Toggle(@StringRes label: Int, on: Boolean, set: (Boolean) -> Unit) {
+internal fun Toggle(@StringRes label: Int, on: Boolean, enabled: Boolean = true, set: (Boolean) -> Unit) {
     Row(
-        Modifier.fillMaxWidth().toggleable(on, role = Role.Switch, onValueChange = set),
+        Modifier.fillMaxWidth().toggleable(on, enabled = enabled, role = Role.Switch, onValueChange = set),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(stringResource(label), Modifier.weight(1f))
-        Switch(on, onCheckedChange = null)
+        Switch(on, onCheckedChange = null, enabled = enabled)
     }
 }
 
@@ -339,7 +345,7 @@ private fun busy(graph: Graph): Boolean {
 }
 
 @Composable
-private fun Delete(graph: Graph) {
+private fun Delete(graph: Graph, onWiped: () -> Unit) {
     val scope = rememberCoroutineScope()
     var asking by remember { mutableStateOf(false) }
     var done by remember { mutableStateOf(false) }
@@ -368,12 +374,14 @@ private fun Delete(graph: Graph) {
                             graph.issuer.last.value = null
                             graph.signer.reset()
                             graph.prefs.wipe()
+                            Transitions.sync(graph.app)
                             graph.app.cacheDir.resolve("share").deleteRecursively()
                             graph.app.filesDir.resolve("logs").deleteRecursively()
                             graph.app.filesDir.resolve("telemetry").deleteRecursively()
                             graph.app.filesDir.resolve("eval").deleteRecursively()
                         }
                         done = true
+                        onWiped()
                     }
                 }) { Text(stringResource(R.string.settings_delete_yes), color = MaterialTheme.colorScheme.error) }
             },

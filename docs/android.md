@@ -18,7 +18,8 @@ One app (`in.saakshi.rider`) with three roles (`architecture.md` D39). Rider per
 | `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` | The direct "Let app always run in background?" request | Keep Saakshi running → Turn off battery optimisation | Falls back to the battery-optimisation list if the request can't open |
 | `BIND_QUICK_SETTINGS_TILE` (on the `shift.Tile` service) | Quick Settings **Shift** tile starts or ends a shift (D52) | Added by the rider: Settings → **Add Shift tile to Quick Settings** (Android 13+), or by editing the Quick Settings panel | Not a runtime permission; it only lets the system bind the tile. Taps open the transparent `shift.Trampoline` activity, so the service still starts while the app is visible |
 | `ACCESS_BACKGROUND_LOCATION` | **Not requested** | — | Not needed: the service starts while the app is visible (also from the Shift tile, via its trampoline activity) |
-| `ACTIVITY_RECOGNITION` | **Not requested** | — | We use raw accelerometer and gyroscope, which need no permission |
+| `ACTIVITY_RECOGNITION` | Optional shift start suggestion (Play services Activity Recognition Transition API, D54). The shift itself uses raw accelerometer and gyroscope, which need no permission | When **Suggest starting a shift when I start riding** is turned on (with `POST_NOTIFICATIONS` on Android 13+) | Denied: the setting stays off. Without Play services the setting is disabled |
+| `RECEIVE_BOOT_COMPLETED` | Re-register the transition updates after a reboot (and `MY_PACKAGE_REPLACED` after an update) when the suggestion setting is on | Normal (manifest only) | `shift.TransitionReceiver`, not exported |
 | `INTERNET` | **`demo` and `prod`: not requested** | — | Models are loaded from a folder the user picks. Only `src/dev/AndroidManifest.xml` adds INTERNET, for model download. `demo`/`prod` remove `INTERNET` and `ACCESS_NETWORK_STATE` merged in by libraries (`tools:node="remove"`) |
 
 ### Lender role (verifier)
@@ -90,6 +91,7 @@ One app (`in.saakshi.rider`) with three roles (`architecture.md` D39). Rider per
 - The service is `START_NOT_STICKY` and persists the shift state. Wrap `startForeground` in try/catch.
 - Run inference in batches when each sensor batch arrives, not per sample.
 - The LLM loads lazily on the first pending notification and unloads after 2 min idle.
+- The shift start suggestion (D54) uses Play services activity transitions, not our sensors, so nothing of ours runs until a transition arrives. Each wake-up is written to `files/telemetry/telemetry.csv` (dev and demo builds) as source `wake_vehicle` or `wake_bicycle`, so its battery cost can be measured on a phone. Not measured yet.
 - Measure: battery % at start and end of a ≥ 60 min logged walk or ride, screen off. Report %/h. Not done yet. So far there is only an Android batterystats estimate on the Moto g32 (≈ 55 mAh/h ≈ 1.4 %/h, Saakshi only, 20 min, screen excluded, indoors; README "Measured numbers").
 
 ## 4. OEM background limits (vivo / iQOO OriginOS, Xiaomi, Oppo, Realme, Samsung)

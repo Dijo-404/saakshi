@@ -38,6 +38,14 @@ class Prefs(context: Context) {
         get() = sp.getLong("shiftStart", 0)
         set(v) = sp.edit().putLong("shiftStart", v).apply()
 
+    var suggestShift: Boolean
+        get() = sp.getBoolean("suggestShift", false)
+        set(v) = sp.edit().putBoolean("suggestShift", v).apply()
+
+    var lastSuggest: Long
+        get() = sp.getLong("lastSuggest", 0)
+        set(v) = sp.edit().putLong("lastSuggest", v).apply()
+
     var lastBeat: Long
         get() = sp.getLong("lastBeat", 0)
         set(v) = sp.edit().putLong("lastBeat", v).apply()

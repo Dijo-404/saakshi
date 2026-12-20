@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="suggest_setting">Suggest starting a shift when I start riding</string>
+    <string name="suggest_note">Android notices on this phone when you start riding, and Saakshi asks, at most once every 30 minutes. A shift never starts without your tap.</string>
+    <string name="suggest_unavailable">This phone has no Google Play services, so Saakshi can\'t notice when you start riding.</string>
+    <string name="suggest_denied">Saakshi needs the physical activity and notification permissions to suggest a shift.</string>
+    <string name="suggest_channel">Shift suggestions</string>
+    <string name="suggest_title">Looks like you\'re riding. Start your shift?</string>
+    <string name="suggest_start">Start shift</string>
+    <string name="suggest_not_now">Not now</string>
+</resources>

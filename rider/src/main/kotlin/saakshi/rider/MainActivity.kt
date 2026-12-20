@@ -18,6 +18,7 @@ import saakshi.rider.role.Locked
 import saakshi.rider.role.Perm
 import saakshi.rider.role.Role
 import saakshi.rider.settings.Language
+import saakshi.rider.shift.Transitions
 import saakshi.rider.ui.Root
 import saakshi.rider.ui.SaakshiTheme
 import saakshi.rider.ui.Tab
@@ -51,6 +52,8 @@ class MainActivity : ComponentActivity() {
         // Kept across process death, so a restored activity still runs the background check in onStart.
         stoppedAt = savedInstanceState?.getLong(STOPPED) ?: 0L
         tab = savedInstanceState?.getString(TAB)?.let(::tabNamed) ?: shown(intent)
+        // A force stop or a Play services data reset drops the transition updates; opening the app restores them.
+        if (savedInstanceState == null && graph.prefs.suggestShift) Transitions.sync(this)
         setContent {
             SaakshiTheme {
                 LaunchedEffect(incoming) {
@@ -109,6 +112,7 @@ class MainActivity : ComponentActivity() {
         // A new role opens on its own first tab.
         tab = null
         ready = graph.prefs.riderReady
+        Transitions.sync(this)
     }
 
     private fun tabNamed(name: String) = Tab.entries.firstOrNull { it.name == name }
