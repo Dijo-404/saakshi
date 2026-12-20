@@ -46,7 +46,7 @@ Round 2 submission build.
 
 ### Security
 - Passports issued more than a day in the future are INVALID (reason FUTURE).
-- Certificate chain dates are judged at signing time: at `issuedAt` for passports and at `createdAt` for backups.
+- Certificate chain dates are judged at the scan or restore time, not at a date the signer picks. A v2 passport that has not expired may fall back to `issuedAt` (VALID, but it does not mark the key verified); a backup may fall back to `createdAt` when it is at most 365 days old and not in the future. v1 passports get no fallback, and an EXPIRED passport never marks its key verified.
 - Backups use 600,000 PBKDF2 iterations. Older backups made with 210,000 still open.
 - Restore forces `demo = true` on every row of an unattested backup and on rows that lack the demo column. Demo is forced after decoding, so a crafted file cannot clear it.
 - Restore refuses rows that miss a required column and validates enum columns.

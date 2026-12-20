@@ -33,7 +33,10 @@ data class Verdict(
     val attestedNow: Boolean = false,
     val demo: Boolean = false,
     val stale: Boolean = false,
-)
+) {
+    /** Only a VALID file whose chain passed at the scan proves the key for later QR-only scans; EXPIRED never does. */
+    val provesKey: Boolean get() = status == Status.VALID && attestedNow
+}
 
 class Verifier(
     private val roots: List<X509Certificate>,
@@ -67,8 +70,12 @@ class Verifier(
         }
         if (payload.subject != Crypto.subject(k)) return base.copy(reason = Reason.SUBJECT)
         val chained = envelope.chain.isNotEmpty()
-        // The chain is judged when the passport was signed, so an intermediate expiring later can't turn it red.
-        if (chained) attest(envelope.chain, k, payload.issuedAt)?.let { return base.copy(reason = it) }
+        // issuedAt is signer-chosen, so it may stand in for the scan time only while an unexpired v2 passport bounds it.
+        val unexpired = payload.expiresAt.let { it != null && now <= it }
+        val chainedNow = chained && attest(envelope.chain, k, now) == null
+        if (chained && !chainedNow) {
+            attest(envelope.chain, k, now, payload.issuedAt.takeIf { unexpired })?.let { return base.copy(reason = it) }
+        }
         // The rider's offline clock sets issuedAt; a clock set ahead would push the validity window into the future.
         if (payload.issuedAt > now + SKEW_MS) return base.copy(reason = Reason.FUTURE)
         val attested = chained && certDigests.isNotEmpty()
@@ -81,19 +88,25 @@ class Verifier(
         // Checked last, so a forged or broken passport is INVALID rather than merely expired; the reason keeps the key state.
         val expired = payload.expiresAt.let { it != null && now > it }
         return when {
-            expired -> base.copy(status = Status.EXPIRED, reason = unproven, attestedNow = attested)
-            unproven == null -> base.copy(status = Status.VALID, attestedNow = attested)
+            expired -> base.copy(status = Status.EXPIRED, reason = unproven, attestedNow = attested && chainedNow)
+            unproven == null -> base.copy(status = Status.VALID, attestedNow = attested && chainedNow)
             else -> base.copy(status = Status.UNVERIFIED, reason = unproven)
         }
     }
 
     /**
      * The passport's key rules for other signed files (backups, D53): an attested chain, this app, pinned cert.
-     * [at]: when the file was signed; certificate dates are judged then, as a backup is restored long after.
+     * Certificate dates are judged at [now]; [signedAt] may stand in only after a certificate has since expired.
      */
-    fun genuine(k: ByteArray, chain: List<String>, at: Long): Reason? = when {
+    fun genuine(k: ByteArray, chain: List<String>, now: Long, signedAt: Long? = null): Reason? = when {
         chain.isEmpty() -> Reason.NOT_ATTESTED
-        else -> attest(chain, k, at) ?: Reason.CERT_NOT_PINNED.takeIf { certDigests.isEmpty() }
+        else -> attest(chain, k, now, signedAt) ?: Reason.CERT_NOT_PINNED.takeIf { certDigests.isEmpty() }
+    }
+
+    // A pass at an earlier [signedAt] after a fail at [now] can only mean a certificate expired in between.
+    private fun attest(chain: List<String>, k: ByteArray, now: Long, signedAt: Long?): Reason? {
+        val reason = attest(chain, k, now)
+        return if (reason == Reason.CHAIN && signedAt != null && signedAt <= now) attest(chain, k, signedAt) else reason
     }
 
     private fun attest(chain: List<String>, k: ByteArray, at: Long): Reason? {

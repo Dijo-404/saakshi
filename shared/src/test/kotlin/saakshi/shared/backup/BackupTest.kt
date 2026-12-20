@@ -145,20 +145,44 @@ class BackupTest {
         assertEquals(emptyList<JsonObject>(), opened.tables["payouts"])
     }
 
-    @Test
-    fun chainJudgedWhenTheBackupWasMade() {
+    private fun viaIntermediate(notAfter: String): SoftSigner {
         val c = KeyPairGenerator.getInstance("EC").apply { initialize(256) }.generateKeyPair()
-        val chain = listOf(
-            Certs.cert(Fixtures.keyA.public, c.private, "Saakshi Test Leaf", listOf(Certs.attestation(Certs.keyDescription()))),
-            // Expires about ten weeks after the backup below is made.
-            Certs.cert(c.public, Fixtures.keyB.private, "Saakshi Test Intermediate", Certs.ca(), "270301000000Z"),
-            rootDer,
+        return SoftSigner(
+            Fixtures.keyA,
+            listOf(
+                Certs.cert(Fixtures.keyA.public, c.private, "Saakshi Test Leaf", listOf(Certs.attestation(Certs.keyDescription()))),
+                Certs.cert(c.public, Fixtures.keyB.private, "Saakshi Test Intermediate", Certs.ca(), notAfter),
+                rootDer,
+            ),
         )
-        val year = 365L * 24 * 60 * 60 * 1000
-        val file = Backup.seal(tables, now, SoftSigner(Fixtures.keyA, chain), pass)
-        assertFalse(Backup.open(file, pass, verifier, now + year, allowSoftware = false).demo)
-        val late = Backup.seal(tables, now + year, SoftSigner(Fixtures.keyA, chain), pass)
-        assertEquals(Reason.CHAIN, refused(Problem.NOT_GENUINE) { Backup.open(late, pass, verifier, now + year, false) }.reason)
+    }
+
+    @Test
+    fun intermediateExpiredSinceARecentBackupStillOpens() {
+        // The intermediate expires on 1 Dec 2026, between the backup (30 days ago) and the restore.
+        val file = Backup.seal(tables, now - 30 * DAY, viaIntermediate("261201000000Z"), pass)
+        assertFalse(Backup.open(file, pass, verifier, now, allowSoftware = false).demo)
+        val yearLater = Backup.seal(tables, now - 30 * DAY, viaIntermediate("270301000000Z"), pass)
+        assertFalse(Backup.open(yearLater, pass, verifier, now - 30 * DAY + Backup.MAX_AGE_MS, false).demo)
+    }
+
+    @Test
+    fun backdatedBackupJudgedNow() {
+        val signer = viaIntermediate("261201000000Z")
+        val old = Backup.seal(tables, now - 400 * DAY, signer, pass)
+        assertEquals(Reason.CHAIN, refused(Problem.NOT_GENUINE) { Backup.open(old, pass, verifier, now, false) }.reason)
+        val sound = Backup.seal(tables, now - 400 * DAY, viaIntermediate("491231235959Z"), pass)
+        assertFalse(Backup.open(sound, pass, verifier, now, false).demo)
+        val late = Backup.seal(tables, now, signer, pass)
+        assertEquals(Reason.CHAIN, refused(Problem.NOT_GENUINE) { Backup.open(late, pass, verifier, now, false) }.reason)
+    }
+
+    @Test
+    fun backupFromTheFutureRefused() {
+        val signer = viaIntermediate("491231235959Z")
+        assertFalse(Backup.open(Backup.seal(tables, now + Verifier.SKEW_MS, signer, pass), pass, verifier, now, false).demo)
+        val ahead = Backup.seal(tables, now + Verifier.SKEW_MS + 1, signer, pass)
+        assertEquals(Reason.CHAIN, refused(Problem.NOT_GENUINE) { Backup.open(ahead, pass, verifier, now, false) }.reason)
     }
 
     @Test
@@ -168,6 +192,10 @@ class BackupTest {
         assertTrue(plain.contentEquals(Backup.decrypt(old, pass)))
         val weak = Backup.encrypt(plain, pass, SecureRandom(), Backup.MIN_ITERATIONS - 1)
         refused(Problem.UNREADABLE) { Backup.decrypt(weak, pass) }
+    }
+
+    private companion object {
+        const val DAY = 24 * 60 * 60 * 1000L
     }
 
     private fun x509(der: ByteArray) =
