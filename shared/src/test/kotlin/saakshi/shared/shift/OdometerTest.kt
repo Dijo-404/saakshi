@@ -47,6 +47,10 @@ class OdometerTest {
         // Long gaps count at most a minute.
         assertEquals(420L, o.step(Fix(605_000, 7f, 5f, false), false))
         assertEquals(0L, o.step(Fix(605_000, 7f, 5f, false), false))
+        // Standing still: speed noise is not distance, and the next ride counts only its own interval.
+        assertEquals(0L, o.step(Fix(610_000, 0.3f, 15f, false), false))
+        assertEquals(0L, o.step(Fix(670_000, 0.2f, 15f, false), false))
+        assertEquals(25L, o.step(Fix(675_000, 5f, 5f, false), false))
     }
 
     @Test

@@ -27,12 +27,13 @@ class Odometer {
             anchor = fix
             return 0
         }
-        val m = if (fix.lat != null && fix.lon != null && prev.lat != null && prev.lon != null) {
-            metres(prev.lat, prev.lon, fix.lat, fix.lon)
-        } else {
-            // Replay logs keep no coordinates (rule 4), so speed over time stands in.
-            fix.speedMps * minOf(fix.t - prev.t, MAX_GAP_MS) / 1000.0
+        if (fix.lat == null || fix.lon == null || prev.lat == null || prev.lon == null) {
+            // Replay logs keep no coordinates (rule 4): speed over the time since the last fix stands in.
+            anchor = fix
+            if (fix.speedMps < MIN_SPEED_MPS) return 0
+            return (fix.speedMps * minOf(fix.t - prev.t, MAX_GAP_MS) / 1000.0).roundToLong()
         }
+        val m = metres(prev.lat, prev.lon, fix.lat, fix.lon)
         // Inside the fix's own error it is jitter; keeping the anchor lets slow movement still add up.
         if (m < fix.accuracyM) return 0
         anchor = fix
@@ -42,5 +43,7 @@ class Odometer {
     companion object {
         const val MAX_ACCURACY_M = 50f
         const val MAX_GAP_MS = 60_000L
+        // GPS speed noise while standing still stays below this.
+        const val MIN_SPEED_MPS = 0.5f
     }
 }

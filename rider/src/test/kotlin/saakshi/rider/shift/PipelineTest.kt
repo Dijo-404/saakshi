@@ -46,6 +46,10 @@ class PipelineTest {
         val ride = sink.rows.first()
         assertTrue(ride.fixes > 0 && ride.speedKmh!! >= 8)
         assertTrue(sink.integrity.none { it.type == "MOCK_FIX" })
+        // No coordinates in the log, so distance comes from speed: a few km over the two rides, at most a boundary fix while waiting.
+        val riding = sink.rows.filter { it.kind == "RIDING" }.sumOf { it.distanceM }
+        assertTrue("$riding", riding in 2_000..8_000)
+        assertTrue(sink.rows.single { it.kind == "WAITING" }.distanceM < 60)
     }
 
     @Test
