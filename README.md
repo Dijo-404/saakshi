@@ -57,8 +57,8 @@ All nine screenshots are from an Android emulator (x86_64, android-36), test bui
 
 Also built:
 - **Integrity checks.** Mock location, impossible jumps and speed-versus-motion mismatch. A recent mock location makes the passport refuse to sign (`MOCK_LOCATION_RECENT`).
-- **Lender tools.** VALID, KEY NOT VERIFIED (yellow), EXPIRED and INVALID verdicts; Recent checks history (newest 200, encrypted); PDF report; offline JSON export for lender systems.
-- **Rider tools.** Fuel cost per km and net income; encrypted backup and restore (`.saakshibak`); voice questions in English, Tamil and Hindi; app lock with fingerprint or screen lock; roles (Rider, Lender, Tester) with the screen lock needed to switch.
+- **Lender tools.** VALID, KEY NOT VERIFIED (yellow), EXPIRED and INVALID verdicts; Recent checks history (newest 200, encrypted); PDF report.
+- **Rider tools.** Offline JSON export of the passport for lender systems (Passport tab); fuel cost per km and net income; encrypted backup and restore (`.saakshibak`); voice questions in English, Tamil and Hindi; app lock with fingerprint or screen lock; roles (Rider, Lender, Tester) with the screen lock needed to switch.
 - **Privacy.** The core loop runs offline. The `demo` and `prod` builds have no INTERNET permission, checked in CI by `scripts/manifest.sh`. Raw coordinates, notification text and audio are not stored. Only the signed summary leaves the phone, and only when the rider shares it.
 
 ## Try it in two minutes
@@ -108,7 +108,7 @@ sequenceDiagram
   Rider->>RA: Work shifts, confirm each payout
   Rider->>RA: Generate Income Passport (7, 30 or 90 days, exact or range)
   RA->>RA: Integrity gate, score 13 weeks, sign with Keystore key
-  RA-->>Rider: QR + .saakshi file
+  RA-->>Rider: QR + .saakshi file + JSON export
   Rider->>LA: Share the .saakshi file once
   LA->>LA: Check signature and key attestation, remember the key
   LA-->>Lender: VALID (green)
@@ -116,7 +116,7 @@ sequenceDiagram
   LA->>LA: Check signature against the remembered key, check expiry
   LA-->>Lender: VALID, or KEY NOT VERIFIED (yellow) if the file was never seen
   Lender->>LA: Pick tenure and rate
-  LA-->>Lender: Loan guide, PDF, JSON export, Recent checks
+  LA-->>Lender: Loan guide, PDF, Recent checks
 ```
 
 1. **Witness the work.** A foreground service reads batched motion sensors and duty-cycled GPS. The classifier labels each window VEHICLE, WALKING or STATIONARY, and the segmenter turns that into riding, drop-off and waiting.
@@ -127,7 +127,7 @@ sequenceDiagram
 
 ## Proof
 
-Every number below is copied from [docs/prd.md §4](docs/prd.md#4-success-metrics-measured-and-reported-in-readme-and-deck) and [ml/REPORT.md](ml/REPORT.md). Each row says where it was measured.
+Every number below is copied from [docs/prd.md §4](docs/prd.md#4-success-metrics-measured-and-reported-in-readme-and-deck), and [ml/REPORT.md](ml/REPORT.md) (emulator and host table, synthetic-data F1). ml/REPORT.md's phone table is not filled in yet, so the Moto g32 figures come from prd.md §4 and [docs/ml.md §6](docs/ml.md). Each row says where it was measured.
 
 **On a phone: Moto g32 (Snapdragon 680), 18–19 Dec**
 
@@ -198,10 +198,11 @@ Needs JDK 17 and the Android SDK with platform 37.2 and build-tools 37.0.0 (comp
 git clone https://github.com/Dijo-404/saakshi.git && cd saakshi
 echo "sdk.dir=$HOME/Android/Sdk" > local.properties
 
-./gradlew --console=plain test \
+./gradlew --console=plain ktlintCheck test \
   :rider:assembleDevDebug :rider:assembleDemoDebug \
   :rider:processProdDebugManifest :rider:lintDemoDebug
 scripts/manifest.sh          # fails if demo or prod asks for INTERNET
+uvx ruff@0.17.8 check ml && python -m pytest ml/tests -q -m "not slow"   # ml job, needs ml/requirements.txt
 
 adb install rider/build/outputs/apk/demo/debug/rider-demo-debug.apk
 ```

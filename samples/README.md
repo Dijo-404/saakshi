@@ -30,12 +30,13 @@ flowchart TD
     SRC -- yes --> RX["RegexParser.parse(title, text)"]
     RX -- "no amount" --> NONE["NONE: nothing stored"]
     RX -- "confident: one amount, a kind, no trap" --> VAL
-    RX -- "unsure" --> LLM{"LLM model installed?"}
+    RX -- "trap: a NONE keyword (offer, target, summary)" --> TRAP["NONE: nothing stored, LLM not asked"]
+    RX -- "unsure: several amounts or no kind" --> LLM{"LLM model installed?"}
     LLM -- no --> DROP2["nothing stored (the rider can add it manually)"]
     LLM -- yes --> ASK["LiteRT-LM with the prompt below"]
     ASK --> ACC["acceptLlm: JSON parses, kind known, amount equals one found in the text"]
     ACC -- "fails, or NONE" --> NONE
-    ACC -- passes --> VAL{"0 < paise <= 5,000,000?"}
+    ACC -- "passes, then merge() (rules below)" --> VAL{"0 < paise <= 5,000,000?"}
     VAL -- no --> NONE
     VAL -- yes --> PEND["pending payout (Payout Sim source: demo = true); the rider confirms or rejects"]
 ```

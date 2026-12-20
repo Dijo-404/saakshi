@@ -38,7 +38,7 @@ Screen recording plus a phone camera shot. No slides. Shows the product working 
 8. Show the telemetry HUD: latency, tokens/s, battery temperature, NPU/GPU vs CPU.
 
 ### 3. Team video: 60–120 s, unlisted YouTube or Drive
-Script in `pitch.md`. All three members on camera. Murugan's story, 20 s of the demo, one measured number, who pays, the ask.
+Script in `docs/video.md` (about 3 minutes; cut to the portal's real limit, see its *cut first* rows). The older 60–120 s cut in `pitch.md` is replaced. All three members on camera. Murugan's story, 20 s of the demo, one measured number, who pays, the ask.
 
 ### 4. Code repository
 - **Link:** `https://github.com/Dijo-404/saakshi` (public)

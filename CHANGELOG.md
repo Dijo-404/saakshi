@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to Saakshi. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions are the rider app's `versionName` (`rider/build.gradle.kts`). Decision numbers (D) are in `docs/architecture.md`; feature numbers (F) are in `docs/prd.md`.
+All notable changes to Saakshi. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). From 0.3.0, versions are the rider app's `versionName` (`rider/build.gradle.kts`). 0.1.0 and 0.2.0 are changelog milestones: the APKs built at both already reported `versionName` 0.2.0. Decision numbers (D) are in `docs/architecture.md`; feature numbers (F) are in `docs/prd.md`.
 
 ## [0.3.0] - 2026-12-20
 
@@ -17,7 +17,7 @@ Round 2 submission build.
 - Encrypted backup and restore of the rider's records (D53, F27). Settings → Back up records writes a `.saakshibak` file: AES-256-GCM, passphrase of at least 8 characters, signed and attested with the passport key. Restore merges by content in one transaction and reports what it added.
 - Shift start suggestion (D54, F28). Opt-in. When Play services activity transitions see the rider start riding, a notification asks "Start your shift?". It never starts a shift without the tap, and posts at most once per 30 min. Not yet tested on a phone; battery cost not measured.
 - Offline JSON export for lender systems (D55, F29). Passport tab → "Export for lender systems (JSON)" shares `saakshi-<id>.json`: the exact `.saakshi` object plus an unsigned weekly breakdown. BAND passports leave the weeks out.
-- Test vectors `valid-v2`, `band-v2`, `expired-v2`, `restored-v2`, `tampered-v2` and `unknown-field-v2` in `shared/test-vectors/`. The v1 vectors are unchanged.
+- Test vectors `valid-v2`, `band-v2`, `expired-v2`, `restored-v2`, `tampered-v2` and `unknown-field-v2` in `shared/test-vectors/`. `expired-v2` is issued 30 days before the others, so it already reads EXPIRED on a real clock. The v1 vectors are unchanged.
 - Measurements on an emulator and a Linux host (not a phone): synthetic-data F1, classifier latency, passport time, LLM parse accuracy and speed. See README "Proof" and `ml/REPORT.md`.
 
 ### Changed

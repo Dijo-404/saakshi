@@ -29,7 +29,7 @@ fun main() {
     write("valid-v2.qr.txt", Codec.qr(v2))
     write("valid-v2.saakshi", Codec.file(v2))
     write("attested-v2.saakshi", Codec.file(Passport.seal(Fixtures.payloadV2(), signer, withChain = true)))
-    write("expired-v2.qr.txt", Codec.qr(Passport.seal(Fixtures.payloadV2(days = 7), signer, withChain = false)))
+    write("expired-v2.qr.txt", Codec.qr(Passport.seal(Fixtures.payloadV2(days = 7, issuedAt = Fixtures.OLD_ISSUED_AT), signer, withChain = false)))
     write("band-v2.qr.txt", Codec.qr(Passport.seal(Fixtures.payloadV2(Disclosure.BAND, demo = true), signer, withChain = false)))
     // A 30-day passport stretched to 90 days: a well-formed v2 field set, so only the signature catches it.
     val extended = JsonObject(v2.p + ("expiresAt" to JsonPrimitive(Fixtures.ISSUED_AT + 90 * Passport.DAY_MS)))

@@ -201,14 +201,17 @@ class VerifierTest {
 
     @Test
     fun expiredV2() {
-        assertEquals(Status.VALID, check("expired-v2.qr.txt", verifier(known = true), at = Fixtures.ISSUED_AT + 7 * DAY).status)
-        val verdict = check("expired-v2.qr.txt", at = Fixtures.ISSUED_AT + 8 * DAY)
+        val old = Fixtures.OLD_ISSUED_AT
+        assertEquals(Status.VALID, check("expired-v2.qr.txt", verifier(known = true), at = old + 7 * DAY).status)
+        val verdict = check("expired-v2.qr.txt", at = old + 8 * DAY)
         assertEquals(Status.EXPIRED, verdict.status)
-        assertEquals(Fixtures.ISSUED_AT + 7 * DAY, verdict.payload!!.expiresAt)
+        assertEquals(old + 7 * DAY, verdict.payload!!.expiresAt)
+        // Judges and the film crew paste it from 20 Dec 2026, so it must already be EXPIRED then.
+        assertEquals(Status.EXPIRED, check("expired-v2.qr.txt", at = Fixtures.ISSUED_AT).status)
         assertFalse(verdict.attestedNow)
         // The key state survives, so the lender still learns the figures come from an unproven key.
         assertEquals(Reason.NOT_ATTESTED, verdict.reason)
-        assertEquals(null, check("expired-v2.qr.txt", verifier(known = true), at = Fixtures.ISSUED_AT + 8 * DAY).reason)
+        assertEquals(null, check("expired-v2.qr.txt", verifier(known = true), at = old + 8 * DAY).reason)
     }
 
     @Test

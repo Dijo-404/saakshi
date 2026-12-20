@@ -15,7 +15,7 @@ One app (`in.saakshi.rider`) with three roles (`architecture.md` D39). Rider per
 | Notification access (`BIND_NOTIFICATION_LISTENER_SERVICE` on the service) | Reading payout alerts | From the Earnings screen; opens `Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS` | Explain clearly: "We read only amounts from the apps you choose. Text is never saved." If the switch is greyed out (Android 13+ sideload): Settings → Apps → Saakshi → ⋮ → Allow restricted settings |
 | `RECORD_AUDIO` | Voice questions | First tap on the mic | |
 | `WAKE_LOCK` | `PARTIAL_WAKE_LOCK` during a shift or logger session | Normal (manifest only) | |
-| `HIGH_SAMPLING_RATE_SENSORS` | Declared in the manifest | Normal (manifest only) | Android 12+ needs it only above 200 Hz; the shift uses 25 Hz and the logger 50 Hz |
+| `HIGH_SAMPLING_RATE_SENSORS` | **Not declared** | — | Android 12+ needs it only above 200 Hz; the shift samples at 25 Hz and the logger at 50 Hz |
 | `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` | The direct "Let app always run in background?" request | Keep Saakshi running → Turn off battery optimisation | Falls back to the battery-optimisation list if the request can't open |
 | `BIND_QUICK_SETTINGS_TILE` (on the `shift.Tile` service) | Quick Settings **Shift** tile starts or ends a shift (D52) | Added by the rider: Settings → **Add Shift tile to Quick Settings** (Android 13+), or by editing the Quick Settings panel | Not a runtime permission; it only lets the system bind the tile. Taps open the transparent `shift.Trampoline` activity, so the service still starts while the app is visible |
 | `ACCESS_BACKGROUND_LOCATION` | **Not requested** | — | Not needed: the service starts while the app is visible (also from the Shift tile, via its trampoline activity) |
@@ -68,7 +68,6 @@ The Quick Settings tile is outside the app lock (D52): it asks for the phone's s
 <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
 <uses-permission android:name="android.permission.RECORD_AUDIO"/>
 <uses-permission android:name="android.permission.WAKE_LOCK"/>
-<uses-permission android:name="android.permission.HIGH_SAMPLING_RATE_SENSORS"/>
 <uses-permission android:name="android.permission.CAMERA"/>
 <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
 <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>

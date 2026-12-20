@@ -21,6 +21,9 @@ internal object Fixtures {
     val keyB by lazy { key("wrong-key") }
     val certDigest: ByteArray = Crypto.sha256("saakshi-test-release-cert".toByteArray())
     const val ISSUED_AT = 1797483600000L
+
+    // 30 days earlier, so the 7-day expired vector already reads EXPIRED on a real clock (from 24 Nov 2026).
+    const val OLD_ISSUED_AT = ISSUED_AT - 30 * Passport.DAY_MS
     const val ID = "PSP-7Q2K9M"
     const val PKG = "in.saakshi.rider"
     val app = AppInfo(PKG, "0.2.0")
@@ -66,7 +69,12 @@ internal object Fixtures {
         expenses: Expenses? = fuel,
         key: KeyPair = keyA,
         restored: Restored? = null,
-    ) = Passport.payload(score(demo, expenses, restored), Crypto.subject(key.public.encoded), ID, ISSUED_AT, app, days, disclosure)
+        issuedAt: Long = ISSUED_AT,
+    ): Payload {
+        val shift = (ISSUED_AT - issuedAt) / Passport.DAY_MS
+        val s = score(demo, expenses, restored).let { it.copy(from = it.from.minusDays(shift), to = it.to.minusDays(shift)) }
+        return Passport.payload(s, Crypto.subject(key.public.encoded), ID, issuedAt, app, days, disclosure)
+    }
 
     fun sign(key: PrivateKey, data: ByteArray): ByteArray =
         Signature.getInstance("SHA256withECDSA").run { initSign(key); update(data); sign() }

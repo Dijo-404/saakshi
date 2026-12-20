@@ -7,7 +7,7 @@
 - Film the app on a real phone, with the status bar visible, so airplane mode shows.
 - Every number said aloud must match README "Proof". Say which phone it came from. Do not quote emulator or synthetic numbers as phone numbers.
 - Replay, sample history and Payout Sim data are demo data. The app labels them DEMO and the verifier shows a DEMO DATA watermark. Keep the label in frame and say it once.
-- The green VALID needs a real phone that has opened the `.saakshi` file. An emulator only shows yellow.
+- The green VALID needs a real phone that has opened the `.saakshi` file. On an emulator the QR shows yellow KEY NOT VERIFIED and the full `.saakshi` file reads INVALID (the attestation chain does not reach a Google root).
 - Voice questions need the speech model files on the phone (`docs/models.txt`). Test them before filming.
 - Before filming, paste `expired-v2.qr.txt` and `tampered-amount.qr.txt` on the Lender phone and check they show EXPIRED and INVALID.
 - Our own footage only. Murugan is an illustrative rider; say so in a caption.

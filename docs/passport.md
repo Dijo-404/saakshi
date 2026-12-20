@@ -189,7 +189,7 @@ Generated once by a separate Gradle task from a committed test-only software EC 
 - `tampered-amount.qr.txt` (change a digit in `p.summary`, re-canonicalise and re-encode, keeping `s` and `k`)
 - `wrong-key.qr.txt` (`s` from key B, with `k` and `subject` from key A)
 - `demo.qr.txt`
-- v2: `valid-v2.qr.txt`, `valid-v2.saakshi`, `attested-v2.saakshi` (FULL, with `expenses`, 30 days), `expired-v2.qr.txt` (7 days), `band-v2.qr.txt` (BAND, demo), `tampered-v2.qr.txt` (`expiresAt` stretched from 30 to 90 days, old signature), `unknown-field-v2.qr.txt` (an extra field, correctly signed), `restored-v2.qr.txt` (FULL, `restored` with 2 weeks from key B's subject)
+- v2: `valid-v2.qr.txt`, `valid-v2.saakshi`, `attested-v2.saakshi` (FULL, with `expenses`, 30 days), `expired-v2.qr.txt` (7 days, issued 30 days before the others, so it reads EXPIRED on any clock after 24 Nov 2026), `band-v2.qr.txt` (BAND, demo), `tampered-v2.qr.txt` (`expiresAt` stretched from 30 to 90 days, old signature), `unknown-field-v2.qr.txt` (an extra field, correctly signed), `restored-v2.qr.txt` (FULL, `restored` with 2 weeks from key B's subject)
 
 Verifier unit tests must return the expected state for each, with a fixed scan time for expiry. `valid-v2.qr.txt` scanned more than 1 day before its `issuedAt` must be INVALID (future); exactly 1 day before is still VALID. ECDSA signatures are randomised, so the generator (`./gradlew :shared:vectors`) only writes files that are missing: delete a vector to regenerate it.
 

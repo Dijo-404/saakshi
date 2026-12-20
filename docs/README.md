@@ -4,10 +4,10 @@ One line per file: what it is for, and who reads it. Diagrams are Mermaid, so Gi
 
 ## Product and pitch
 - [prd.md](prd.md): users, goals, features F0–F30 with priority and status, success metrics. For everyone; start here.
-- [pitch.md](pitch.md): Round 1 text as submitted, deck outline, team video script, judge Q&A. For the pitch and video makers.
+- [pitch.md](pitch.md): Round 1 text as submitted, deck outline, an older 60–120 s team video cut (replaced by video.md), judge Q&A. For the pitch and video makers.
 - [sources.md](sources.md): where every number in the README, PRD, pitch and deck comes from. For anyone quoting a figure.
 - [submission.md](submission.md): the Round 2 submission. For judges.
-- [video.md](video.md): the demo video. For judges and the video editor.
+- [video.md](video.md): the team video script (about 3 minutes; Presentation, 10 points). The demo video shot list is in [round2.md](round2.md) §2. For the video editor.
 
 ## How it works
 - [architecture.md](architecture.md): system overview, data flow, decisions D1–D17 and D37–D55, components. For developers; read before changing code.

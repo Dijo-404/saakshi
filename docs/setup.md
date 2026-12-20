@@ -101,8 +101,8 @@ Stages are cached by input hash; `--force` reruns everything. `ml/README.md` has
 
 ## 9. CI
 `.github/workflows/ci.yml` runs on every push and pull request:
-- **android:** JDK 17, SDK platform 37.2 and build-tools 37.0.0, then `./gradlew test`, `:rider:assembleDevDebug :rider:assembleDemoDebug :rider:processProdDebugManifest :rider:lintDemoDebug`, and `scripts/manifest.sh` (rider demo and prod have no `INTERNET` or `ACCESS_NETWORK_STATE`; rider dev has `INTERNET`). The sherpa-onnx AAR is cached, keyed on its SHA-256.
-- **ml:** Python 3.12 with uv, `ml/requirements.txt` with CPU-only torch, then `pytest ml/tests -q -m "not slow"`.
+- **android:** JDK 17, SDK platform 37.2 and build-tools 37.0.0, then `./gradlew ktlintCheck test`, `:rider:assembleDevDebug :rider:assembleDemoDebug :rider:processProdDebugManifest :rider:lintDemoDebug`, and `scripts/manifest.sh` (rider demo and prod have no `INTERNET` or `ACCESS_NETWORK_STATE`; rider dev has `INTERNET`). The sherpa-onnx AAR is cached, keyed on its SHA-256.
+- **ml:** Python 3.12 with uv, `ml/requirements.txt` with CPU-only torch, then `uvx ruff@0.17.8 check ml` and `pytest ml/tests -q -m "not slow"`.
 
 Run the manifest check locally after a build:
 ```bash

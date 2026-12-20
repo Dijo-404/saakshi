@@ -47,6 +47,8 @@ Style: big type, one idea per slide, real photos of the team riding and testing 
 | 10 | **Roadmap and ask** | Final on the iQOO 16: NPU acceleration, a field pilot with 50 riders, a lender API. "Your phone is your payslip." |
 
 ## Team video: 60–120 s (Round 2 link #3)
+Replaced by `docs/video.md`. Kept for reference.
+
 | Time | Shot | Words |
 |---|---|---|
 | 0–15 s | Hemhalatha on camera, delivery riders outside a restaurant (B-roll we film) | "Every evening outside this restaurant, a dozen riders wait for orders. Most of them can't get a bank loan, because they don't have a salary slip." |
