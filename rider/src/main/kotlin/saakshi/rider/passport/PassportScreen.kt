@@ -65,6 +65,7 @@ import saakshi.rider.Graph
 import saakshi.rider.R
 import saakshi.rider.data.ConsentRow
 import saakshi.rider.data.PassportRow
+import saakshi.rider.earnings.BankCount
 import saakshi.rider.earnings.rupees
 import saakshi.rider.lender.day
 import saakshi.rider.lender.ist
@@ -293,6 +294,7 @@ private fun Issued(graph: Graph, issued: Issue.Issued) {
         Text(stringResource(R.string.payload_valid_until_line, istDate(it)), Modifier.fillMaxWidth(), textAlign = TextAlign.Center, fontWeight = FontWeight.Bold)
     }
     Explanation(p, ai)
+    BankCount(graph)
     Text(stringResource(R.string.passport_generated_in, issued.ms), style = MaterialTheme.typography.bodySmall)
     Ghost({ asking = ConsentRow.SHARED_FILE }, Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.passport_share))
