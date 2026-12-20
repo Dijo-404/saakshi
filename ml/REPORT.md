@@ -67,7 +67,7 @@ The first Moto g32 measurements (classifier latency on CPU and GPU, passport and
 
 ## Moto g32 benchmarks, 20 Dec
 
-Snapdragon 680, Android 13. Debug build of `main` at 8d074a1 (package `in.saakshi.rider.bench`) with a local timing hook that logs classifier time in microseconds (the HUD CSV rounds to whole ms); the hook is not committed. The CNN is the synthetic-trained int8 `activity_v1.tflite`, used for speed only and not shipped. Every number below is from a run on the phone.
+Snapdragon 680, Android 13. Debug build of v0.3.1 (`main` at 8d074a1, package `in.saakshi.rider.bench`) with a local timing hook that logs classifier time in microseconds (the HUD CSV rounds to whole ms); the hook is not committed. The CNN is the synthetic-trained int8 `activity_v1.tflite`, used for speed only and not shipped. Every number below is from a run on the phone.
 
 | Metric | Value | Notes |
 |---|---|---|

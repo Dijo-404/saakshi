@@ -155,7 +155,7 @@ Every number below is copied from [docs/prd.md §4](docs/prd.md#4-success-metric
 | Battery temperature / thermal status during tests | 31 °C, status 0 |
 | On-phone test suite (`rider/src/androidTest`), 20 Dec, Android 13 | 13/13 passed: Keystore sign then verify VALID (hardware-attested), changed amount or swapped key INVALID, QR and `.saakshi` round trips, `shared/test-vectors` same verdicts as on the JVM, fake GPS fix refused (`MOCK_LOCATION_RECENT`), SQLCipher store encrypted at rest ([docs/phone-tests.md](docs/phone-tests.md)) |
 
-**Moto g32 (Snapdragon 680, Android 13) benchmarks, 20 Dec, debug build of main at 8d074a1 with a timing hook (classifier, passport and verifier code unchanged in v0.4.0). Details: [ml/REPORT.md](ml/REPORT.md)**
+**Moto g32 (Snapdragon 680, Android 13) benchmarks, 20 Dec, debug build of v0.3.1 (main at 8d074a1) with a timing hook; v0.4.0 adds only a nesting-depth check to the verifier and the anomaly and bank checks next to the passport. Details: [ml/REPORT.md](ml/REPORT.md)**
 
 | What | Result |
 |---|---|
@@ -208,7 +208,7 @@ Every number below is copied from [docs/prd.md §4](docs/prd.md#4-success-metric
 | Parser and classifier baselines | **Host-measured** | Held-out parser set and heuristic vs speed threshold, in [docs/baseline.md](docs/baseline.md) |
 | Activity classifier | **Heuristic in the APK** | The LiteRT pipeline is built, but the only trained model uses synthetic data, so no model is committed. `ml/export.py --install` refuses synthetic-trained models |
 | LLM payout parser | **Emulator-verified** | Optional model file. Tested with a Qwen2.5 stand-in; the planned Gemma 3 1B needs a licence click-through. Regex alone handles the sample set at 29/30 |
-| Voice (en, ta, hi) | **Built, needs model files** | Offline sherpa-onnx speech-to-text, rule-based intents, Android text-to-speech. Speech-to-text latency not measured |
+| Voice (en, ta, hi) | **Built, needs model files** | Offline sherpa-onnx speech-to-text, rule-based intents, Android text-to-speech. English Whisper tiny on a Moto g32: about 2.0 s for a 6.6 s clip fed to the recogniser (not the live mic); Tamil and Hindi not measured |
 | Passport v2: expiry, income range, fuel and net income, restored-weeks note | **Emulator-verified** | Unit-tested; v1 passports still verify |
 | Loan guide, coach, Recent checks, PDF, JSON export | **Emulator-verified** | Coach and loan guide are fixed rules with unit tests. No LLM involved |
 | Quick Settings tile, shift-start suggestion, encrypted backup | **Emulator-verified** | Suggestion not yet tested on a phone; its battery cost is not measured |
