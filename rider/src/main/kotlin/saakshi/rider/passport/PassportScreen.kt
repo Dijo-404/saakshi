@@ -81,6 +81,7 @@ import saakshi.rider.ui.Mark
 import saakshi.rider.ui.Round
 import saakshi.rider.ui.Tilt
 import saakshi.rider.ui.tokens
+import saakshi.shared.passport.Export
 import saakshi.shared.passport.Passport
 import saakshi.shared.coach.Tip
 import saakshi.shared.coach.TipCode
@@ -216,7 +217,8 @@ private fun Issued(graph: Graph, issued: Issue.Issued) {
     val p = issued.payload
     val lang = language(graph.prefs.language, LocalConfiguration.current.locales[0].language)
     var ai by remember(p.id) { mutableStateOf<String?>(null) }
-    var asking by remember { mutableStateOf(false) }
+    // The consent action being asked about: SHARED_FILE (.saakshi) or SHARED_JSON (export for lender systems).
+    var asking by remember { mutableStateOf<String?>(null) }
     var note by remember { mutableStateOf("") }
     LaunchedEffect(p.id) { ai = runCatching { explain(graph.llm, p, lang) }.getOrNull() }
 
@@ -291,12 +293,16 @@ private fun Issued(graph: Graph, issued: Issue.Issued) {
     }
     Explanation(p, ai)
     Text(stringResource(R.string.passport_generated_in, issued.ms), style = MaterialTheme.typography.bodySmall)
-    Ghost({ asking = true }, Modifier.fillMaxWidth()) {
+    Ghost({ asking = ConsentRow.SHARED_FILE }, Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.passport_share))
     }
-    if (asking) {
+    Ghost({ asking = ConsentRow.SHARED_JSON }, Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.passport_export_json))
+    }
+    Text(stringResource(if (p.band) R.string.passport_export_note_band else R.string.passport_export_note), style = MaterialTheme.typography.bodySmall)
+    asking?.let { action ->
         AlertDialog(
-            onDismissRequest = { asking = false },
+            onDismissRequest = { asking = null },
             title = { Text(stringResource(R.string.passport_share_with)) },
             text = {
                 OutlinedTextField(
@@ -308,20 +314,20 @@ private fun Issued(graph: Graph, issued: Issue.Issued) {
             },
             confirmButton = {
                 Link({
-                    asking = false
+                    asking = null
                     scope.launch {
                         val row = ConsentRow(
                             passportId = issued.row.id,
-                            action = ConsentRow.SHARED_FILE,
+                            action = action,
                             time = System.currentTimeMillis(),
                             note = note.trim().ifEmpty { null },
                         )
                         graph.store.addConsent(row)
-                        share(context, issued.row)
+                        if (action == ConsentRow.SHARED_JSON) export(context, issued) else share(context, issued.row)
                     }
                 }) { Text(stringResource(R.string.passport_share)) }
             },
-            dismissButton = { Link({ asking = false }) { Text(stringResource(R.string.passport_share_cancel)) } },
+            dismissButton = { Link({ asking = null }) { Text(stringResource(R.string.passport_share_cancel)) } },
         )
     }
 }
@@ -403,7 +409,13 @@ private fun Consent(row: ConsentRow) {
     val time = ist("d MMM, HH:mm", row.time)
     Column {
         Text(
-            stringResource(if (row.action == ConsentRow.SHOWN_QR) R.string.passport_consent_qr else R.string.passport_consent_file),
+            stringResource(
+                when (row.action) {
+                    ConsentRow.SHOWN_QR -> R.string.passport_consent_qr
+                    ConsentRow.SHARED_JSON -> R.string.passport_consent_json
+                    else -> R.string.passport_consent_file
+                },
+            ),
             fontWeight = FontWeight.Bold,
         )
         Text("$time · ${row.passportId}", style = MaterialTheme.typography.bodySmall)
@@ -436,13 +448,19 @@ private fun FullBrightness() {
     }
 }
 
-private suspend fun share(context: Context, row: PassportRow) {
+private suspend fun share(context: Context, row: PassportRow) = send(context, "${row.id}.saakshi", row.file, "application/vnd.saakshi+json")
+
+// Offline JSON for lender systems (D55): the same signed file plus weekly rows, left out for a range passport.
+private suspend fun export(context: Context, issued: Issue.Issued) =
+    send(context, "saakshi-${issued.row.id}.json", Export.json(issued.row.file, issued.weeks), "application/json")
+
+private suspend fun send(context: Context, name: String, text: String, type: String) {
     val file = withContext(Dispatchers.IO) {
-        File(context.cacheDir, "share").apply { mkdirs() }.resolve("${row.id}.saakshi").apply { writeText(row.file) }
+        File(context.cacheDir, "share").apply { mkdirs() }.resolve(name).apply { writeText(text) }
     }
     val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", file)
     val send = Intent(Intent.ACTION_SEND)
-        .setType("application/vnd.saakshi+json")
+        .setType(type)
         .putExtra(Intent.EXTRA_STREAM, uri)
         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     context.startActivity(Intent.createChooser(send, context.getString(R.string.passport_share)))

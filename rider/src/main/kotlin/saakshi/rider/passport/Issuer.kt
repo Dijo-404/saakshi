@@ -19,10 +19,12 @@ import saakshi.shared.passport.Payload
 import saakshi.shared.scoring.Gate
 import saakshi.shared.scoring.Refusal
 import saakshi.shared.scoring.Scoring
+import saakshi.shared.scoring.Week
 
 sealed interface Issue {
     data class Refused(val reasons: List<Refusal>) : Issue
-    data class Issued(val row: PassportRow, val payload: Payload, val ms: Long) : Issue
+    /** [weeks]: the score's weekly rows behind the passport, for the unsigned JSON breakdown (D55). */
+    data class Issued(val row: PassportRow, val payload: Payload, val ms: Long, val weeks: List<Week> = emptyList()) : Issue
 }
 
 data class Coaching(val tips: List<Tip>, val demo: Boolean)
@@ -54,7 +56,7 @@ class Issuer(private val graph: Graph) {
         val envelope = Passport.seal(payload, signer, withChain = true)
         val row = PassportRow(payload.id, now, payload.demo, qr = Codec.qr(envelope), file = Codec.file(envelope))
         graph.store.addPassport(row)
-        Issue.Issued(row, payload, SystemClock.elapsedRealtime() - started)
+        Issue.Issued(row, payload, SystemClock.elapsedRealtime() - started, score.weeks)
     }
 
     /** Loan-readiness tips from the same inputs, score and gate as [issue] (D51); [Coaching.demo]: built from demo data. */

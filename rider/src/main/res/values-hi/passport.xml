@@ -37,4 +37,8 @@
     <string name="passport_consent_qr">QR दिखाया गया</string>
     <string name="passport_consent_file">फ़ाइल शेयर की गई</string>
     <string name="passport_consent_with">किसके साथ: %1$s</string>
+    <string name="passport_export_json">लोन देने वालों के सिस्टम के लिए एक्सपोर्ट (JSON)</string>
+    <string name="passport_export_note">लोन देने वाले के सॉफ़्टवेयर के लिए JSON फ़ाइल: हस्ताक्षर वाला पासपोर्ट और हफ़्तेवार ब्योरा, जिस पर हस्ताक्षर नहीं है। इसी फ़ोन पर बनती है, इंटरनेट नहीं चाहिए।</string>
+    <string name="passport_export_note_band">लोन देने वाले के सॉफ़्टवेयर के लिए JSON फ़ाइल, सिर्फ़ हस्ताक्षर वाला पासपोर्ट: आपने दायरा दिखाना चुना है, इसलिए हफ़्तेवार आंकड़े नहीं जोड़े गए।</string>
+    <string name="passport_consent_json">लोन देने वालों के सिस्टम के लिए एक्सपोर्ट किया गया (JSON)</string>
 </resources>

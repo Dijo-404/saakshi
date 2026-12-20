@@ -77,6 +77,7 @@ data class ConsentRow(
     companion object {
         const val SHOWN_QR = "SHOWN_QR"
         const val SHARED_FILE = "SHARED_FILE"
+        const val SHARED_JSON = "SHARED_JSON"
     }
 }
 

@@ -37,4 +37,8 @@
     <string name="passport_consent_qr">QR shown</string>
     <string name="passport_consent_file">File shared</string>
     <string name="passport_consent_with">With: %1$s</string>
+    <string name="passport_export_json">Export for lender systems (JSON)</string>
+    <string name="passport_export_note">A JSON file for a lender\'s software: the signed passport plus a weekly breakdown, which is not signed. Made on this phone, no internet.</string>
+    <string name="passport_export_note_band">A JSON file for a lender\'s software with the signed passport only: weekly figures are left out because you chose to show a range.</string>
+    <string name="passport_consent_json">Exported for lender systems (JSON)</string>
 </resources>

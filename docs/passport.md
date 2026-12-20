@@ -81,6 +81,13 @@ envelope = { "p": <payload>, "s": "<sig>", "k": "<pub>" }
 ```
 Shared through the Android share sheet (Nearby Share, WhatsApp, email) as `application/vnd.saakshi+json`.
 
+### 4.3 JSON export for lender systems (D55)
+`saakshi-<id>.json`, canonical JSON, shared as `application/json`:
+```json
+{ "schema": "saakshi.income-summary/1", "passport": <the exact .saakshi object>, "weeks": [{ "weekStart": "2026-12-07", "earningsPaise": 540000, "activeMin": 600, "daysWorked": 3, "distanceM": 52000, "demo": false }], "note": "Only the passport is signed; weeks are an unsigned breakdown from the same records." }
+```
+Verify `passport` as a `.saakshi` file (§5); `weeks` is not signed. A BAND passport has no `weeks`.
+
 ## 5. Verification algorithm (Lender role, `rider/lender` + `shared/verify`)
 0. Input: camera scan, **Open file** (`ACTION_OPEN_DOCUMENT`; `.saakshi` or `.txt`) or paste. VIEW and SEND intent filters for `application/vnd.saakshi+json`, `application/json`, `application/octet-stream` and `text/plain`. A passport shared to the app while in the Rider role opens a dialog offering to switch to Lender (screen lock required). Input starting with `SAAKSHI1.` is the QR form; otherwise it is the file JSON.
 1. QR: strip `SAAKSHI1.`, base64url-decode, inflate, parse the JSON. File: parse the JSON. Numbers parse as `Long`; reject `.`, `e` and values beyond ±2^53. Any failure → **INVALID (unreadable)**.
