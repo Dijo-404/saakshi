@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { core, type VerifyResult } from '../core.ts'
+import { core, type Summary, type Verdict } from '../core.ts'
 
 const SAMPLES = [
   { file: 'valid-v2.saakshi', label: 'Full passport file' },
@@ -10,24 +10,38 @@ const SAMPLES = [
   { file: 'wrong-key.qr.txt', label: 'Wrong key' },
 ]
 
-const VIEW: Record<VerifyResult['status'], { tone: string; title: string }> = {
+const VIEW: Record<Verdict['status'], { tone: string; title: string }> = {
   VALID: { tone: 'ok', title: 'Valid' },
   SIGNATURE_OK_KEY_NOT_VERIFIED: { tone: 'warn', title: 'Signature OK · key not verified' },
   EXPIRED: { tone: 'warn', title: 'Expired' },
   INVALID: { tone: 'bad', title: 'Invalid' },
 }
 
-function rows(v: unknown): [string, string][] {
-  if (!v || typeof v !== 'object') return []
-  return Object.entries(v as Record<string, unknown>)
-    .filter(([, x]) => x === null || ['string', 'number', 'boolean'].includes(typeof x))
-    .map(([k, x]) => [k, String(x)])
+// Display only: paise stay integers; rupees are formatted with integer maths.
+const rupees = (paise: number) => `₹${Math.floor(paise / 100).toLocaleString('en-IN')}`
+const range = (b?: { min?: number; max?: number }) => (b ? `${b.min !== undefined ? rupees(b.min) : '…'} to ${b.max !== undefined ? rupees(b.max) : '…'}` : '')
+const day = (ms: number) => new Date(ms + 330 * 60_000).toISOString().slice(0, 10)
+
+function rows(s?: Summary): [string, string][] {
+  if (!s) return []
+  const out: [string, string][] = []
+  if (s.weeklyIncomeMedianPaise !== undefined) out.push(['Weekly income (median)', rupees(s.weeklyIncomeMedianPaise)])
+  if (s.incomeBandPaise) out.push(['Weekly income (range chosen by worker)', range(s.incomeBandPaise)])
+  out.push(['Stability', s.stabilityBand])
+  out.push(['Weeks covered', `${s.weeks} (${s.periodFrom} to ${s.periodTo})`])
+  out.push(['Work time a week (median)', `${Math.floor(s.weeklyActiveMinMedian / 60)} h ${s.weeklyActiveMinMedian % 60} min`])
+  out.push(['Days worked', String(s.daysWorkedTotal)])
+  if (s.earningsPerActiveHourPaise !== undefined) out.push(['Earnings per work hour', rupees(s.earningsPerActiveHourPaise)])
+  out.push(['Mock location fixes', String(s.mockFixes)])
+  out.push(['Issued', day(s.issuedAt)])
+  if (s.expiresAt !== undefined) out.push(['Valid until', day(s.expiresAt)])
+  return out
 }
 
 export default function Verify() {
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
-  const [res, setRes] = useState<VerifyResult | null>(null)
+  const [res, setRes] = useState<Verdict | null>(null)
   const [err, setErr] = useState('')
 
   async function check(input: string) {
@@ -58,7 +72,7 @@ export default function Verify() {
   }
 
   const view = res && VIEW[res.status]
-  const details = res ? rows(res.summary ?? res.payload) : []
+  const details = res ? rows(res.summary) : []
 
   return (
     <div className="verify">
@@ -85,12 +99,12 @@ export default function Verify() {
       <div className={`verdict ${view ? view.tone : ''}`} aria-live="polite">
         {busy && <p>Checking…</p>}
         {err && <p role="alert">{err}</p>}
-        {!busy && !err && !res && <p className="small">The result shows here. Nothing you paste leaves this page.</p>}
+        {!busy && !err && !res && <p className="small">The result shows here. Nothing you paste leaves this page. This web checker does not check the key attestation chain, so its best result is yellow; green needs the Saakshi app.</p>}
         {res && view && (
           <>
             {res.demo && <div className="watermark" aria-hidden="true">DEMO DATA</div>}
             <h3>{view.title}</h3>
-            {res.reason && <p className="reason">{res.reason}</p>}
+            {res.message && <p className="reason">{res.message}</p>}
             {res.demo && <p className="demo-note">This passport was made from demo data.</p>}
             {res.subject && <p className="small">Key {res.subject}</p>}
             {details.length > 0 && (

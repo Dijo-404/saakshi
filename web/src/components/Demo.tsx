@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import QRCode from 'qrcode'
-import { core, type DemoPassport } from '../core.ts'
+import { core } from '../core.ts'
+
+type DemoPassport = { qr: string; file: string }
 
 type Kind = 'RIDING' | 'DROP_OFF' | 'WAITING'
 // Shape of the sample ride only; the real replay comes from the app's bundled demo history.
@@ -51,8 +53,7 @@ export default function Demo() {
 
   function download() {
     if (!pass) return
-    const f = pass.file
-    const blob = f instanceof Blob ? f : new Blob([f as BlobPart], { type: 'application/octet-stream' })
+    const blob = new Blob([pass.file], { type: 'application/octet-stream' })
     const a = document.createElement('a')
     a.href = URL.createObjectURL(blob)
     a.download = 'demo-passport.saakshi'
