@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { core, type Summary, type Verdict } from '../core.ts'
+import Scan from './Scan.tsx'
 
 const SAMPLES = [
   { file: 'valid-v2.saakshi', label: 'Full passport file' },
@@ -68,6 +69,11 @@ export default function Verify() {
     return () => removeEventListener('saakshi:check', on)
   }, [])
 
+  const scanned = useCallback((t: string) => {
+    setText(t)
+    check(t)
+  }, [])
+
   async function sample(name: string) {
     const t = await (await fetch(`/vectors/${name}`)).text()
     setText(t)
@@ -97,6 +103,7 @@ export default function Verify() {
             <input type="file" accept=".saakshi,.txt,application/json,text/plain" onChange={(e) => upload(e.target.files?.[0])} />
           </label>
         </div>
+        <Scan onText={scanned} />
         <p className="small">Or try a sample from the app’s test vectors:</p>
         <div className="chips">
           {SAMPLES.map((s) => (
