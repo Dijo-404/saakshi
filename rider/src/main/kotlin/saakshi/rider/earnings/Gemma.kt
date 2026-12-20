@@ -9,6 +9,7 @@ import com.google.ai.edge.litertlm.ConversationConfig
 import com.google.ai.edge.litertlm.Engine
 import com.google.ai.edge.litertlm.EngineConfig
 import com.google.ai.edge.litertlm.SamplerConfig
+import com.google.ai.edge.litertlm.ThinkingConfig
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -78,7 +79,8 @@ class Gemma(private val context: Context) : Llm {
     }
 
     private fun chat(engine: Engine, prompt: String, maxTokens: Int): String =
-        engine.createConversation(ConversationConfig(samplerConfig = GREEDY, maxOutputToken = maxTokens)).use { chat ->
+        // Thinking models (Qwen3) otherwise spend the whole token budget in the thought channel and return no text.
+        engine.createConversation(ConversationConfig(samplerConfig = GREEDY, maxOutputToken = maxTokens, thinkingConfig = NO_THINKING)).use { chat ->
             chat.sendMessage(prompt).contents.contents.filterIsInstance<Content.Text>().joinToString("") { it.text }
         }
 
@@ -113,5 +115,6 @@ class Gemma(private val context: Context) : Llm {
     private companion object {
         const val TAG = "Gemma"
         val GREEDY = SamplerConfig(1, 1.0, 0.0, 0)
+        val NO_THINKING = ThinkingConfig(enableThinking = false)
     }
 }
