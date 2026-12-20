@@ -33,7 +33,39 @@ function replayed(s: State, now: number): Seg[] {
 
 const COLOR = { RIDING: 'var(--mk-orange)', DROP_OFF: 'var(--mk-green)', WAITING: 'var(--mk-highlight)' }
 
-export function Shift({ s, d, t, now }: P) {
+// KeepScreen.kt: the OEM battery steps, in the app's order.
+const OEMS: [string, string][] = [
+  ['keep_vivo_title', 'keep_vivo'],
+  ['keep_xiaomi_title', 'keep_xiaomi'],
+  ['keep_oppo_title', 'keep_oppo'],
+  ['keep_samsung_title', 'keep_samsung'],
+]
+
+function Keep({ d, t, back }: { d: Dispatch<Action>; t: T; back: () => void }) {
+  return (
+    <div className="mk-col">
+      <button className="mk-link mk-left" onClick={back}>← {t.t('keep_back')}</button>
+      <h2>{t.t('keep_title')}</h2>
+      <p>{t.t('keep_intro')}</p>
+      <button className="mk-cta mk-big" onClick={() => d({ type: 'toast', text: 'MOCK MODE: the app opens Android’s battery optimisation setting here.' })}>
+        {t.t('keep_battery')}
+      </button>
+      {OEMS.map(([title, steps]) => (
+        <div key={title} className="mk-col mk-tight">
+          <h3>{t.t(title)}</h3>
+          <p>{t.t(steps)}</p>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+export function Shift(p: P) {
+  const [keep, setKeep] = useState(false)
+  return keep ? <Keep d={p.d} t={p.t} back={() => setKeep(false)} /> : <ShiftMain {...p} onKeep={() => setKeep(true)} />
+}
+
+function ShiftMain({ s, d, t, now, onKeep }: P & { onKeep: () => void }) {
   const visits = s.work === 'home' || s.work === 'care'
   const label = { RIDING: t.t('shift_riding'), DROP_OFF: t.t('shift_drop_off'), WAITING: visits ? t.t('shift_at_job') : t.t('shift_waiting') }
   const segs = replayed(s, now).filter((g) => istDay(g.start) === istDay(now))
@@ -57,6 +89,7 @@ export function Shift({ s, d, t, now }: P) {
       )}
       {visits && <p className="mk-small">{t.t('shift_visits_note')}</p>}
       {s.work === 'online' && <p className="mk-small">{t.t('shift_payout_only_note')}</p>}
+      <button className="mk-link mk-left" onClick={onKeep}>{t.t('keep_title')}</button>
       <p>
         <strong>{t.t('shift_active_today', h, m)}</strong>
       </p>
