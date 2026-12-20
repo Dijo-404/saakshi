@@ -8,6 +8,7 @@ import kotlinx.serialization.json.JsonPrimitive
 
 object Canonical {
     private const val MAX = 1L shl 53
+    private const val MAX_DEPTH = 32
     private val INTEGER = Regex("-?(0|[1-9][0-9]*)")
 
     fun encode(element: JsonElement): String = StringBuilder().also { write(element, it) }.toString()
@@ -75,6 +76,7 @@ object Canonical {
 
     private class Reader(private val text: String) {
         private var pos = 0
+        private var depth = 0
 
         fun document(): JsonElement {
             val value = value()
@@ -87,8 +89,11 @@ object Canonical {
             space()
             require(pos < text.length) { "unexpected end" }
             return when (val c = text[pos]) {
-                '{' -> obj()
-                '[' -> array()
+                '{', '[' -> {
+                    // Signed files nest a few levels; a hostile file of brackets must fail, not overflow the stack.
+                    require(++depth <= MAX_DEPTH) { "nested too deep at $pos" }
+                    (if (c == '{') obj() else array()).also { depth-- }
+                }
                 '"' -> JsonPrimitive(string())
                 't' -> literal("true", JsonPrimitive(true))
                 'f' -> literal("false", JsonPrimitive(false))
