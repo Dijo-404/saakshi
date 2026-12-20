@@ -15,12 +15,13 @@ events behind it, shown as `Entries: #id`.
 ## Choices and limits
 
 - **No capture time per payout.** The payouts table stores the payout's own time only, so `BACKDATED` uses
-  insertion order (row id) as a lower bound on when a row was recorded. Live notifications are stored when they
-  arrive, so a manual entry dated well before them is caught; a back-dated entry made before any later-dated row
-  exists is not. Adding a `recordedAt` column (with a Room migration and `Rows.LATER`) would close that gap.
-- **Restored rows are skipped** by `BACKDATED`: a restore re-adds old rows by design. They still count for the other two rules.
-- **Demo rows are flagged like real ones** and the card shows the DEMO mark when any flag comes from demo data.
-  Loading the sample history after a live or Payout Sim payout flags the history as back-dated, which is correct: it was added later.
+  insertion order (row id) as a lower bound on when a row was recorded. Live notifications and manual entries are
+  stored with the time they arrive, so in practice this catches a phone clock moved forward and back again, or a
+  notification read long after it was posted; a back-dated row stored before any later-dated row exists is not caught. Adding a `recordedAt` column (with a Room migration and `Rows.LATER`) would close that gap.
+- **Restored rows and the sample history are skipped** by `BACKDATED` (origin set, or source `in.saakshi.demo`):
+  both re-add old rows in bulk by design. They still count for the other two rules.
+- **Demo rows are flagged like real ones** (Payout Sim and Replay rows included) and the card shows the DEMO mark
+  when any flag comes from demo data.
 - **Boundaries:** exactly 48 h late is not flagged; a shift ending exactly 12 h before the payout counts; a week at
   exactly 3× the median is not flagged. An even number of prior weeks uses the mean of the middle two (integer paise).
 - Weekly payouts that settle days after the work will show `PAYOUT_WITHOUT_SHIFT`; that is why it is a flag and not a refusal.

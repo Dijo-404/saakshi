@@ -4,6 +4,7 @@ import saakshi.shared.model.Payout
 import saakshi.shared.model.PayoutKind
 import saakshi.shared.model.Segment
 import saakshi.shared.model.SegmentKind
+import saakshi.shared.replay.History
 import saakshi.shared.scoring.Week
 import saakshi.shared.time.Ist
 
@@ -24,13 +25,13 @@ object Anomalies {
 
     /**
      * No capture time is stored per payout, so insertion order (id) gives a lower bound: a payout added after one
-     * dated [BACKDATE_MS] later was entered at least that late. Restored rows (origin set) are skipped: a restore
-     * re-adds old rows by design. ids: the late payout, then the later-dated one recorded before it.
+     * dated [BACKDATE_MS] later was entered at least that late. Restored rows (origin set) and the sample history
+     * ([History.SOURCE]) are skipped: both re-add old rows in bulk by design. ids: the late payout, then the later-dated one recorded before it.
      */
     fun backdated(payouts: List<Payout>): List<Anomaly> {
         var latest: Payout? = null
         return buildList {
-            payouts.filter { it.origin.isEmpty() }.sortedBy { it.id }.forEach { p ->
+            payouts.filter { it.origin.isEmpty() && it.sourcePkg != History.SOURCE }.sortedBy { it.id }.forEach { p ->
                 val seen = latest
                 if (seen != null && seen.time - p.time > BACKDATE_MS) add(Anomaly(AnomalyType.BACKDATED, p.time, listOf(p.id, seen.id), p.demo))
                 if (seen == null || p.time > seen.time) latest = p

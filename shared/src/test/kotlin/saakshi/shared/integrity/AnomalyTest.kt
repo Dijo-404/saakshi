@@ -8,6 +8,7 @@ import saakshi.shared.model.Payout
 import saakshi.shared.model.PayoutKind
 import saakshi.shared.model.Segment
 import saakshi.shared.model.SegmentKind
+import saakshi.shared.replay.History
 import saakshi.shared.scoring.Week
 import saakshi.shared.time.Ist
 import java.time.LocalDate
@@ -43,9 +44,11 @@ class AnomalyTest {
     }
 
     @Test
-    fun backdatedSkipsRestoredRowsAndKeepsDemo() {
+    fun backdatedSkipsRestoredAndSampleRowsAndKeepsDemo() {
         val restored = pay(2, t0 - 10 * BACKDATE_MS, origin = "abc")
         assertEquals(emptyList<Anomaly>(), Anomalies.backdated(listOf(pay(1, t0), restored)))
+        val sample = Payout(2, t0 - 10 * BACKDATE_MS, 10_000, PayoutKind.PAYOUT, History.SOURCE, demo = true)
+        assertEquals(emptyList<Anomaly>(), Anomalies.backdated(listOf(pay(1, t0), sample)))
         val late = pay(3, t0 - 10 * BACKDATE_MS, demo = true)
         assertEquals(listOf(Anomaly(AnomalyType.BACKDATED, late.time, listOf(3, 1), demo = true)), Anomalies.backdated(listOf(pay(1, t0), late)))
     }
