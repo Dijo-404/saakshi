@@ -25,7 +25,7 @@
 
 **Judging? Two minutes, no delivery job, no internet.**
 
-1. Install the APK from [the latest release](https://github.com/Dijo-404/saakshi/releases/latest) (v0.3.0) on an Android 10+ phone with a screen lock. Airplane mode can stay on the whole time.
+1. Install the APK from [the latest release](https://github.com/Dijo-404/saakshi/releases/latest) (v0.3.1) on an Android 10+ phone with a screen lock. Airplane mode can stay on the whole time.
 2. Open Saakshi, pick a language, then pick the **Tester** role and allow location and notifications.
 3. **Settings → Replay sample ride → 20×.** The Shift tab fills with RIDING, DROP_OFF and WAITING segments, all marked DEMO.
 4. **Earnings → Allow notification access**, then **Settings → Payout Sim → Send sample payout (n01)**. A pending ₹1,240.50 DEMO payout appears on Earnings. Tap **Confirm**.

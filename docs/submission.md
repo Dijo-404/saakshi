@@ -1,6 +1,6 @@
 # Submission checklist: Round 2 and the Finale
 
-Status on 20 Dec 2026, build v0.3.0. Each row says what in Saakshi answers a judging criterion, where the evidence is, and what is still missing. "Emulator" and "host" numbers are not phone numbers. "Synthetic" means generated data, not real rides.
+Status on 20 Dec 2026, build v0.3.1. Each row says what in Saakshi answers a judging criterion, where the evidence is, and what is still missing. "Emulator" and "host" numbers are not phone numbers. "Synthetic" means generated data, not real rides.
 
 The Round 2 criteria come from the Cup site. The submission form needs a login, so its fields are not known here. We plan for the usual: repo link, APK, demo video, deck, README. `docs/round2.md` has the five links and the daily checklist.
 
@@ -59,11 +59,11 @@ Measure with HackTracker in mind. Log every number to the HUD CSV and copy it in
 | Asset | Where |
 |---|---|
 | Code repository | https://github.com/Dijo-404/saakshi |
-| Release (APK, `demo-ride.csv`, `models-README.txt`) | https://github.com/Dijo-404/saakshi/releases/tag/v0.3.0 |
+| Release (APK, `demo-ride.csv`, `models-README.txt`) | https://github.com/Dijo-404/saakshi/releases/tag/v0.3.1 |
 | Demo video | TODO: link (unlisted, "Anyone with the link") |
 | Team video | TODO: link. Script: `docs/video.md` |
 | Pitch deck | Outline in `docs/pitch.md`. TODO: Slides or PDF link |
 | README | https://github.com/Dijo-404/saakshi#readme |
 | Changelog | `CHANGELOG.md` |
 
-`scripts/release.sh` writes `dist/saakshi-round2.apk`. The release tag is `v0.3.0` everywhere (`docs/setup.md` §6, `docs/round2.md`, this file).
+`scripts/release.sh` writes `dist/saakshi-round2.apk`. The release tag is `v0.3.1` everywhere (`docs/setup.md` §6, `docs/round2.md`, this file).

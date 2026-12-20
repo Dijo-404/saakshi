@@ -2,6 +2,12 @@
 
 All notable changes to Saakshi. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). From 0.3.0, versions are the rider app's `versionName` (`rider/build.gradle.kts`). 0.1.0 and 0.2.0 are changelog milestones: the APKs built at both already reported `versionName` 0.2.0. Decision numbers (D) are in `docs/architecture.md`; feature numbers (F) are in `docs/prd.md`.
 
+## [0.3.1] - 2026-12-20
+
+### Fixed
+- Passport card back: a long value (for example "Not enough recorded work to compute") no longer squeezes its label to one letter per line. Labels and values share the row, values sit against the right edge and long ones wrap.
+- Passport card back scrolls, so taller Tamil rows no longer cut off "Stability band". Checked on an emulator in English, Tamil and Hindi.
+
 ## [0.3.0] - 2026-12-20
 
 Round 2 submission build.

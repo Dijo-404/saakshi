@@ -243,9 +243,10 @@ private fun Issued(graph: Graph, issued: Issue.Issued) {
             stringResource(R.string.passport_flip_qr),
             Modifier.fillMaxWidth(),
             back = {
+                // Scrolls: the back shares the QR face's height, and Tamil or Hindi rows can be taller than it.
                 Column(
-                    face.fillMaxSize().padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
+                    face.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     CardHeader(p.demo)
                     Text(p.id, style = MaterialTheme.typography.titleMedium)
@@ -432,9 +433,10 @@ private fun Restored(p: Payload) {
 
 @Composable
 private fun Fact(@StringRes label: Int, value: String) {
-    Row {
+    // Both sides weighted: an unweighted value took the full width and squeezed the label to one letter per line.
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(label), Modifier.weight(1f))
-        Text(value, fontWeight = FontWeight.Bold)
+        Text(value, Modifier.weight(1f), fontWeight = FontWeight.Bold, textAlign = TextAlign.End)
     }
 }
 
