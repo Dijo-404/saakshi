@@ -1,11 +1,12 @@
 <p align="center"><img src="docs/media/readme/banner.svg" width="100%" alt="Saakshi: your phone is your payslip. iQOO Builders Cup 2026, FinTech and Commerce, Team Horizon."></p>
 
 <p align="center">
-  <b>An offline Android app that turns a gig rider's phone sensors and payout alerts into a signed Income Passport a lender checks by QR.</b>
+  <b>An offline Android app that turns a gig worker's phone sensors and payout alerts into a signed Income Passport a lender checks by QR.</b>
 </p>
 
 <p align="center">
   <a href="#try-it-in-two-minutes">Try it</a> ·
+  <a href="https://saakshi-passport.vercel.app">Browser demo</a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="#proof">Proof</a> ·
   <a href="#whats-real">What's real</a> ·
@@ -23,9 +24,9 @@
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-F4F2ED"></a>
 </p>
 
-**Judging? Two minutes, no delivery job, no internet.**
+**Judging? Two minutes, no gig job, no internet.** No Android phone? Try the [browser demo](https://saakshi-passport.vercel.app): it signs a DEMO passport in your browser and checks it, nothing to install.
 
-1. Install the APK from [the latest release](https://github.com/Dijo-404/saakshi/releases/latest) (v0.3.1) on an Android 10+ phone with a screen lock. Airplane mode can stay on the whole time.
+1. Install the APK from [the latest release](https://github.com/Dijo-404/saakshi/releases/latest) (v0.4.0) on an Android 10+ phone with a screen lock. Airplane mode can stay on the whole time.
 2. Open Saakshi, pick a language, then pick the **Tester** role and allow location and notifications.
 3. **Settings → Replay sample ride → 20×.** The Shift tab fills with RIDING, DROP_OFF and WAITING segments, all marked DEMO.
 4. **Earnings → Allow notification access**, then **Settings → Payout Sim → Send sample payout (n01)**. A pending ₹1,240.50 DEMO payout appears on Earnings. Tap **Confirm**.
@@ -56,15 +57,28 @@ The full release checklist is the [demo acceptance test in CLAUDE.md](CLAUDE.md#
 
 All nine screenshots are from an Android emulator (x86_64, android-36), test build, with sample data marked DEMO, on 20 Dec 2026. They are not from a phone.
 
+**Not only delivery.** At setup (or in Settings) the worker picks one of six kinds of work, and the kind picks how a shift is captured:
+
+| Kind of work | Capture mode | What the phone records |
+|---|---|---|
+| Delivery, rides, logistics | MOTION | Motion and GPS, as above: riding, drop-off, waiting |
+| Home services, care and domestic work | VISITS | The same timeline; still time reads "At a job" and counts as work time |
+| Online freelance work | PAYOUT_ONLY | GPS off. Income comes from confirmed payouts; a shift is still needed for work time |
+
+The choice stays on the phone and is not in the signed passport, so a lender sees the same fields for every kind of work. The regex parser also reads ride fares, porter trips, job payouts, transfers and milestones in English, Hindi, Hinglish and Tamil. Details and limits: [docs/gig-types.md](docs/gig-types.md).
+
 Also built:
-- **Integrity checks.** Mock location, impossible jumps and speed-versus-motion mismatch. A recent mock location makes the passport refuse to sign (`MOCK_LOCATION_RECENT`).
-- **Lender tools.** VALID, KEY NOT VERIFIED (yellow), EXPIRED and INVALID verdicts; Recent checks history (newest 200, encrypted); PDF report.
-- **Rider tools.** Offline JSON export of the passport for lender systems (Passport tab); fuel cost per km and net income; encrypted backup and restore (`.saakshibak`); voice questions in English, Tamil and Hindi; app lock with fingerprint or screen lock; roles (Rider, Lender, Tester) with the screen lock needed to switch.
+- **Integrity checks.** Mock location, impossible jumps and speed-versus-motion mismatch. A recent mock location makes the passport refuse to sign (`MOCK_LOCATION_RECENT`). Three soft anomaly flags, shown on the Passport tab and in the passport's explanation with the events behind them, never blocking and not signed: BACKDATED (a payout stored after one dated more than 48 h later), PAYOUT_WITHOUT_SHIFT (an earning with no shift in the 12 h before it; skipped for online freelance work) and INCOME_JUMP (a week above 3× the median of at least 3 earlier weeks). See [docs/anomaly.md](docs/anomaly.md).
+- **Bank-matched payouts.** The worker shares or pastes a bank credit SMS into Saakshi. It matches a confirmed payout on the exact amount, from the payout day to 3 days after, one to one, and the payout gets a Bank-matched badge. No SMS permission (no `READ_SMS`): only messages the worker hands over are read, and only the amount, day, last 4 account digits and a hash of the reference are kept. The count shows on the phone; the signed payload is unchanged. See [docs/bank-sms.md](docs/bank-sms.md).
+- **Lender tools.** VALID, KEY NOT VERIFIED (yellow), EXPIRED and INVALID verdicts; Recent checks history (newest 200, encrypted); PDF report. A [browser verifier](https://saakshi-passport.vercel.app) checks a `.saakshi` file or QR text without installing the app.
+- **Rider tools.** Offline JSON export of the passport for lender systems (Passport tab); fuel cost per km and net income; encrypted backup and restore (`.saakshibak`); voice questions in English, Tamil and Hindi; app lock with fingerprint or screen lock; roles (Worker, Lender, Tester) with the screen lock needed to switch.
 - **Privacy.** The core loop runs offline. The `demo` and `prod` builds have no INTERNET permission, checked in CI by `scripts/manifest.sh`. Raw coordinates, notification text and audio are not stored. Only the signed summary leaves the phone, and only when the rider shares it.
 
 ## Try it in two minutes
 
 Download the APK from [Releases](https://github.com/Dijo-404/saakshi/releases/latest) and follow the six steps above. The longer version, with fixes for greyed-out notification access on Android 13+ sideloads, is [docs/setup.md §7](docs/setup.md#7-judge-quick-test).
+
+No Android phone to hand: [the browser demo](https://saakshi-passport.vercel.app) replays a sample week, signs a DEMO passport with WebCrypto and checks it on the same page. It shows the format, not the app: no sensors, no Keystore and no key attestation. The browser does not check the attestation chain, so its best result for any passport, including a real phone's, is yellow KEY NOT VERIFIED. Everything it signs is marked DEMO.
 
 <details>
 <summary>Optional: voice and the on-device LLM</summary>
@@ -139,6 +153,16 @@ Every number below is copied from [docs/prd.md §4](docs/prd.md#4-success-metric
 | Spoof test, in-app Fake location with phone location on | 1 of 1 run blocked (`MOCK_LOCATION_RECENT`) |
 | Battery, Saakshi only | ≈ 55 mAh/h ≈ 1.4 %/h of 3901 mAh, GPS 93 % of it. An Android batterystats estimate over 20 min, screen excluded, indoors with no GPS fix. Not a measured drain |
 | Battery temperature / thermal status during tests | 31 °C, status 0 |
+| On-phone test suite (`rider/src/androidTest`), 20 Dec, Android 13 | 13/13 passed: Keystore sign then verify VALID (hardware-attested), changed amount or swapped key INVALID, QR and `.saakshi` round trips, `shared/test-vectors` same verdicts as on the JVM, fake GPS fix refused (`MOCK_LOCATION_RECENT`), SQLCipher store encrypted at rest ([docs/phone-tests.md](docs/phone-tests.md)) |
+
+**Moto g32 benchmarks, 20 Dec: see [ml/REPORT.md](ml/REPORT.md)**
+
+| What | Result |
+|---|---|
+| Activity classifier latency, CPU vs GPU | _TBD_ |
+| Passport generation / verification | _TBD_ |
+| LLM payout parse on the phone | _TBD_ |
+| Battery temperature / thermal status during the benchmark | _TBD_ |
 
 **On an emulator (x86_64, android-36), 20 Dec. Not a phone.**
 
@@ -155,11 +179,16 @@ Every number below is copied from [docs/prd.md §4](docs/prd.md#4-success-metric
 |---|---|
 | Activity classifier macro-F1, held-out person, **SYNTHETIC data** | GBT 1.000; float CNN 1.000; int8 LiteRT 1.000 (run `57879a27bfb2`). This proves the pipeline runs. It says nothing about real rides |
 | LLM speed, same Qwen model, LiteRT-LM 0.20.1 benchmark, CPU 4 threads | Decode 23.7 tokens/s; prefill 207 tokens/s |
+| JVM tests (`:shared:test` + `:rider:testDevDebugUnitTest`) | 352 tests, 0 failures |
+| Property and fuzz tests | 10,000 seeded random histories through `ScoringEngine`, each week recomputed from the raw events (totals, source event IDs, minutes, distance, DEMO and restored marks; a shuffled copy gives the same score); 5,000 random JSON trees round-trip through canonical JSON; 3,000 single-field changes to signed passports all INVALID; 14,000 damaged QR and `.saakshi` texts never crash; parser and segmenter fuzzed with 20,000 inputs each. Found and fixed a crash on deeply nested `.saakshi` files |
+| Payout parser baseline ([docs/baseline.md](docs/baseline.md)) | Regex alone: 29/30 (97 %) on the 30 texts it was tuned on, but 33/45 (73 %) on 45 held-out texts nobody tuned on (precision 82 %, recall 77 %, amount right in 23/23 detected). Regex + LLM: 29/30 on the tuned set (recorded emulator replies); not measured on the held-out set |
+| Activity: heuristic vs a plain speed threshold, **SYNTHETIC data**, 9 sessions | With GPS: macro F1 1.000 vs 0.997 (a tie). With no GPS: heuristic 1.000, speed-only 0.13. Says nothing about real rides |
 
 **Not measured yet**
 - Activity classifier macro-F1 on real riding data (no real sessions logged yet).
 - Any number on the iQOO phone.
 - LLM and speech-to-text latency on a phone (those models are not on a test phone yet).
+- Regex + LLM on the held-out parser set.
 - Battery drain measured over at least 1 hour.
 - Verification time on the emulator; battery cost of the shift-start suggestion.
 
@@ -167,9 +196,14 @@ Every number below is copied from [docs/prd.md §4](docs/prd.md#4-success-metric
 
 | | Status | Detail |
 |---|---|---|
-| Passport signing and verifier | **Built, unit-tested, phone-tested** | `shared` JVM tests cover canonical JSON, scoring, the verifier and every test vector. Signing and checking ran on a Moto g32 |
+| Passport signing and verifier | **Built, unit-tested, phone-tested** | `shared` JVM tests cover canonical JSON, scoring, the verifier and every test vector, plus property tests over 10,000 random histories. 13/13 on-phone tests pass on a Moto g32: sign, verify, tamper → INVALID |
 | Key attestation (green VALID) | **Built, needs a phone** | Needs a phone's hardware attestation. On an emulator the full file reads INVALID, as designed |
-| Fake-location refusal | **Phone-tested** | 1 of 1 run on a Moto g32. With phone location off no GPS reaches the app, so the Shift tab warns that checks cannot run |
+| Fake-location refusal | **Phone-tested** | 1 of 1 manual run and an on-phone test on a Moto g32, both refused. With phone location off no GPS reaches the app, so the Shift tab warns that checks cannot run |
+| Anomaly flags (BACKDATED, PAYOUT_WITHOUT_SHIFT, INCOME_JUMP) | **Built, unit-tested** | Fixed rules with boundary tests in `shared/integrity`. Shown on the Passport tab and in the explanation; never refuse a passport and are not signed. Not yet checked on a phone |
+| Bank credit SMS cross-check | **Built, unit-tested** | Share or paste, no `READ_SMS`. Tested only on fictional samples (`samples/bank_sms.json`), not real bank messages, and not yet on a phone. Cleared by Delete my data; not in `.saakshibak` backups, so re-share after a restore |
+| Six kinds of gig work (MOTION, VISITS, PAYOUT_ONLY) | **Built, unit-tested** | Delivery, rides, logistics, home services, care and domestic, online freelance. Only delivery (MOTION) has been tried on a phone. Online freelance turns GPS off, so mock-location checks do not run there |
+| Website, browser demo and verifier | **Deployed** | [https://saakshi-passport.vercel.app](https://saakshi-passport.vercel.app). Signs and checks a DEMO passport with WebCrypto; checks `.saakshi` files and QR text. No attestation chain check, so its best result is yellow |
+| Parser and classifier baselines | **Host-measured** | Held-out parser set and heuristic vs speed threshold, in [docs/baseline.md](docs/baseline.md) |
 | Activity classifier | **Heuristic in the APK** | The LiteRT pipeline is built, but the only trained model uses synthetic data, so no model is committed. `ml/export.py --install` refuses synthetic-trained models |
 | LLM payout parser | **Emulator-verified** | Optional model file. Tested with a Qwen2.5 stand-in; the planned Gemma 3 1B needs a licence click-through. Regex alone handles the sample set at 29/30 |
 | Voice (en, ta, hi) | **Built, needs model files** | Offline sherpa-onnx speech-to-text, rule-based intents, Android text-to-speech. Speech-to-text latency not measured |
@@ -259,12 +293,13 @@ Results go to [ml/REPORT.md](ml/REPORT.md).
 
 | Part | Where |
 |---|---|
-| The app: Rider, Lender and Tester roles, Compose UI, shift service, payout listener, Keystore signer, verifier, Payout Sim | [`rider/`](rider) |
+| The app: Worker, Lender and Tester roles, Compose UI, shift service, payout listener, Keystore signer, verifier, Payout Sim | [`rider/`](rider) |
 | Pure Kotlin, no Android: canonical JSON, passport model, verifier, scoring, segmenter, regex parser, voice intents | [`shared/`](shared) |
 | Activity model: prepare, baseline, train, export, evaluate | [`ml/`](ml) |
-| Sample payout notifications and the parser contract | [`samples/`](samples) |
+| Sample payout notifications, the held-out parser set, sample bank SMS and the parser contract | [`samples/`](samples) |
+| Landing site, browser demo and browser verifier (Vercel) | [`web/`](web) |
 | Manifest check, keystore, release | [`scripts/`](scripts) |
-| Design docs: PRD, architecture decisions, passport format, scoring, Android notes | [`docs/`](docs) (index: [docs/README.md](docs/README.md)) |
+| Design docs: PRD, architecture decisions, passport format, scoring, Android notes, baselines ([baseline.md](docs/baseline.md)), anomaly flags ([anomaly.md](docs/anomaly.md)), kinds of gig work ([gig-types.md](docs/gig-types.md)), on-phone tests ([phone-tests.md](docs/phone-tests.md)), website ([site.md](docs/site.md)) | [`docs/`](docs) (index: [docs/README.md](docs/README.md)) |
 | Project rules and the demo acceptance test | [`CLAUDE.md`](CLAUDE.md) |
 | Libraries and models we use | [`ATTRIBUTION.md`](ATTRIBUTION.md) |
 
