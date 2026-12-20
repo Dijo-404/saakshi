@@ -9,11 +9,12 @@ Deterministic, pure Kotlin in `shared/scoring`, 100% unit-tested. **No LLM, no f
 - Ratios in signed output: integer **per-mille** (0–1000).
 
 ## Inputs
-- `segments`: `{id, start, end, kind ∈ RIDING|DROP_OFF|WAITING|OFF_SHIFT, demo}`
+- `segments`: `{id, start, end, kind ∈ RIDING|DROP_OFF|WAITING|OFF_SHIFT, demo, distanceM}` (`distanceM`: metres moved during the segment, D49)
 - `payouts`: confirmed entries only: `{id, time, amountPaise, kind ∈ PAYOUT|INCENTIVE|TIP|DEDUCTION, sourcePkg, demo}`. A payout from the in-app Payout Sim (source `in.saakshi.payoutsim`) is always stored with demo = true.
 - `pending`: unconfirmed payouts: `{id, time}` (`time` = notification time)
 - `integrity`: `{id, time, type ∈ MOCK_FIX|TELEPORT|MOTION_MISMATCH, minutes?, demo}`
 - `asOf`: the issue instant.
+- `fuelPaisePerKm`: the rider's fuel cost per km in paise, 0 when not set (Settings; typed as rupees with up to 2 decimals and parsed by string, at most ₹100).
 
 ## Period
 - The 13 ISO weeks ending with the week that contains `asOf`. The current week counts as a partial week.
@@ -34,6 +35,9 @@ Deterministic, pure Kotlin in `shared/scoring`, 100% unit-tested. **No LLM, no f
 | `daysWorked[w]` | Days with ≥ 60 active minutes |
 | `earningsPaise[w]` | Σ PAYOUT + INCENTIVE + TIP − Σ DEDUCTION |
 | `unwitnessed[w]` | true if earningsPaise[w] > 0 and activeMin[w] < 60 |
+| `distanceM[w]` | Σ distanceM of active segments. A segment cut at midnight, the period start or `asOf` shares its distance by time: the part [a, b) gets share(b) − share(a), where share(x) = distanceM × (x − start) ÷ (end − start), truncating. Cumulative shares make the parts of a whole segment add up exactly |
+| `fuelPaise[w]` | distanceM[w] × fuelPaisePerKm ÷ 1000, truncating |
+| `net[w]` | earningsPaise[w] − fuelPaise[w] (may be negative) |
 
 ## Passport summary
 | Field | Rule |
@@ -50,6 +54,17 @@ Deterministic, pure Kotlin in `shared/scoring`, 100% unit-tested. **No LLM, no f
 | `integrity.teleports` | Count of TELEPORT |
 | `integrity.motionMismatchMin` | Σ MOTION_MISMATCH minutes |
 | `demo` | true if any segment, payout or integrity event in the period has demo = true |
+
+## Expenses (only when fuelPaisePerKm > 0)
+Over the same weeks as income (activeMin > 0), lower median for even counts:
+| Field | Rule |
+|---|---|
+| `fuelPaisePerKm` | The rider's rate |
+| `weeklyDistanceMedianM` | Median of distanceM[w] |
+| `weeklyFuelMedianPaise` | Median of fuelPaise[w]. Fuel rises with distance, so this always equals the fuel of `weeklyDistanceMedianM` |
+| `weeklyNetMedianPaise` | Median of net[w] (a BAND passport carries its band instead, `passport.md`) |
+
+Distance comes from GPS on a real shift (haversine between accepted fixes, D49). Replay derives it from logged speed; sample history uses 300 m per riding minute. Both stay demo.
 
 ## Signing gate
 Signing is refused when any of these hold. The gate returns every failing reason in this order; the UI shows the first.
@@ -70,6 +85,12 @@ Signing is refused when any of these hold. The gate returns every failing reason
 - Several failing gate checks return all reasons in order
 - Demo propagation
 - Determinism: the same inputs in shuffled order give a byte-identical canonical output
+
+`FuelTest.kt`:
+- The rate parses by string ("3.5" → 350, "" → 0 = off; "3.505", "-1", "1e2", ".5" and over ₹100 rejected)
+- Fuel truncates; distance sums per week and splits a segment across midnight by time
+- No rate gives no expenses; medians over covered weeks only; an even count takes the lower median; net can go negative
+- The fuel median equals the fuel of the median distance
 
 ## Open questions
 - O1: per-order earnings and weekly settlement notices from the same platform both count; the rider rejects duplicates at confirm time. Revisit after Round 2.

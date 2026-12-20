@@ -8,9 +8,11 @@ import saakshi.rider.data.IntegrityRow
 import saakshi.rider.data.SegmentRow
 import saakshi.shared.integrity.Monitor
 import saakshi.shared.model.IntegrityEvent
+import saakshi.shared.model.IntegrityType
 import saakshi.shared.shift.Classifier
 import saakshi.shared.shift.Fix
 import saakshi.shared.shift.Motion
+import saakshi.shared.shift.Odometer
 import saakshi.shared.shift.Resampler
 import saakshi.shared.shift.Sample
 import saakshi.shared.shift.Segmenter
@@ -39,6 +41,8 @@ class Pipeline(private val classifier: Classifier, private val sink: Sink, priva
     private var windower = Windower()
     private val smoother = Smoother()
     private val monitor = Monitor(demo)
+    private val odometer = Odometer()
+    private val steps = ArrayList<Pair<Long, Long>>()
     private val spans = ArrayList<Span>()
     private val fixes = ArrayList<Fix>()
     private val events = ArrayList<IntegrityRow>()
@@ -63,7 +67,10 @@ class Pipeline(private val classifier: Classifier, private val sink: Sink, priva
     }
 
     fun fix(fix: Fix) {
-        events += monitor.onFix(fix, _motion.value).map(::row)
+        val flagged = monitor.onFix(fix, _motion.value)
+        events += flagged.map(::row)
+        val metres = odometer.step(fix, teleport = flagged.any { it.type == IntegrityType.TELEPORT })
+        if (metres > 0) steps += fix.t to metres
         val bare = fix.copy(lat = null, lon = null)
         fixes += bare
         lastFix = bare
@@ -79,7 +86,7 @@ class Pipeline(private val classifier: Classifier, private val sink: Sink, priva
         val rows = Segmenter.label(all, open).map { (s, kind, provisional) ->
             SegmentRow(
                 start = s.start, end = s.end, kind = kind.name, provisional = provisional,
-                speedKmh = s.speedKmh, accuracyM = s.accuracyM, fixes = s.fixes, demo = demo,
+                speedKmh = s.speedKmh, accuracyM = s.accuracyM, fixes = s.fixes, demo = demo, distanceM = s.distanceM,
             )
         }
         sink.segments(all.first().start, demo, rows)
@@ -97,12 +104,14 @@ class Pipeline(private val classifier: Classifier, private val sink: Sink, priva
         spans += closed.map(::gnss)
         val end = closed.last().end
         fixes.removeAll { it.t < end }
+        steps.removeAll { it.first < end }
     }
 
     private fun gnss(span: Span): Span {
         val inside = fixes.filter { it.t >= span.start && it.t < span.end }
         if (inside.isEmpty()) return span
         return span.copy(
+            distanceM = steps.filter { it.first >= span.start && it.first < span.end }.sumOf { it.second },
             speedKmh = median(inside.map { it.speedMps * 3.6f }),
             accuracyM = median(inside.map { it.accuracyM }),
             fixes = inside.size,

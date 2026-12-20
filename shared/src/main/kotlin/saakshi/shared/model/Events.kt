@@ -8,6 +8,7 @@ data class Segment(
     val end: Long,
     val kind: SegmentKind,
     val demo: Boolean = false,
+    val distanceM: Long = 0,
 )
 
 enum class PayoutKind { PAYOUT, INCENTIVE, TIP, DEDUCTION }

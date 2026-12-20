@@ -12,6 +12,9 @@ import saakshi.shared.passport.Reason
 import saakshi.shared.passport.Status
 import saakshi.shared.passport.Verdict
 import saakshi.shared.scoring.Band
+import saakshi.shared.passport.Disclosure
+import saakshi.shared.scoring.Bounds
+import saakshi.shared.scoring.Expenses
 import saakshi.shared.scoring.IntegrityCounts
 import saakshi.shared.scoring.Summary
 
@@ -87,6 +90,61 @@ class ReportTest {
         val r = build(Verdict(Status.INVALID, Reason.UNREADABLE))
         assertEquals(Line(Kind.NOTE, "${R.string.lender_reason_unreadable}"), r.lines[2])
         assertFalse(r.demo)
+    }
+
+    private val v2 = payload.copy(
+        v = 2,
+        expiresAt = at + 30 * 86_400_000L,
+        disclosure = Disclosure.FULL,
+        expenses = Expenses(350, 52_000, 18_200, 521_800),
+    )
+
+    @Test
+    fun v2ShowsFuelNetAndValidUntil() {
+        val r = build(Verdict(Status.VALID, payload = v2))
+        assertEquals("₹182", r.lines.first { it.text == "${R.string.payload_fuel}|₹3.50" }.value)
+        assertEquals("${R.string.payload_km}|52.0", r.value(R.string.payload_distance))
+        assertEquals("₹5,218", r.value(R.string.payload_net))
+        assertEquals(istDate(at + 30 * 86_400_000L), r.value(R.string.payload_valid_until))
+        assertFalse(r.has(R.string.payload_band_note))
+        assertFalse(r.has(R.string.lender_stale))
+    }
+
+    @Test
+    fun bandShowsRangesAndSaysTheRiderChoseThem() {
+        val band = v2.copy(
+            disclosure = Disclosure.BAND,
+            summary = v2.summary.copy(weeklyIncomeMedianPaise = null, earningsPerActiveHourPaise = null, weeklyIncomeBandPaise = Bounds(500_000, 600_000)),
+            expenses = v2.expenses!!.copy(weeklyNetMedianPaise = null, weeklyNetBandPaise = Bounds(max = 200_000)),
+        )
+        val r = build(Verdict(Status.VALID, payload = band))
+        assertEquals("${R.string.payload_band_range}|₹5,000|₹6,000", r.value(R.string.lender_weekly_income))
+        assertEquals("${R.string.payload_band_below}|₹2,000", r.value(R.string.payload_net))
+        assertTrue(r.has(R.string.payload_band_note))
+        assertFalse(r.lines.any { "5,400" in it.value || "5,218" in it.value })
+        assertEquals(null, historyRow(Outcome(Verdict(Status.VALID, payload = band), 1, at)).weeklyPaise)
+    }
+
+    @Test
+    fun expiredNamesTheDateAndKeepsTheSummary() {
+        val r = build(Verdict(Status.EXPIRED, payload = v2))
+        assertEquals(Line(Kind.STATUS, "${R.string.payload_expired}"), r.lines[1])
+        assertEquals(Line(Kind.NOTE, "${R.string.payload_expired_detail}|${istDate(at + 30 * 86_400_000L)}"), r.lines[2])
+        assertTrue(r.has(R.string.lender_weekly_income))
+        assertEquals(R.string.payload_expired_short, detail(Status.EXPIRED, null))
+        val row = historyRow(Outcome(Verdict(Status.EXPIRED, payload = v2), 1, at))
+        assertEquals("EXPIRED", row.status)
+        assertEquals(540000L, row.weeklyPaise)
+        assertFalse(r.lines.any { it.kind == Kind.WARN })
+    }
+
+    @Test
+    fun expiredFromAnUnprovenKeySaysSo() {
+        val qr = build(Verdict(Status.EXPIRED, Reason.NOT_ATTESTED, payload = v2))
+        assertEquals(Line(Kind.NOTE, "${R.string.payload_expired_detail}|${istDate(at + 30 * 86_400_000L)}"), qr.lines[2])
+        assertTrue(qr.lines.contains(Line(Kind.WARN, "${R.string.lender_reason_not_attested}")))
+        val file = report(Outcome(Verdict(Status.EXPIRED, Reason.CERT_NOT_PINNED, payload = v2), 12, at, file = true), "0.2.0", str)
+        assertTrue(file.lines.contains(Line(Kind.WARN, "${R.string.lender_reason_cert_not_pinned}")))
     }
 
     @Test

@@ -1,6 +1,7 @@
 package saakshi.shared.passport
 
 import saakshi.shared.scoring.Band
+import saakshi.shared.scoring.Expenses
 import saakshi.shared.scoring.IntegrityCounts
 import saakshi.shared.scoring.Score
 import saakshi.shared.scoring.Summary
@@ -23,7 +24,7 @@ internal object Fixtures {
     const val PKG = "in.saakshi.rider"
     val app = AppInfo(PKG, "0.2.0")
 
-    fun score(demo: Boolean = false) = Score(
+    fun score(demo: Boolean = false, expenses: Expenses? = null) = Score(
         from = LocalDate.of(2026, 9, 21),
         to = LocalDate.of(2026, 12, 17),
         weeks = emptyList(),
@@ -31,10 +32,35 @@ internal object Fixtures {
         integrity = IntegrityCounts(0, 1, 14),
         demo = demo,
         integrityIds = emptyList(),
+        expenses = expenses,
     )
 
-    fun payload(demo: Boolean = false, key: KeyPair = keyA) =
-        Passport.payload(score(demo), Crypto.subject(key.public.encoded), ID, ISSUED_AT, app)
+    // 52 km a week at ₹3.50/km.
+    val fuel = Expenses(fuelPaisePerKm = 350, weeklyDistanceMedianM = 52_000, weeklyFuelMedianPaise = 18_200, weeklyNetMedianPaise = 521_800)
+
+    /** The v1 payload the committed v1 vectors were made from. */
+    fun payload(demo: Boolean = false, key: KeyPair = keyA): Payload {
+        val s = score(demo)
+        return Payload(
+            v = 1,
+            id = ID,
+            subject = Crypto.subject(key.public.encoded),
+            issuedAt = ISSUED_AT,
+            period = Period(s.from.toString(), s.to.toString()),
+            summary = s.summary,
+            integrity = s.integrity,
+            demo = demo,
+            app = app,
+        )
+    }
+
+    fun payloadV2(
+        disclosure: Disclosure = Disclosure.FULL,
+        days: Int = 30,
+        demo: Boolean = false,
+        expenses: Expenses? = fuel,
+        key: KeyPair = keyA,
+    ) = Passport.payload(score(demo, expenses), Crypto.subject(key.public.encoded), ID, ISSUED_AT, app, days, disclosure)
 
     fun sign(key: PrivateKey, data: ByteArray): ByteArray =
         Signature.getInstance("SHA256withECDSA").run { initSign(key); update(data); sign() }

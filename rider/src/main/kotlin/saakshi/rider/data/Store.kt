@@ -50,7 +50,7 @@ class Store(private val db: Db) {
 
     suspend fun inputs(): Inputs = Inputs(
         segments = dao.allSegments().map {
-            Segment(it.id, it.start, it.end, SegmentKind.valueOf(it.kind), it.demo)
+            Segment(it.id, it.start, it.end, SegmentKind.valueOf(it.kind), it.demo, it.distanceM)
         },
         payouts = dao.payoutsWith(PayoutRow.CONFIRMED).map {
             Payout(it.id, it.time, it.amountPaise, PayoutKind.valueOf(it.kind), it.sourcePkg, it.demo)

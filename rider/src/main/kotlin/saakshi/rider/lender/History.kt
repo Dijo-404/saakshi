@@ -74,5 +74,6 @@ private fun Entry(row: CheckRow) {
 private fun label(status: Status) = when (status) {
     Status.VALID -> R.string.lender_valid
     Status.UNVERIFIED -> R.string.history_unverified
+    Status.EXPIRED -> R.string.payload_expired
     Status.INVALID -> R.string.lender_invalid
 }

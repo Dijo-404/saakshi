@@ -18,6 +18,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -25,11 +28,14 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -42,7 +48,10 @@ import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -59,6 +68,8 @@ import saakshi.rider.data.PassportRow
 import saakshi.rider.earnings.rupees
 import saakshi.rider.lender.day
 import saakshi.rider.lender.ist
+import saakshi.rider.lender.istDate
+import saakshi.rider.lender.range
 import saakshi.rider.ui.Cta
 import saakshi.rider.ui.Dots
 import saakshi.rider.ui.Flip
@@ -68,7 +79,10 @@ import saakshi.rider.ui.Mark
 import saakshi.rider.ui.Round
 import saakshi.rider.ui.Tilt
 import saakshi.rider.ui.tokens
+import saakshi.shared.passport.Passport
 import saakshi.shared.passport.Payload
+import saakshi.shared.passport.band
+import saakshi.shared.scoring.Bounds
 import saakshi.shared.scoring.Band
 import saakshi.shared.scoring.Refusal
 
@@ -90,6 +104,7 @@ fun PassportScreen(graph: Graph) {
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        Options(graph)
         Cta(
             {
                 busy = true
@@ -117,6 +132,32 @@ fun PassportScreen(graph: Graph) {
         if (consents.isEmpty()) Text(stringResource(R.string.passport_consents_empty))
         consents.forEach { Consent(it) }
     }
+}
+
+@Composable
+private fun Options(graph: Graph) {
+    var days by remember { mutableIntStateOf(graph.prefs.passportDays) }
+    var band by remember { mutableStateOf(graph.prefs.passportBand) }
+    Text(stringResource(R.string.payload_validity), style = MaterialTheme.typography.titleMedium)
+    Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Passport.VALIDITY_DAYS.forEach { n ->
+            Row(
+                Modifier.weight(1f).selectable(n == days, role = Role.RadioButton) { days = n; graph.prefs.passportDays = n },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                RadioButton(n == days, onClick = null)
+                Text(pluralStringResource(R.plurals.payload_days, n, n), Modifier.padding(start = 4.dp))
+            }
+        }
+    }
+    Row(
+        Modifier.fillMaxWidth().toggleable(band, role = Role.Switch) { band = it; graph.prefs.passportBand = it },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(stringResource(R.string.payload_band_toggle), Modifier.weight(1f).padding(end = 8.dp))
+        Switch(band, onCheckedChange = null)
+    }
+    Text(stringResource(R.string.payload_band_toggle_note), style = MaterialTheme.typography.bodySmall)
 }
 
 @Composable
@@ -169,12 +210,16 @@ private fun Issued(graph: Graph, issued: Issue.Issued) {
                     CardHeader(p.demo)
                     Text(p.id, style = MaterialTheme.typography.titleMedium)
                     Fact(R.string.passport_weeks, p.summary.weeksCovered.toString())
-                    Fact(R.string.passport_weekly_income, rupees(p.summary.weeklyIncomeMedianPaise))
+                    Fact(R.string.passport_weekly_income, income(p))
                     Fact(R.string.passport_weekly_hours, active(p.summary.weeklyActiveMinMedian))
-                    Fact(
-                        R.string.passport_per_hour,
-                        if (rated(p.summary)) rupees(p.summary.earningsPerActiveHourPaise) else stringResource(R.string.passport_per_hour_none),
-                    )
+                    // A band passport leaves the per-hour figure out on purpose; "not enough work" would be wrong.
+                    if (!p.band) {
+                        Fact(
+                            R.string.passport_per_hour,
+                            p.summary.earningsPerActiveHourPaise?.takeIf { rated(p.summary) }?.let(::rupees) ?: stringResource(R.string.passport_per_hour_none),
+                        )
+                    }
+                    p.expenses?.let { Fact(R.string.payload_net, money(it.weeklyNetMedianPaise, it.weeklyNetBandPaise)) }
                     Fact(R.string.passport_days, p.summary.daysWorkedTotal.toString())
                     Fact(R.string.passport_band, p.summary.stabilityBand.name)
                 }
@@ -202,6 +247,9 @@ private fun Issued(graph: Graph, issued: Issue.Issued) {
         style = MaterialTheme.typography.bodySmall,
         textAlign = TextAlign.Center,
     )
+    p.expiresAt?.let {
+        Text(stringResource(R.string.payload_valid_until_line, istDate(it)), Modifier.fillMaxWidth(), textAlign = TextAlign.Center, fontWeight = FontWeight.Bold)
+    }
     Explanation(p, ai)
     Text(stringResource(R.string.passport_generated_in, issued.ms), style = MaterialTheme.typography.bodySmall)
     Ghost({ asking = true }, Modifier.fillMaxWidth()) {
@@ -284,15 +332,28 @@ private fun standard(p: Payload): String {
             s.weeksCovered,
             day(p.period.from),
             day(p.period.to),
-            rupees(s.weeklyIncomeMedianPaise),
+            income(p),
             active(s.weeklyActiveMinMedian),
             s.daysWorkedTotal,
         ),
-        if (rated(s)) stringResource(R.string.passport_explain_rate, rupees(s.earningsPerActiveHourPaise)) else null,
+        if (p.band) stringResource(R.string.payload_explain_band) else null,
+        s.earningsPerActiveHourPaise?.takeIf { rated(s) }?.let { stringResource(R.string.passport_explain_rate, rupees(it)) },
+        p.expenses?.let {
+            stringResource(R.string.payload_explain_fuel, rupees(it.fuelPaisePerKm), rupees(it.weeklyFuelMedianPaise), money(it.weeklyNetMedianPaise, it.weeklyNetBandPaise))
+        },
         band,
         if (s.unwitnessedWeeks > 0) stringResource(R.string.passport_explain_unwitnessed, s.unwitnessedWeeks) else null,
         checks,
     ).joinToString(" ")
+}
+
+@Composable
+private fun income(p: Payload) = money(p.summary.weeklyIncomeMedianPaise, p.summary.weeklyIncomeBandPaise)
+
+@Composable
+private fun money(exact: Long?, band: Bounds?): String {
+    val res = LocalResources.current
+    return band?.let { b -> range(b) { id, args -> res.getString(id, *args) } } ?: rupees(exact ?: 0)
 }
 
 @Composable

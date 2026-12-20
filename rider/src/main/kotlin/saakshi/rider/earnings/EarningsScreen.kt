@@ -32,6 +32,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -46,6 +47,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.time.Instant
+import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
@@ -58,6 +60,7 @@ import saakshi.rider.BuildConfig
 import saakshi.rider.Graph
 import saakshi.rider.R
 import saakshi.rider.data.PayoutRow
+import saakshi.rider.lender.km
 import saakshi.rider.ui.Cta
 import saakshi.rider.ui.Ghost
 import saakshi.rider.ui.Link
@@ -68,6 +71,8 @@ import saakshi.shared.earnings.Statement
 import saakshi.shared.earnings.StatementEntry
 import saakshi.shared.model.PayoutKind
 import saakshi.shared.replay.History
+import saakshi.shared.scoring.Fuel
+import saakshi.shared.scoring.Scoring
 import saakshi.shared.time.Ist
 
 private val TIME get() = DateTimeFormatter.ofPattern("d MMM, HH:mm").withZone(Ist.ZONE)
@@ -90,6 +95,10 @@ fun EarningsScreen(graph: Graph) {
     val pending = rows.filter { it.status == PayoutRow.PENDING }
     val ledger = remember(rows) { weeks(rows.filter { it.status == PayoutRow.CONFIRMED }) }
     val chart = remember(rows) { bars(rows.filter { it.status == PayoutRow.CONFIRMED }, Ist.date(System.currentTimeMillis())) }
+    val rate = remember { graph.prefs.fuelPaisePerKm }
+    val distance by produceState(emptyMap<LocalDate, Long>(), rows, rate) {
+        if (rate > 0) value = withContext(Dispatchers.IO) { weeklyDistance(graph) }
+    }
     var adding by remember { mutableStateOf(false) }
     var removing by remember { mutableStateOf<PayoutRow?>(null) }
     var reading by remember { mutableStateOf(false) }
@@ -152,6 +161,11 @@ fun EarningsScreen(graph: Graph) {
                         fontWeight = FontWeight.Bold,
                     )
                     Text(rupees(week.totalPaise), fontWeight = FontWeight.Bold)
+                }
+            }
+            distance[week.monday]?.takeIf { rate > 0 && it > 0 }?.let { m ->
+                item(key = "fuel-${week.monday}") {
+                    Text(stringResource(R.string.payload_fuel_week, rupees(Fuel.paise(m, rate)), km(m)), style = MaterialTheme.typography.bodySmall)
                 }
             }
             items(week.rows, key = { it.id }) { row ->
@@ -344,4 +358,10 @@ private fun Manual(onDismiss: () -> Unit, onSave: (Long, PayoutKind) -> Unit) {
             }
         },
     )
+}
+
+// Same week split as the passport, so the Earnings fuel line matches what a lender sees.
+private suspend fun weeklyDistance(graph: Graph): Map<LocalDate, Long> {
+    val inputs = graph.store.inputs()
+    return Scoring.score(inputs.segments, inputs.payouts, inputs.integrity, System.currentTimeMillis()).weeks.associate { it.monday to it.distanceM }
 }

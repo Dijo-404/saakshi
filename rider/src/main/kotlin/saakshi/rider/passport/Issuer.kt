@@ -11,6 +11,7 @@ import saakshi.rider.data.PassportRow
 import saakshi.shared.passport.AppInfo
 import saakshi.shared.passport.Codec
 import saakshi.shared.passport.Crypto
+import saakshi.shared.passport.Disclosure
 import saakshi.shared.passport.Passport
 import saakshi.shared.passport.Payload
 import saakshi.shared.scoring.Gate
@@ -30,7 +31,8 @@ class Issuer(private val graph: Graph) {
         val started = SystemClock.elapsedRealtime()
         val now = System.currentTimeMillis()
         val inputs = graph.store.inputs()
-        val score = Scoring.score(inputs.segments, inputs.payouts, inputs.integrity, asOf = now)
+        val prefs = graph.prefs
+        val score = Scoring.score(inputs.segments, inputs.payouts, inputs.integrity, asOf = now, fuelPaisePerKm = prefs.fuelPaisePerKm)
         val reasons = Gate.check(score, inputs.integrity, inputs.pending, now)
         if (reasons.isNotEmpty()) return@withContext Issue.Refused(reasons)
 
@@ -41,6 +43,8 @@ class Issuer(private val graph: Graph) {
             Passport.newId(SecureRandom()),
             now,
             AppInfo(graph.app.packageName, BuildConfig.VERSION_NAME),
+            validDays = prefs.passportDays.takeIf { it in Passport.VALIDITY_DAYS } ?: 30,
+            disclosure = if (prefs.passportBand) Disclosure.BAND else Disclosure.FULL,
         )
         val envelope = Passport.seal(payload, signer, withChain = true)
         val row = PassportRow(payload.id, now, payload.demo, qr = Codec.qr(envelope), file = Codec.file(envelope))

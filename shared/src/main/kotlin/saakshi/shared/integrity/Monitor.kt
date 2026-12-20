@@ -4,10 +4,7 @@ import saakshi.shared.model.IntegrityEvent
 import saakshi.shared.model.IntegrityType
 import saakshi.shared.shift.Fix
 import saakshi.shared.shift.Motion
-import kotlin.math.asin
-import kotlin.math.cos
-import kotlin.math.sin
-import kotlin.math.sqrt
+import saakshi.shared.shift.metres
 
 class Monitor(val demo: Boolean = false) {
     private enum class Mismatch(val minMs: Long) { MOVING_STILL(120_000), STILL_VEHICLE(300_000) }
@@ -63,14 +60,6 @@ class Monitor(val demo: Boolean = false) {
         return m > a.accuracyM + b.accuracyM + 100 && m * 3600 > 150.0 * dt
     }
 
-    private fun metres(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
-        val p1 = Math.toRadians(lat1)
-        val p2 = Math.toRadians(lat2)
-        val dp = p2 - p1
-        val dl = Math.toRadians(lon2 - lon1)
-        val h = sin(dp / 2) * sin(dp / 2) + cos(p1) * cos(p2) * sin(dl / 2) * sin(dl / 2)
-        return 2 * 6_371_000 * asin(sqrt(h))
-    }
 
     private fun event(time: Long, type: IntegrityType, minutes: Int = 0) =
         IntegrityEvent(id = 0, time = time, type = type, minutes = minutes, demo = demo)
