@@ -94,7 +94,7 @@ export default function PassportScene({ qrText }: { qrText: string }) {
     <Canvas
       dpr={[1, 2]}
       frameloop={still ? 'demand' : 'always'}
-      camera={{ position: [0, 0, 4.2], fov: 40 }}
+      camera={{ position: [0, 0, innerWidth < 600 ? 5.2 : 4.2], fov: 40 }}
       gl={{ antialias: true, alpha: true }}
       aria-hidden="true"
     >
