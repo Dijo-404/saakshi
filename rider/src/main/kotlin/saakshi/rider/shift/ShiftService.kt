@@ -39,6 +39,7 @@ import saakshi.rider.BuildConfig
 import saakshi.rider.R
 import saakshi.rider.graph
 import saakshi.rider.telemetry.Stats
+import saakshi.shared.model.CaptureMode
 import saakshi.shared.shift.Fix
 import saakshi.shared.shift.Motion
 import saakshi.shared.shift.Sample
@@ -156,6 +157,7 @@ class ShiftService : LifecycleService(), SensorEventListener {
     override fun onAccuracyChanged(sensor: Sensor, accuracy: Int) = Unit
 
     private fun requestGps(motion: Motion?) {
+        if (graph.prefs.work.mode == CaptureMode.PAYOUT_ONLY) return
         val ms = if (motion == Motion.VEHICLE) 10_000L else 60_000L
         if (ms == gpsMs) return
         gpsMs = ms
