@@ -80,4 +80,16 @@ class MigrationTest {
         assertEquals(4, MIGRATE_4_5.startVersion)
         assertEquals(5, MIGRATE_4_5.endVersion)
     }
+
+    @Test
+    fun migrationCreatesBankExactlyAsRoomExpects() {
+        val executed = mutableListOf<String>()
+        val db = recorder<SupportSQLiteDatabase> { name, args -> if (name == "execSQL") executed += args!![0] as String; null }
+        MIGRATE_5_6.migrate(db)
+
+        assertEquals(BANK_SQL, executed)
+        assertTrue(roomSchema().containsAll(BANK_SQL))
+        assertEquals(5, MIGRATE_5_6.startVersion)
+        assertEquals(6, MIGRATE_5_6.endVersion)
+    }
 }
