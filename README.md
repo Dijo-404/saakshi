@@ -155,14 +155,16 @@ Every number below is copied from [docs/prd.md §4](docs/prd.md#4-success-metric
 | Battery temperature / thermal status during tests | 31 °C, status 0 |
 | On-phone test suite (`rider/src/androidTest`), 20 Dec, Android 13 | 13/13 passed: Keystore sign then verify VALID (hardware-attested), changed amount or swapped key INVALID, QR and `.saakshi` round trips, `shared/test-vectors` same verdicts as on the JVM, fake GPS fix refused (`MOCK_LOCATION_RECENT`), SQLCipher store encrypted at rest ([docs/phone-tests.md](docs/phone-tests.md)) |
 
-**Moto g32 benchmarks, 20 Dec: see [ml/REPORT.md](ml/REPORT.md)**
+**Moto g32 (Snapdragon 680, Android 13) benchmarks, 20 Dec, debug build of main at 8d074a1 with a timing hook (classifier, passport and verifier code unchanged in v0.4.0). Details: [ml/REPORT.md](ml/REPORT.md)**
 
 | What | Result |
 |---|---|
-| Activity classifier latency, CPU vs GPU | _TBD_ |
-| Passport generation / verification | _TBD_ |
-| LLM payout parse on the phone | _TBD_ |
-| Battery temperature / thermal status during the benchmark | _TBD_ |
+| Activity classifier per window, heuristic (what the APK ships) | median 14 µs, p95 133 µs (289 windows, replay at 20×) |
+| Activity classifier per window, int8 CNN, CPU / GPU | CPU median 0.44 ms, p95 0.74 ms; GPU median 2.6 ms, p95 12.7 ms (289 windows; synthetic-trained model, speed only; no NPU, so CPU wins) |
+| Passport generation (TEE-signed) / verification of a full `.saakshi` | median 286 ms of 5 (283–345 ms) / 52 ms (1 run), VALID + DEMO DATA |
+| Speech-to-text, Whisper tiny int8 (en) | about 2.0 s for 6.6 s of audio (0.30× real time) after a 2.7 s first load; transcript exact in 4 of 4 runs; audio fed to the app's `Stt` class, not the live mic |
+| LLM payout parse on the phone | **Not measured:** the Qwen2.5-1.5B q8 stand-in (1.6 GB) was killed by the low-memory killer while loading, on GPU and on CPU. Gemma 3 1B int4 (0.6 GB) is the next to try |
+| Battery / temperature / thermal status during the run | 13 → 12 % on a 500 mA charger, 30.0 → 33.0 °C, thermal status 0 |
 
 **On an emulator (x86_64, android-36), 20 Dec. Not a phone.**
 
