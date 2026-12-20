@@ -74,7 +74,7 @@ const MESSAGES: Record<Reason, string> = {
 };
 
 // Field types of Payload.kt and the scoring types it holds; '?' marks an optional field.
-type Type = 'int' | 'long' | 'string' | 'bool' | string[] | { [field: string]: Type } | ['list', 'string'];
+type Type = 'int' | 'long' | 'string' | 'bool' | string[] | { [field: string]: Type };
 const BOUNDS = { 'min?': 'long', 'max?': 'long' } as const;
 const PAYLOAD: { [field: string]: Type } = {
   v: 'int',
@@ -117,7 +117,7 @@ function fits(value: Json, type: Type): boolean {
   if (type === 'bool') return typeof value === 'boolean';
   if (Array.isArray(type)) {
     if (type[0] === 'list') return Array.isArray(value) && value.every((x) => typeof x === 'string');
-    return typeof value === 'string' && type.includes(value);
+    return typeof value === 'string' && (type as string[]).includes(value);
   }
   if (!isObject(value)) return false;
   const fields = Object.keys(type);

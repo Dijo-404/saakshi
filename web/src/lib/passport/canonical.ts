@@ -2,13 +2,14 @@
 export type Json = string | number | boolean | Json[] | { [key: string]: Json };
 
 const MAX = 2 ** 53;
+const BIG_MAX = 2n ** 53n;
 const INTEGER = /^-?(0|[1-9][0-9]*)$/;
 
 function integer(text: string): number {
   if (text.length > 17 || !INTEGER.test(text)) throw new Error(`not an integer: ${text}`);
-  const n = Number(text);
-  if (n < -MAX || n > MAX) throw new Error(`integer out of range: ${text}`);
-  return n;
+  const n = BigInt(text);
+  if (n < -BIG_MAX || n > BIG_MAX) throw new Error(`integer out of range: ${text}`);
+  return Number(n);
 }
 
 function byCodePoint(a: string, b: string): number {
@@ -41,7 +42,6 @@ export function encode(value: Json): string {
   return '{' + Object.keys(value).sort(byCodePoint).map((k) => string(k) + ':' + encode(value[k])).join(',') + '}';
 }
 
-// Objects are built without a prototype so keys like "__proto__" stay plain data.
 export function parse(text: string): Json {
   let pos = 0;
   const fail = (what: string): never => {
@@ -88,7 +88,7 @@ export function parse(text: string): Json {
     const c = text[pos];
     if (c === '{') {
       pos++;
-      const obj: { [key: string]: Json } = Object.create(null);
+      const obj: { [key: string]: Json } = {};
       space();
       if (text[pos] === '}') return pos++, obj;
       for (;;) {
@@ -98,7 +98,8 @@ export function parse(text: string): Json {
         space();
         expect(':');
         if (Object.hasOwn(obj, key)) fail(`duplicate key ${key}`);
-        obj[key] = value();
+        // defineProperty keeps a "__proto__" key plain data instead of a prototype change.
+        Object.defineProperty(obj, key, { value: value(), enumerable: true, writable: true, configurable: true });
         space();
         if (text[pos] === '}') return pos++, obj;
         expect(',');
