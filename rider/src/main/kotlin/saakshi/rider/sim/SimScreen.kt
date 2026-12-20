@@ -34,9 +34,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import saakshi.rider.R
+import saakshi.rider.earnings.sampleBankSms
+import saakshi.rider.earnings.saveBankSms
+import saakshi.rider.graph
 import saakshi.rider.ui.Cta
 import saakshi.rider.ui.Dots
 import saakshi.rider.ui.Ghost
@@ -49,6 +54,7 @@ fun SimScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val poster = remember { Poster(context.applicationContext) }
     val scope = rememberCoroutineScope()
+    val graph = context.graph
     var allowed by remember { mutableStateOf(poster.allowed()) }
     var sending by remember { mutableStateOf(false) }
     val send = { s: Sample ->
@@ -93,6 +99,16 @@ fun SimScreen(onBack: () -> Unit) {
             Modifier.fillMaxWidth(),
             enabled = !sending,
         ) { Text(stringResource(if (sending) R.string.sim_sending else R.string.sim_send_all)) }
+        Ghost(
+            {
+                scope.launch {
+                    val result = withContext(Dispatchers.IO) { saveBankSms(graph, sampleBankSms(System.currentTimeMillis()), demo = true) }
+                    Toast.makeText(context, result, Toast.LENGTH_SHORT).show()
+                }
+            },
+            Modifier.fillMaxWidth(),
+        ) { Text(stringResource(R.string.sim_send_bank)) }
+        Text(stringResource(R.string.sim_bank_why), style = MaterialTheme.typography.bodySmall)
         Dots()
         LazyColumn {
             items(poster.samples, key = { it.id }) { s ->
