@@ -5,7 +5,7 @@ import type { Verdict } from '../core.ts'
 
 export type Role = 'RIDER' | 'LENDER' | 'TESTER'
 export type Work = 'delivery' | 'ride' | 'logistics' | 'home' | 'care' | 'online'
-export type Tab = 'SHIFT' | 'EARNINGS' | 'PASSPORT' | 'VERIFY' | 'SETTINGS'
+export type Tab = 'SHIFT' | 'EARNINGS' | 'PASSPORT' | 'ASK' | 'VERIFY' | 'SETTINGS'
 export type Step = 'LANGUAGE' | 'ROLE' | 'WORK' | 'LOCATION' | 'NOTIFY' | 'ACCESS' | 'MIC' | 'KEEP'
 
 export type Seg = { start: number; end: number; kind: Kind }
@@ -21,9 +21,9 @@ const ALL_STEPS: Step[] = ['LANGUAGE', 'ROLE', 'WORK', 'LOCATION', 'NOTIFY', 'AC
 export const steps = (role: Role | null): Step[] => ALL_STEPS.filter((s) => s === 'LANGUAGE' || s === 'ROLE' || role !== 'LENDER')
 
 export const TABS: Record<Role, Tab[]> = {
-  RIDER: ['SHIFT', 'EARNINGS', 'PASSPORT', 'SETTINGS'],
+  RIDER: ['SHIFT', 'EARNINGS', 'PASSPORT', 'ASK', 'SETTINGS'],
   LENDER: ['VERIFY', 'SETTINGS'],
-  TESTER: ['SHIFT', 'EARNINGS', 'PASSPORT', 'VERIFY', 'SETTINGS'],
+  TESTER: ['SHIFT', 'EARNINGS', 'PASSPORT', 'ASK', 'VERIFY', 'SETTINGS'],
 }
 
 // The sample ride (ml/data/sample/demo-ride.csv): 4 min moving, 2 walking, 3 still, 3 moving; replayed at 20×.
@@ -105,6 +105,7 @@ export type Action =
   | { type: 'passport'; passport: Passport | null }
   | { type: 'checked'; checked: Checked | null; say?: string }
   | { type: 'toast'; text: string }
+  | { type: 'say'; text: string }
   | { type: 'wipe'; text: string }
 
 export function reduce(s: State, a: Action): State {
@@ -178,6 +179,8 @@ export function reduce(s: State, a: Action): State {
     }
     case 'toast':
       return { ...s, toast: a.text, announce: a.text || s.announce }
+    case 'say':
+      return { ...s, announce: a.text }
     case 'wipe':
       // Settings → Delete my data: every shift, earning and passport goes; language, role and kind of work stay.
       return { ...initial, lang: s.lang, step: null, role: s.role, work: s.work, allowed: s.allowed, tab: s.tab, seen: s.seen, toast: a.text, announce: a.text }

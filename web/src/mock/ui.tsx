@@ -36,6 +36,7 @@ const PATHS: Record<Tab, string> = {
   SHIFT: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zm0 4v5l3 2',
   EARNINGS: 'M4 20h16M7 16V9m5 7V5m5 11v-5',
   PASSPORT: 'M7 3h10a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm2 4h6v4H9zm0 7h6m-6 3h4',
+  ASK: 'M5 4h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-4 4v-4H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm3 5h8m-8 3h5',
   VERIFY: 'M12 3l7 3v5c0 4.5-3 8-7 10c-4-2-7-5.5-7-10V6zm-3 9l2 2l4-4',
   SETTINGS: 'M4 7h9m4 0h3M4 17h3m4 0h9M15 5v4M9 15v4',
 }

@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type
 import './mock.css'
 import { clock, make, type Lang, type T } from './i18n.ts'
 import { initial, reduce, ROLES, RIDE_MS, SPEED, steps, TABS, WORKS, type Action, type Role, type State, type Step, type Tab } from './state.ts'
-import { bankMatched, Check, Earnings, Passport, Shift, type P } from './Screens.tsx'
+import { Ask, bankMatched, Check, Earnings, Passport, Shift, type P } from './Screens.tsx'
 import { Choice, Frame, Icon, Toggle } from './ui.tsx'
 
 export type Progress = { setup: boolean; role: Role | null; payout: boolean; bank: boolean; ride: boolean; passport: boolean; warn: boolean; invalid: boolean; lang: boolean }
@@ -14,7 +14,7 @@ const ROLE_KEY: Record<Role, [string, string]> = {
   LENDER: ['role_lender', 'role_lender_about'],
   TESTER: ['role_tester', 'role_tester_about'],
 }
-const TAB_KEY: Record<Tab, string> = { SHIFT: 'tab_shift', EARNINGS: 'tab_earnings', PASSPORT: 'tab_passport', VERIFY: 'tab_verify', SETTINGS: 'tab_settings' }
+const TAB_KEY: Record<Tab, string> = { SHIFT: 'tab_shift', EARNINGS: 'tab_earnings', PASSPORT: 'tab_passport', ASK: 'tab_ask', VERIFY: 'tab_verify', SETTINGS: 'tab_settings' }
 const WORK_KEY = (w: string) => [`work_${w}`, `work_${w}_about`] as const
 // Listed so scripts/strings.mjs keeps them: the work profile keys are built above.
 export const WORK_STRINGS = ['work_delivery', 'work_delivery_about', 'work_ride', 'work_ride_about', 'work_logistics', 'work_logistics_about', 'work_home', 'work_home_about', 'work_care', 'work_care_about', 'work_online', 'work_online_about']
@@ -273,6 +273,7 @@ export default function MockApp({ onProgress }: { onProgress?: (p: Progress) => 
 
   const done = s.step === null
 
+
   // Root.kt: one label size for every tab, the largest (11 down to 7) at which the longest label still fits.
   useLayoutEffect(() => {
     const el = nav.current
@@ -338,6 +339,8 @@ export default function MockApp({ onProgress }: { onProgress?: (p: Progress) => 
           <Earnings {...p} />
         ) : s.tab === 'PASSPORT' ? (
           <Passport {...p} />
+        ) : s.tab === 'ASK' ? (
+          <Ask {...p} />
         ) : s.tab === 'VERIFY' ? (
           <Check {...p} />
         ) : (

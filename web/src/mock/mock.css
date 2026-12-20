@@ -129,6 +129,11 @@
 .mk-banner.mk-exp { background: #b34700; outline-color: #b34700; }
 .mk-banner.mk-bad { background: #c4271b; outline-color: #c4271b; }
 
+.mk-chip { background: var(--mk-field); border: 1px solid var(--mk-hair); color: var(--mk-ink); }
+.mk-app .mk-chip { min-height: 36px; padding: 6px 14px; border-radius: 10px; font-weight: 500; }
+.mk-app .mk-chip.mk-on { background: var(--mk-note); border-color: var(--mk-orange); color: var(--mk-contrast); }
+.mk-app .mk-mic { justify-self: center; width: 168px; height: 168px; border-radius: 50%; font-size: 20px; line-height: 26px; }
+.mk-answer { font-size: 20px; line-height: 28px; color: var(--mk-contrast); }
 .mk-tabs { font-size: 11px; display: flex; margin: 6px 10px 4px; padding: 4px; border: 1px solid var(--mk-hair); border-radius: 24px; background: var(--mk-field); flex: none; }
 .mk-tabs button { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; border: 0; background: none; border-radius: 19px; padding: 6px 2px; min-height: 56px; color: var(--mk-muted); font-size: inherit; line-height: 14px; font-weight: 500; }
 .mk-tabs button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

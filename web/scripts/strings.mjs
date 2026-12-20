@@ -39,4 +39,6 @@ const json = Object.fromEntries(
   Object.entries(all).map(([l, s]) => [l, Object.fromEntries(Object.keys(all.en).filter((k) => used.has(k) && k in s).sort().map((k) => [k, s[k]]))]),
 )
 writeFileSync(new URL('strings.json', MOCK), JSON.stringify(json, null, 1) + '\n')
+// The voice intent keywords (shared/voice/Intents.kt reads the same file), for the Ask tab.
+writeFileSync(new URL('intents.json', MOCK), readFileSync(new URL('../../shared/src/main/resources/voice/intents.json', import.meta.url)))
 console.log(Object.entries(json).map(([l, s]) => `${l}: ${Object.keys(s).length}`).join(', '))

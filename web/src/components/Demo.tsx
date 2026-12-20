@@ -40,7 +40,7 @@ const STEPS: { title: string; body: string; done: (p: Progress) => boolean }[] =
   },
   {
     title: 'Look around',
-    body: 'Settings: switch to தமிழ் or हिन्दी, load sample history for the weekly chart, show the performance HUD, or Delete my data.',
+    body: 'Ask: type How much did I earn this week? Settings: switch to தமிழ் or हिन्दी, load sample history for the weekly chart, show the performance HUD, or Delete my data.',
     done: (p) => p.lang,
   },
 ]

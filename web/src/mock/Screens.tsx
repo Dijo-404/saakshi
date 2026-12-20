@@ -1,7 +1,8 @@
 import { useState, type Dispatch } from 'react'
 import QRCode from 'qrcode'
 import { core } from '../core.ts'
-import { clock, dayMonth, rupees, type T } from './i18n.ts'
+import { clock, dayMonth, make, rupees, type Lang, type T } from './i18n.ts'
+import { answer, match, type Intent } from './voice.ts'
 import { noShift, RIDE_MS, SPEED, type Action, type Checked, type Seg, type State } from './state.ts'
 import { Frame, Mark, Toggle } from './ui.tsx'
 
@@ -350,6 +351,82 @@ export function Passport({ s, d, t }: P) {
             <p className="mk-small">{t.t('coach_source')}</p>
           </Frame>
         </>
+      )}
+    </div>
+  )
+}
+
+/* ---------- Ask (VoiceScreen.kt) ---------- */
+
+const VOICE_LANGS: [Lang, string][] = [['en', 'settings_lang_en'], ['ta', 'settings_lang_ta'], ['hi', 'settings_lang_hi']]
+const INTENT: Record<Intent, string> = {
+  EARNINGS_TODAY: 'voice_intent_today',
+  EARNINGS_WEEK: 'voice_intent_week',
+  EARNINGS_MONTH: 'voice_intent_month',
+  HOURS_WEEK: 'voice_intent_hours',
+  PASSPORT_STATUS: 'voice_intent_passport',
+}
+const EARNED: Partial<Record<Intent, string>> = { EARNINGS_TODAY: 'voice_earned_today', EARNINGS_MONTH: 'voice_earned_month' }
+
+export function Ask({ s, d, t, now }: P) {
+  const [lang, setLang] = useState<Lang>(s.lang)
+  const [typed, setTyped] = useState('')
+  const [reply, setReply] = useState<{ q: string; intent: Intent | null; text: string } | null>(null)
+  function ask() {
+    const q = typed.trim()
+    if (!q) return
+    // VoiceScreen.respond(): the reply is in the language picked here, not the app's.
+    const v = make(lang)
+    const intent = match(q, lang)
+    let text = v.t('voice_help')
+    if (intent) {
+      const a = answer(intent, { segments: [...s.ride, ...s.history], payouts: s.payouts.filter((p) => !p.pending) }, now)
+      text =
+        a.kind === 'earned'
+          ? v.t(EARNED[intent] ?? 'voice_earned_week', rupees(a.paise))
+          : a.kind === 'worked'
+            ? v.t('voice_worked_week', Math.floor(a.minutes / 60), a.minutes % 60)
+            : a.ready
+              ? v.t('voice_passport_ready')
+              : v.t('voice_passport_not_ready', v.t('passport_refused_history'))
+      if (a.kind !== 'passport' && a.demo) text += ' ' + v.t('voice_demo_suffix')
+    }
+    setReply({ q, intent, text })
+    d({ type: 'say', text })
+  }
+  return (
+    <div className="mk-col">
+      <div className="mk-line">
+        {VOICE_LANGS.map(([l, k]) => (
+          <button key={l} className={`mk-chip${l === lang ? ' mk-on' : ''}`} aria-pressed={l === lang} onClick={() => setLang(l)}>
+            {t.t(k)}
+          </button>
+        ))}
+      </div>
+      <Frame tone="note">
+        <p>{t.t('voice_model_missing_plain')}</p>
+      </Frame>
+      <button className="mk-mic" disabled>
+        {t.t('voice_hold')}
+      </button>
+      <label className="mk-label" htmlFor="mk-ask">{t.t('voice_type_hint')}</label>
+      <input
+        id="mk-ask"
+        className="mk-input"
+        value={typed}
+        onChange={(e) => setTyped(e.target.value)}
+        onKeyDown={(e) => e.key === 'Enter' && ask()}
+        enterKeyHint="send"
+        lang={lang}
+      />
+      <button className="mk-cta mk-big" disabled={!typed.trim()} onClick={ask}>{t.t('voice_ask')}</button>
+      {reply && (
+        <Frame>
+          <p className="mk-small">{t.t('voice_you_asked', reply.q)}</p>
+          {reply.intent && <p className="mk-small">{t.t('voice_understood', t.t(INTENT[reply.intent]))}</p>}
+          <p className="mk-answer" lang={lang}>{reply.text}</p>
+          <p className="mk-mocknote">MOCK MODE: no microphone or speech here. The app hears the question and speaks the answer offline.</p>
+        </Frame>
       )}
     </div>
   )
