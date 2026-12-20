@@ -32,6 +32,9 @@ class Stt(private val context: Context) {
         val started = SystemClock.elapsedRealtime()
         val stream = r.createStream()
         try {
+            // sherpa-onnx stops Whisper after 6 tokens per second of audio by default; Tamil and Hindi need about 15,
+            // so their transcripts were cut off mid-sentence. The decoder still caps the total at 224 tokens.
+            stream.setOption("max_tokens_per_second", "30")
             stream.acceptWaveform(samples, Recorder.RATE)
             r.decode(stream)
             Telemetry.record(Reading("stt", SystemClock.elapsedRealtime() - started, "cpu"))
