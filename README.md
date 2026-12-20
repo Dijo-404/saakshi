@@ -20,6 +20,7 @@
   <img alt="No INTERNET permission in demo and prod" src="https://img.shields.io/badge/demo%20%26%20prod-no%20INTERNET%20permission-13862E">
   <img alt="On-device AI" src="https://img.shields.io/badge/AI-on%20device-F08048">
   <img alt="Demo data labelled" src="https://img.shields.io/badge/demo%20data-labelled%20DEMO-FED54A">
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-F4F2ED"></a>
 </p>
 
 **Judging? Two minutes, no delivery job, no internet.**
@@ -278,3 +279,7 @@ Results go to [ml/REPORT.md](ml/REPORT.md).
 | Hemhalatha V R | Voice, UX and story: Compose UI, voice assistant, Tamil and Hindi strings, videos, pitch deck |
 
 All code was written during the Cup, from 16 Dec 2026. Public libraries only, credited in [ATTRIBUTION.md](ATTRIBUTION.md).
+
+## License
+
+[MIT](LICENSE). Third-party libraries and models keep their own licences: see [ATTRIBUTION.md](ATTRIBUTION.md).
