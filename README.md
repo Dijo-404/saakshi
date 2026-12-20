@@ -1,109 +1,279 @@
-# Saakshi: your phone is your payslip
+<p align="center"><img src="docs/media/readme/banner.svg" width="100%" alt="Saakshi: your phone is your payslip. iQOO Builders Cup 2026, FinTech and Commerce, Team Horizon."></p>
 
-**iQOO Builders Cup 2026 · FinTech and Commerce · Team Horizon**
-Dijo S Benelen · Divesh Kumar S · Hemhalatha V R
+<p align="center">
+  <b>An offline Android app that turns a gig rider's phone sensors and payout alerts into a signed Income Passport a lender checks by QR.</b>
+</p>
 
----
+<p align="center">
+  <a href="#try-it-in-two-minutes">Try it</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#proof">Proof</a> ·
+  <a href="#whats-real">What's real</a> ·
+  <a href="#why-lenders-care">Why lenders care</a> ·
+  <a href="#run-from-source">Run from source</a> ·
+  <a href="#repo-map">Repo map</a>
+</p>
 
-Picture Murugan, a delivery rider in Chennai. He works ten-hour days. When his bike breaks down, the bank asks for a salary slip he has never had. A moneylender gives him the cash in an hour, at a rate that will eat months of his earnings.
+<p align="center">
+  <img alt="Android 10+" src="https://img.shields.io/badge/Android-10%2B-111111">
+  <img alt="Kotlin and Compose" src="https://img.shields.io/badge/Kotlin-Compose-C8460D">
+  <img alt="No INTERNET permission in demo and prod" src="https://img.shields.io/badge/demo%20%26%20prod-no%20INTERNET%20permission-13862E">
+  <img alt="On-device AI" src="https://img.shields.io/badge/AI-on%20device-F08048">
+  <img alt="Demo data labelled" src="https://img.shields.io/badge/demo%20data-labelled%20DEMO-FED54A">
+</p>
 
-Murugan is the norm. India has about 1.2 crore gig and platform workers. In IDinsight's 2024 survey of 2,547 delivery drivers, more than 70% had never borrowed from a bank or a lending app, and nearly half of those hit by a money emergency went to a moneylender.
+**Judging? Two minutes, no delivery job, no internet.**
 
-The proof that Murugan works is already in his pocket. His phone has felt every kilometre, every wait outside a restaurant and every payout alert. No one has turned that into something a lender will accept.
+1. Install the APK from [the latest release](https://github.com/Dijo-404/saakshi/releases/latest) (v0.3.0) on an Android 10+ phone with a screen lock. Airplane mode can stay on the whole time.
+2. Open Saakshi, pick a language, then pick the **Tester** role and allow location and notifications.
+3. **Settings → Replay sample ride → 20×.** The Shift tab fills with RIDING, DROP_OFF and WAITING segments, all marked DEMO.
+4. **Earnings → Allow notification access**, then **Settings → Payout Sim → Send sample payout (n01)**. A pending ₹1,240.50 DEMO payout appears on Earnings. Tap **Confirm**.
+5. **Passport → Generate Income Passport.** A QR appears with a DEMO label.
+6. **Share full passport → Saakshi.** The Check tab shows VALID (green) with a DEMO DATA watermark. On a second phone in the **Lender** role, scanning the QR first gives yellow "SIGNATURE OK · KEY NOT VERIFIED", and green once that phone has opened the `.saakshi` file.
 
-**Saakshi** (Hindi and Tamil for *witness*) does.
+The full release checklist is the [demo acceptance test in CLAUDE.md](CLAUDE.md#demo-acceptance-test-must-pass-before-release) (adds voice, the fake-location refusal and role switching). Ready-made good and bad passports are in [`shared/test-vectors/`](shared/test-vectors): `tampered-amount.qr.txt` must read INVALID. Green VALID needs a real phone: an emulator's key attestation does not chain to Google's root, so the verifier rejects it, as designed.
+
+## What it does
+
+<table>
+<tr>
+<td width="33%" valign="top"><img src="docs/media/readme/timeline.png" alt="Shift tab with riding, drop-off and waiting segments, each marked DEMO"><br><b>Shift witness.</b><br>Motion and GPS feed an activity classifier and a rule-based segmenter, which build the day's timeline on the phone.</td>
+<td width="33%" valign="top"><img src="docs/media/readme/earnings-pending.png" alt="Earnings tab with a pending ₹1,240.50 DEMO payout and Confirm button"><br><b>Earnings capture.</b><br>A notification listener reads payout alerts. Regex first, the on-device LLM for the rest, and the rider confirms every entry.</td>
+<td width="33%" valign="top"><img src="docs/media/readme/passport-qr.png" alt="Passport tab with validity choice, income range switch and a QR marked DEMO"><br><b>Income Passport.</b><br>13 weeks of income and hours, signed by a Keystore key. Valid for 7, 30 or 90 days. Shared as a QR or a <code>.saakshi</code> file.</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><img src="docs/media/readme/lender-key-not-verified.png" alt="Lender Check tab showing yellow SIGNATURE OK, KEY NOT VERIFIED with DEMO DATA watermark"><br><b>Lender check.</b><br>Signature, key attestation and expiry, checked offline. A QR from a key the phone has not verified yet shows yellow, not green.</td>
+<td width="33%" valign="top"><img src="docs/media/readme/loan-guide.png" alt="Loan guide with tenure buttons, interest field, largest safe EMI and the loan it repays"><br><b>Loan guide.</b><br>The largest safe monthly EMI and the loan it repays, from net income after fuel. Labelled "Guide only: your lending policy decides".</td>
+<td width="33%" valign="top"><img src="docs/media/readme/expired.png" alt="Lender Check tab showing EXPIRED in orange"><br><b>Expiry.</b><br>After its validity window a passport reads EXPIRED, and the lender is told to ask for a new one.</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><img src="docs/media/readme/income-range.png" alt="Lender result showing weekly income as a range ₹5,000 to ₹6,000"><br><b>Income range.</b><br>The rider can share a band such as ₹5,000–₹6,000 a week instead of exact figures. The lender sees that the rider chose a range.</td>
+<td width="33%" valign="top"><img src="docs/media/readme/coach-tamil.png" alt="Passport tab in Tamil with the loan-readiness card and the Who saw my passport log"><br><b>Coach, in Tamil.</b><br>Up to three rule-based tips toward a loan-ready passport, and a log of who saw it. English, Tamil and Hindi.</td>
+<td width="33%" valign="top"><img src="docs/media/readme/shift-tile.png" alt="Android Quick Settings panel with the Saakshi Shift tile showing On shift"><br><b>Shift tile.</b><br>Start or end a shift from Quick Settings. An opt-in notification can also suggest starting one when riding begins.</td>
+</tr>
+</table>
+
+All nine screenshots are from an Android emulator (x86_64, android-36), test build, with sample data marked DEMO, on 20 Dec 2026. They are not from a phone.
+
+Also built:
+- **Integrity checks.** Mock location, impossible jumps and speed-versus-motion mismatch. A recent mock location makes the passport refuse to sign (`MOCK_LOCATION_RECENT`).
+- **Lender tools.** VALID, KEY NOT VERIFIED (yellow), EXPIRED and INVALID verdicts; Recent checks history (newest 200, encrypted); PDF report; offline JSON export for lender systems.
+- **Rider tools.** Fuel cost per km and net income; encrypted backup and restore (`.saakshibak`); voice questions in English, Tamil and Hindi; app lock with fingerprint or screen lock; roles (Rider, Lender, Tester) with the screen lock needed to switch.
+- **Privacy.** The core loop runs offline. The `demo` and `prod` builds have no INTERNET permission, checked in CI by `scripts/manifest.sh`. Raw coordinates, notification text and audio are not stored. Only the signed summary leaves the phone, and only when the rider shares it.
+
+## Try it in two minutes
+
+Download the APK from [Releases](https://github.com/Dijo-404/saakshi/releases/latest) and follow the six steps above. The longer version, with fixes for greyed-out notification access on Android 13+ sideloads, is [docs/setup.md §7](docs/setup.md#7-judge-quick-test).
+
+<details>
+<summary>Optional: voice and the on-device LLM</summary>
+
+The APK works without extra files: payouts use the regex parser and voice is off. To try voice questions or the LLM parser, copy the model files to the phone as described in [docs/models.txt](docs/models.txt). Nothing is downloaded by the app.
+</details>
 
 ## How it works
 
-Saakshi runs quietly on the rider's phone and builds an income record from three things only the phone has:
-
-1. **Motion and GPS**: a small model on the phone recognises when he is riding, walking a drop-off or waiting for an order.
-2. **Payout alerts**: a small language model, also on the phone, reads payout notifications and turns them into an earnings ledger.
-3. **The phone's secure chip**: it signs the record, so nobody can edit it afterwards. That includes the rider.
-
-When he needs a loan, he shows a QR code. The lender scans it and sees verified weekly income, the hours behind it, and how steady it has been. If someone tries to cheat with a fake-GPS app, Saakshi refuses to sign.
-
-Only the signed summary ever leaves the phone, and only when the rider chooses. It all works offline. He can ask *"indha vaaram evvalavu sambadhichen?"* ("how much did I earn this week?") in Tamil or Hindi and hear the answer.
-
-## Why it matters now
-
-Lenders already know gig workers repay. KarmaLife reports about 90% on-time repayment on loans to platform workers. Today that only works through a deal with each platform. Saakshi belongs to the worker and moves with him when he switches apps.
-
-## Business
-
-- Free for riders.
-- NBFCs, micro-lenders and insurers pay **₹25–50 per verified check**. That is far cheaper than sending a field officer, and the price is our assumption to test with lenders.
-- Distribution through rider unions, e-Shram facilitation centres and lenders' own field teams.
-
-## What you can try (Round 2)
-
-One app, **Saakshi**. You pick a role at first run; switching role later needs the phone's screen lock.
-
-| Role | What it does |
-|---|---|
-| **Rider** | Shift timeline, earnings ledger with a weekly income chart, Income Passport QR, voice questions |
-| **Lender** | Scans a passport (or opens the file) and shows verified income or *INVALID*; keeps a list of recent checks on the phone |
-| **Tester** (test builds only) | Everything above, plus Payout Sim, which sends a sample payout notification so you can test without a delivery job, and a Fake location switch for the spoof test |
-
-Any role can turn on **Lock Saakshi** in Settings, so the app asks for the fingerprint or screen lock when it opens.
-
-Download `saakshi-round2.apk` from the [Releases](../../releases) page. [`docs/setup.md`](docs/setup.md#7-judge-quick-test) has a five-minute test that needs no riding.
-
-## Build
-
-```bash
-./gradlew test :rider:assembleDevDebug
-scripts/manifest.sh    # demo and prod builds have no INTERNET permission
-scripts/release.sh     # signed Round 2 APK in dist/ (needs scripts/keystore.sh once)
+```mermaid
+flowchart TB
+  subgraph phone["Rider's phone (offline)"]
+    S["Motion sensors + GPS"] --> C["Activity classifier<br/>(LiteRT model or heuristic)"]
+    C --> SG["Shift segmenter<br/>riding · drop-off · waiting"]
+    S --> IM["Integrity monitor<br/>mock location · jumps · speed vs motion"]
+    N["Payout notifications"] --> P["Regex parser,<br/>then on-device LLM"]
+    P --> R["Rider confirms"]
+    SG --> DB[("Encrypted event store")]
+    R --> DB
+    IM --> DB
+    DB --> SC["Scoring engine<br/>(deterministic Kotlin)"]
+    SC --> K["Keystore signs<br/>Income Passport"]
+    IM -. "recent mock location: refuse" .-> K
+  end
+  K --> Q["QR code"]
+  K --> F[".saakshi file"]
+  subgraph lender["Lender's phone (offline)"]
+    V["Verifier<br/>signature · key attestation · expiry"]
+    V --> OUT["VALID / KEY NOT VERIFIED /<br/>EXPIRED / INVALID<br/>+ loan guide"]
+  end
+  Q --> V
+  F --> V
 ```
 
-Details, model files and CI: [`docs/setup.md`](docs/setup.md).
+```mermaid
+sequenceDiagram
+  autonumber
+  actor Rider
+  participant RA as Saakshi (Rider role)
+  participant LA as Saakshi (Lender role)
+  actor Lender
+  Rider->>RA: Work shifts, confirm each payout
+  Rider->>RA: Generate Income Passport (7, 30 or 90 days, exact or range)
+  RA->>RA: Integrity gate, score 13 weeks, sign with Keystore key
+  RA-->>Rider: QR + .saakshi file
+  Rider->>LA: Share the .saakshi file once
+  LA->>LA: Check signature and key attestation, remember the key
+  LA-->>Lender: VALID (green)
+  Rider->>LA: Show the QR next time
+  LA->>LA: Check signature against the remembered key, check expiry
+  LA-->>Lender: VALID, or KEY NOT VERIFIED (yellow) if the file was never seen
+  Lender->>LA: Pick tenure and rate
+  LA-->>Lender: Loan guide, PDF, JSON export, Recent checks
+```
 
-## Measured numbers
+1. **Witness the work.** A foreground service reads batched motion sensors and duty-cycled GPS. The classifier labels each window VEHICLE, WALKING or STATIONARY, and the segmenter turns that into riding, drop-off and waiting.
+2. **Capture the money.** Payout notifications from apps the rider picks go through a regex parser, then the on-device LLM if regex misses. The LLM only fills a fixed schema. The rider confirms each entry; the text is thrown away.
+3. **Score it the same way every time.** Plain Kotlin computes weekly income, hours, days worked and a stability band ([docs/scoring.md](docs/scoring.md)). Money is in paise, time in minutes: no floats in signed data. Each number keeps the IDs of the events behind it.
+4. **Sign it.** The passport is canonical JSON signed by a key in the phone's Keystore, with a key attestation chain in the full file ([docs/passport.md](docs/passport.md)). If the integrity monitor saw a mock location recently, signing is refused.
+5. **Check it.** The verifier is in the same app, in the Lender role. It trusts only keys attested as made by this app's package and signing certificate. A QR alone proves the data was not changed; the full file proves which app made the key.
 
-| What | Phone | Number |
-|---|---|---|
-| Activity classifier macro-F1 (held-out riders), real data | — | Not measured (no real sessions logged yet) |
-| Activity classifier latency per window | iQOO | TBD |
-| LLM payout parse latency / tokens per second | iQOO | TBD |
-| Speech-to-text latency (5 s question) | iQOO | TBD |
-| Battery drain per hour of shift | iQOO | TBD |
-| Battery temperature after 1 h shift | iQOO | TBD |
-| Activity classifier latency per window (int8, 40 KB; trained on synthetic data, so accuracy is not meaningful) | Moto g32 (Snapdragon 680) | CPU < 1 ms; GPU median 8 ms, p95 12 ms (67 windows) |
-| Passport generation / verification | Moto g32 | 156 ms / 25–54 ms |
-| Battery per hour of shift, Saakshi only | Moto g32 | ≈ 55 mAh/h ≈ 1.4 %/h of 3901 mAh, GPS 93 % of it. Android batterystats estimate over 20 min, screen excluded, indoors with no GPS fix; not a measured drain |
-| Battery temperature / thermal status during tests | Moto g32 | 31 °C, status 0 |
-| Activity classifier macro-F1 on **SYNTHETIC** data (held-out synthetic person P3; proves the pipeline runs, says nothing about real rides) | Host (Linux x86_64, Intel Core Ultra 9 185H), not a phone | GBT 1.000; float CNN 1.000; int8 LiteRT 1.000 (`ml/REPORT.md`, run `57879a27bfb2`) |
-| Activity classifier latency per window (the same synthetic-trained int8 model, sample ride replayed at 20×) | Emulator (x86_64, android-36), not a phone | CPU < 1 ms (35 logged windows, all 0 ms at the HUD's 1 ms resolution); GPU not available: LiteRT's OpenGL delegate fails to compile the model under SwiftShader, so it ran on CPU |
-| Passport generation | Emulator (x86_64, android-36), not a phone | Median 12 ms of 5 (10–16 ms). The emulator's Keystore is software, not a phone's TEE |
-| LLM payout parse (Settings → Earnings → Parser eval, 30 samples), Qwen2.5-1.5B-Instruct q8 `.litertlm` (1.6 GB, Apache 2.0; a stand-in, not the planned Gemma) | Emulator (x86_64, android-36), not a phone, CPU, 4 cores | LLM path 17/30; regex 29/30 (handles 80 %); regex + LLM 29/30 (recomputed from the emulator run with the merge rule; 26/30 before it, when the LLM answer replaced every non-confident regex result); median 11.7 s per notification. The app's own tokens/s figure reads 0 (characters ÷ 4 over the whole call, rounded down) |
-| LLM speed, same model, LiteRT-LM 0.20.1 `litert-lm benchmark` (256 prefill, 64 decode tokens, 3 runs) | Host (Linux x86_64, Intel Core Ultra 9 185H), not a phone, CPU, 4 threads | Decode 23.7 tokens/s; prefill 207 tokens/s |
+## Proof
 
-## Repository guide
+Every number below is copied from [docs/prd.md §4](docs/prd.md#4-success-metrics-measured-and-reported-in-readme-and-deck) and [ml/REPORT.md](ml/REPORT.md). Each row says where it was measured.
 
-| File | What's in it |
+**On a phone: Moto g32 (Snapdragon 680), 18–19 Dec**
+
+| What | Result |
 |---|---|
-| [`docs/prd.md`](docs/prd.md) | Users, features, priorities, success metrics, risks |
-| [`docs/architecture.md`](docs/architecture.md) | Components, data flow, tech decisions |
-| [`docs/android.md`](docs/android.md) | Permissions, services, battery and OEM notes, security |
-| [`docs/ml.md`](docs/ml.md) | Sensor logging, labelling, training, export, evaluation |
-| [`docs/scoring.md`](docs/scoring.md) | Exact income and stability formulas |
-| [`docs/passport.md`](docs/passport.md) | Passport format, signing, QR encoding, verification |
-| [`docs/setup.md`](docs/setup.md) | Dev setup, builds, model files, releases, judge quick test |
-| [`docs/plan.md`](docs/plan.md) | Day-by-day plan and owners |
-| [`docs/round2.md`](docs/round2.md) | The five Round 2 links, specs and checklist |
-| [`docs/pitch.md`](docs/pitch.md) | Pitch deck outline, video scripts, judge Q&A |
-| [`CLAUDE.md`](CLAUDE.md) | Rules and priorities for Claude Code |
-| [`docs/sources.md`](docs/sources.md) | Links for every number we quote |
-| [`ATTRIBUTION.md`](ATTRIBUTION.md) | Open-source libraries and models we use |
-| [`samples/`](samples) | Sample payout notifications with expected parses |
+| Activity classifier latency per window (int8, 40 KB, trained on synthetic data, so only speed means anything) | CPU < 1 ms; GPU median 8 ms, p95 12 ms (67 windows) |
+| Passport generation / verification | 156 ms / 25–54 ms |
+| Spoof test, in-app Fake location with phone location on | 1 of 1 run blocked (`MOCK_LOCATION_RECENT`) |
+| Battery, Saakshi only | ≈ 55 mAh/h ≈ 1.4 %/h of 3901 mAh, GPS 93 % of it. An Android batterystats estimate over 20 min, screen excluded, indoors with no GPS fix. Not a measured drain |
+| Battery temperature / thermal status during tests | 31 °C, status 0 |
 
-## Status
+**On an emulator (x86_64, android-36), 20 Dec. Not a phone.**
 
-Round 1 idea shortlisted. The Round 2 prototype is being built from 16 to 20 Dec 2026. As the Cup rules require, all code is written during the Cup; we use only public libraries, credited in `ATTRIBUTION.md`.
+| What | Result |
+|---|---|
+| Activity classifier latency per window (same synthetic int8 model, replay at 20×) | CPU < 1 ms (35 windows). GPU not available: LiteRT's OpenGL delegate fails under SwiftShader |
+| Passport generation | Median 12 ms of 5 (10–16 ms). Software Keystore, not a phone's TEE |
+| Payout parsing, 30 samples (`samples/notifications.json`) | Regex 29/30 (handles 80 %); LLM path 17/30; regex + LLM 29/30 with the merge rule, recomputed from the recorded run (26/30 before it). Not re-run on a phone |
+| LLM time per notification (Qwen2.5-1.5B-Instruct q8, a stand-in for the planned Gemma; CPU) | Median 11.7 s |
 
-Still open for Round 2:
-- The activity model is trained on synthetic data only, so there is no real F1 yet. No model is committed, and the app uses its heuristic classifier until a real-data model exists. `demo-ride.csv` and `ml/REPORT.md` are synthetic and say so.
-- The iQOO numbers, a measured battery drain over ≥ 1 h, and the LLM and speech-to-text numbers on a phone (those models are not on a test phone yet). The LLM rows above come from an emulator and this Linux host, not a phone.
-- The Tamil and Hindi text has been reviewed by a non-native speaker; a native-speaker check is still to do.
-- Play Integrity (F15) is not built: it needs a Play Console project and a server.
+**On the build host (Linux x86_64, Intel Core Ultra 9 185H), 20 Dec. Not a phone.**
+
+| What | Result |
+|---|---|
+| Activity classifier macro-F1, held-out person, **SYNTHETIC data** | GBT 1.000; float CNN 1.000; int8 LiteRT 1.000 (run `57879a27bfb2`). This proves the pipeline runs. It says nothing about real rides |
+| LLM speed, same Qwen model, LiteRT-LM 0.20.1 benchmark, CPU 4 threads | Decode 23.7 tokens/s; prefill 207 tokens/s |
+
+**Not measured yet**
+- Activity classifier macro-F1 on real riding data (no real sessions logged yet).
+- Any number on the iQOO phone.
+- LLM and speech-to-text latency on a phone (those models are not on a test phone yet).
+- Battery drain measured over at least 1 hour.
+- Verification time on the emulator; battery cost of the shift-start suggestion.
+
+## What's real
+
+| | Status | Detail |
+|---|---|---|
+| Passport signing and verifier | **Built, unit-tested, phone-tested** | `shared` JVM tests cover canonical JSON, scoring, the verifier and every test vector. Signing and checking ran on a Moto g32 |
+| Key attestation (green VALID) | **Built, needs a phone** | Needs a phone's hardware attestation. On an emulator the full file reads INVALID, as designed |
+| Fake-location refusal | **Phone-tested** | 1 of 1 run on a Moto g32. With phone location off no GPS reaches the app, so the Shift tab warns that checks cannot run |
+| Activity classifier | **Heuristic in the APK** | The LiteRT pipeline is built, but the only trained model uses synthetic data, so no model is committed. `ml/export.py --install` refuses synthetic-trained models |
+| LLM payout parser | **Emulator-verified** | Optional model file. Tested with a Qwen2.5 stand-in; the planned Gemma 3 1B needs a licence click-through. Regex alone handles the sample set at 29/30 |
+| Voice (en, ta, hi) | **Built, needs model files** | Offline sherpa-onnx speech-to-text, rule-based intents, Android text-to-speech. Speech-to-text latency not measured |
+| Passport v2: expiry, income range, fuel and net income, restored-weeks note | **Emulator-verified** | Unit-tested; v1 passports still verify |
+| Loan guide, coach, Recent checks, PDF, JSON export | **Emulator-verified** | Coach and loan guide are fixed rules with unit tests. No LLM involved |
+| Quick Settings tile, shift-start suggestion, encrypted backup | **Emulator-verified** | Suggestion not yet tested on a phone; its battery cost is not measured |
+| Tamil and Hindi text | **Built** | Reviewed by a non-native speaker. A native-speaker check is still to do |
+| Play Integrity | **Not built** | Needs a Play Console project and a server |
+| Account Aggregator / DigiLocker | **Not built** | Needs regulatory onboarding and the internet, so never in `demo` or `prod` |
+
+Hard rules the code keeps: the LLM never decides or computes money; no floats in signed data; anything from Replay, sample history or Payout Sim is marked DEMO on the passport and in the verifier.
+
+## Why lenders care
+
+- About 1.2 crore people did gig and platform work in FY25 ([Economic Survey 2025-26, via PIB](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219940&reg=3&lang=1)). Most have no payslip.
+- In IDinsight's survey of 2,547 delivery drivers, over 70 % had never had a formal or digital loan, and 47 % of those hit by a money shock borrowed from moneylenders ([IDinsight, 2024–25](https://www.idinsight.org/wp-content/uploads/2025/02/DERII-India_-Descriptive-Study-Report.pdf)).
+- NITI Aayog recommends cash-flow-based loans for platform workers ([NITI Aayog, 2022](https://www.niti.gov.in/sites/default/files/2023-06/Policy_Brief_India's_Booming_Gig_and_Platform_Economy_27062022.pdf)).
+- KarmaLife reports about 90 % of loans to gig workers repaid on time, but only through a partnership with each platform ([CGAP](https://www.cgap.org/sites/default/files/publications/Putting%20Gig%20Data%20To%20Work.pdf)). Saakshi belongs to the worker and does not need the platform.
+
+The model: free for riders. Lenders and insurers pay per verified check. Our target of ₹25–50 a check is an assumption to test in pilot talks, set against the cost of a field verification visit. Distribution through rider groups and one NBFC or microfinance pilot. More in [docs/prd.md §6](docs/prd.md#6-business-model); every figure's source is in [docs/sources.md](docs/sources.md).
+
+## Run from source
+
+Needs JDK 17 and the Android SDK with platform 37.2 and build-tools 37.0.0 (compileSdk 37.2, minSdk 29). These are the CI commands:
+
+```bash
+git clone https://github.com/Dijo-404/saakshi.git && cd saakshi
+echo "sdk.dir=$HOME/Android/Sdk" > local.properties
+
+./gradlew --console=plain test \
+  :rider:assembleDevDebug :rider:assembleDemoDebug \
+  :rider:processProdDebugManifest :rider:lintDemoDebug
+scripts/manifest.sh          # fails if demo or prod asks for INTERNET
+
+adb install rider/build/outputs/apk/demo/debug/rider-demo-debug.apk
+```
+
+Flavours: `dev` (has INTERNET, for development), `demo` (the release APK, Payout Sim bundled) and `prod`. Test sensors, Keystore and notifications on a real phone, not only an emulator.
+
+<details>
+<summary>Signed release APK</summary>
+
+```bash
+scripts/keystore.sh          # once: makes the release keystore (kept out of git)
+scripts/release.sh           # builds, checks the signature, writes dist/saakshi-round2.apk
+```
+
+Details: [docs/setup.md](docs/setup.md).
+</details>
+
+<details>
+<summary>ML pipeline (activity model)</summary>
+
+From `ml/`, with Python 3.12 and uv. Specs in [docs/ml.md](docs/ml.md), commands in [ml/README.md](ml/README.md).
+
+```bash
+cd ml
+uv venv --python 3.12 .venv && source .venv/bin/activate
+uv pip install --torch-backend cpu -r requirements.txt
+python -m pytest tests -q
+
+python pipeline.py --synthetic   # SYNTHETIC smoke test: prepare, baseline, train, export, evaluate
+python pipeline.py               # real logged data
+python export.py --install       # copy the model into the app (refuses synthetic-trained models)
+```
+
+Results go to [ml/REPORT.md](ml/REPORT.md).
+</details>
+
+<details>
+<summary>Test vectors</summary>
+
+[`shared/test-vectors/`](shared/test-vectors) holds passports signed with a test key, made by `Vectors.kt` and checked by `VerifierTest.kt`. Paste one into Check → Paste in the app:
+
+| File | Expect in the app |
+|---|---|
+| `tampered-amount.qr.txt`, `tampered-v2.qr.txt`, `wrong-key.qr.txt` | INVALID |
+| `valid.qr.txt`, `valid-v2.qr.txt`, `demo.qr.txt` | Yellow KEY NOT VERIFIED (the test key is not this app's key) |
+| `expired-v2.qr.txt` | EXPIRED |
+| `band-v2.qr.txt` | Income shown as a range |
+| `restored-v2.qr.txt` | Notes weeks restored from a backup |
+| `unknown-field-v2.qr.txt` | Rejected as unsupported |
+</details>
+
+## Repo map
+
+| Part | Where |
+|---|---|
+| The app: Rider, Lender and Tester roles, Compose UI, shift service, payout listener, Keystore signer, verifier, Payout Sim | [`rider/`](rider) |
+| Pure Kotlin, no Android: canonical JSON, passport model, verifier, scoring, segmenter, regex parser, voice intents | [`shared/`](shared) |
+| Activity model: prepare, baseline, train, export, evaluate | [`ml/`](ml) |
+| Sample payout notifications and the parser contract | [`samples/`](samples) |
+| Manifest check, keystore, release | [`scripts/`](scripts) |
+| Design docs: PRD, architecture decisions, passport format, scoring, Android notes | [`docs/`](docs) (index: [docs/README.md](docs/README.md)) |
+| Project rules and the demo acceptance test | [`CLAUDE.md`](CLAUDE.md) |
+| Libraries and models we use | [`ATTRIBUTION.md`](ATTRIBUTION.md) |
+
+## Team
+
+**Team Horizon**, iQOO Builders Cup 2026, FinTech and Commerce.
+
+| Who | Role |
+|---|---|
+| Dijo S Benelen ([@Dijo-404](https://github.com/Dijo-404)) | Lead, ML: logger, dataset, activity model, shift service, integrity checks, HUD |
+| Divesh Kumar S | Core: project setup, event store, scoring, Keystore signing, passport and QR, verifier, Payout Sim, parser, releases |
+| Hemhalatha V R | Voice, UX and story: Compose UI, voice assistant, Tamil and Hindi strings, videos, pitch deck |
+
+All code was written during the Cup, from 16 Dec 2026. Public libraries only, credited in [ATTRIBUTION.md](ATTRIBUTION.md).
