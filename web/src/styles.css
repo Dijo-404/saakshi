@@ -208,7 +208,7 @@ pre.ascii { overflow-x: auto; color: var(--title); font: inherit; line-height: 2
 .device::before { content: ''; position: absolute; top: 22px; left: 50%; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: #000; z-index: 2; }
 .device-screen { width: 390px; height: 100%; border-radius: 40px; overflow: hidden; background: #fafafa; }
 .load-fail { padding: 24px; }
-@media (prefers-reduced-motion: no-preference) {
+@media screen and (prefers-reduced-motion: no-preference) {
   .device { opacity: 0; transform: scale(0.94) translateY(16px); transition: opacity 0.45s var(--ease), transform 0.45s var(--ease); }
   .device.open { opacity: 1; transform: none; }
 }
@@ -349,7 +349,7 @@ table.lat { min-width: 640px; background: var(--white); }
 .tickmark { color: var(--green); display: inline-block; }
 
 /* Motion, only when allowed: reveals fade and slide 8px; strips stagger 50 ms a cell; borders draw in; numbers count up; icons draw. */
-@media (prefers-reduced-motion: no-preference) {
+@media screen and (prefers-reduced-motion: no-preference) {
   .reveal { opacity: 0; transform: translateY(8px); transition: opacity 0.4s var(--ease), transform 0.4s var(--ease); }
   .reveal.in { opacity: 1; transform: none; }
   .stats > li { transition: opacity 0.4s var(--ease) calc(var(--i) * 50ms), transform 0.4s var(--ease) calc(var(--i) * 50ms); }
