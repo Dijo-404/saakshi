@@ -2,6 +2,29 @@
 
 All notable changes to Saakshi. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). From 0.3.0, versions are the rider app's `versionName` (`rider/build.gradle.kts`). 0.1.0 and 0.2.0 are changelog milestones: the APKs built at both already reported `versionName` 0.2.0. Decision numbers (D) are in `docs/architecture.md`; feature numbers (F) are in `docs/prd.md`.
 
+## [0.4.0] - 2026-12-20
+
+Round 2 update, after the first submission the same day.
+
+### Added
+- Six kinds of gig work (D56). At setup or in Settings the worker picks delivery, rides, logistics, home services, care and domestic work, or online freelance work. Each sets a capture mode: MOTION (motion and GPS, as before), VISITS (same timeline; still time reads "At a job") or PAYOUT_ONLY (GPS off; income from confirmed payouts). The choice is a local setting and is not signed. Delivery stays the default. See `docs/gig-types.md`.
+- The regex parser reads ride fares, porter trips, job payouts, salary credits, transfers and milestones in English, Hindi, Hinglish and Tamil, with new traps for cash-to-deposit and future-money texts. 30 more fictional samples in `samples/notifications_more.json`, all parsed by regex alone.
+- Anomaly flags (D57, `shared/integrity/Anomaly.kt`): BACKDATED (a payout stored after one dated more than 48 h later), PAYOUT_WITHOUT_SHIFT (an earning with no on-shift segment in the 12 h before it) and INCOME_JUMP (a week above 3× the median of at least 3 earlier earning weeks). Each keeps the IDs of its events and its DEMO mark. Shown on the Passport tab and in the passport's explanation. Flags never refuse a passport and are not signed. Strings in English, Tamil and Hindi. See `docs/anomaly.md`.
+- Bank credit SMS cross-check. The worker shares or pastes a bank credit SMS; no SMS permission is asked. Only the amount in paise, the day, the last 4 account digits and a hash of the reference are kept. A credit matches a confirmed payout on exact amount, from the payout day to 3 days after, one to one; deductions never match, and demo credits only back demo payouts. Earnings shows a Bank-matched badge and a count. New `bank` table (DB v6, `MIGRATE_5_6`), cleared by Delete my data and not included in `.saakshibak` backups. Payout Sim has "Send sample bank SMS" (DEMO). Fictional samples in `samples/bank_sms.json`. See `docs/bank-sms.md`.
+- Property and fuzz tests in `shared`: 10,000 seeded random histories through `ScoringEngine` checked against a per-week recomputation; 5,000 random JSON trees round-trip through canonical JSON; 3,000 single-field changes to signed passports all INVALID; 14,000 damaged QR and `.saakshi` texts never crash; parser and segmenter fuzzed with 20,000 inputs each.
+- Tests that run on a phone (`rider/src/androidTest`, 13 tests): Keystore sign then verify VALID, tamper and wrong key INVALID, QR and `.saakshi` round trips, `shared/test-vectors` on the device, fake GPS refused with `MOCK_LOCATION_RECENT`, SQLCipher store round trip. 13/13 passed on a Moto g32 (Android 13). See `docs/phone-tests.md`.
+- Baselines in `docs/baseline.md`: regex parser 29/30 on the tuned set vs 33/45 on 45 held-out texts (`samples/heldout.json`); heuristic classifier vs a plain speed threshold on synthetic data (tie with GPS; 1.000 vs 0.13 macro F1 without GPS).
+- Website in `web/` at https://saakshi-passport.vercel.app: what Saakshi does, a browser demo that signs a DEMO passport with WebCrypto, and a browser verifier for QR text or a `.saakshi` file. The attestation chain is checked only in the app, so the browser's best result is yellow. See `docs/site.md`.
+
+### Changed
+- Version 0.4.0 (versionCode 4).
+- The Rider role is now labelled "Worker" (role id `RIDER` unchanged). README and docs speak of gig workers, not only riders.
+
+### Fixed
+- A `.saakshi` file nested very deeply (for example 200,000 `[`) crashed `Verifier.verify` with StackOverflowError. `Canonical` now refuses JSON nested deeper than 32 levels; real passports nest about 4.
+- Switching to online freelance work during a running shift left GPS on for the rest of the shift. GPS now turns off at the next motion change.
+- PAYOUT_WITHOUT_SHIFT no longer flags every payout of an online freelance (PAYOUT_ONLY) worker.
+
 ## [0.3.1] - 2026-12-20
 
 ### Fixed
@@ -100,6 +123,8 @@ First working build, written from 16 Dec 2026.
 - On-device passport explanation (F11), consent log (F14), statement PDF import (F13).
 - ML pipeline: GBT baseline, 1D-CNN, LiteRT export, evaluation, synthetic dataset.
 
+[0.4.0]: https://github.com/Dijo-404/saakshi/releases/tag/v0.4.0
+[0.3.1]: https://github.com/Dijo-404/saakshi/releases/tag/v0.3.1
 [0.3.0]: https://github.com/Dijo-404/saakshi/releases/tag/v0.3.0
 [0.2.0]: https://github.com/Dijo-404/saakshi/commits/e8c99fe
 [0.1.0]: https://github.com/Dijo-404/saakshi/commits/60227b7
