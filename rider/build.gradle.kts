@@ -65,6 +65,9 @@ android {
 
     androidResources { noCompress += "tflite" }
 
+    // The in-app language picker needs every locale in the install, so bundles must not split by language.
+    bundle { language { enableSplit = false } }
+
     sourceSets["main"].assets.directories += rootProject.file("ml/data/sample").path
     sourceSets["dev"].assets.directories += rootProject.file("samples").path
     sourceSets["demo"].assets.directories += rootProject.file("samples").path

@@ -22,5 +22,8 @@
     <string name="logger_start">அமர்வைத் தொடங்கு</string>
     <string name="logger_stop">அமர்வை நிறுத்து</string>
     <string name="logger_export">கடைசி அமர்வை ஏற்றுமதி செய்</string>
-    <string name="logger_rows">%1$d வரிகள் பதிவாயின</string>
+    <plurals name="logger_rows">
+        <item quantity="one">%d வரி பதிவானது</item>
+        <item quantity="other">%d வரிகள் பதிவாயின</item>
+    </plurals>
 </resources>

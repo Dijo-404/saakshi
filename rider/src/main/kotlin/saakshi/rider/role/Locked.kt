@@ -25,7 +25,7 @@ import saakshi.rider.ui.Wire
 fun Locked(onUnlock: () -> Unit) {
     val activity = LocalActivity.current
     val title = stringResource(R.string.lock_prompt)
-    val ask = { activity?.let { Lock.ask(it, title, onUnlock) } }
+    val ask: () -> Unit = { activity?.let { Lock.ask(it, title, onUnlock) } }
     LaunchedEffect(Unit) { ask() }
     Scaffold { pad ->
         Column(

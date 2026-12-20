@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lint warnings we keep on purpose. Each one has a reason. -->
+<lint>
+    <!-- Shift and logger services hold a partial wake lock for the whole session and release it in onDestroy. A timeout would cut a long shift short. -->
+    <issue id="WakelockTimeout" severity="ignore" />
+    <!-- The Keep tracking screen asks to skip battery optimisation so shift tracking survives Doze. The app is sideloaded, not on Play. -->
+    <issue id="BatteryLife" severity="ignore" />
+    <!-- demo and prod ship arm64-v8a only to keep the APK small; dev also has x86_64 for emulators. -->
+    <issue id="ChromeOsAbiSupport" severity="ignore" />
+    <!-- Model import checks usableSpace while copying; the models are large files the user picks, not cache. -->
+    <issue id="UsableSpace" severity="ignore" />
+</lint>

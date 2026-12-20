@@ -5,10 +5,10 @@ import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
+import android.os.Bundle
 import androidx.annotation.RequiresPermission
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import androidx.core.os.bundleOf
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -58,7 +58,7 @@ class Poster(private val context: Context) {
             .setContentText(sample.text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(sample.text))
             .setAutoCancel(true)
-            .addExtras(bundleOf(SIM_EXTRA to true))
+            .addExtras(Bundle().apply { putBoolean(SIM_EXTRA, true) })
             .build()
         manager.notify(sample.id.hashCode(), notification)
     }

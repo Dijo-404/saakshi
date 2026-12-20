@@ -28,6 +28,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -90,7 +91,7 @@ fun LoggerScreen(graph: Graph, onBack: () -> Unit) {
         OutlinedTextField(notes, { notes = it }, Modifier.fillMaxWidth(), enabled = !running, label = { Text(stringResource(R.string.logger_notes)) })
 
         if (running) {
-            Text(stringResource(R.string.logger_rows, rows))
+            Text(pluralStringResource(R.plurals.logger_rows, rows.toInt(), rows))
             Cta({ LogService.stop(context) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.logger_stop)) }
         } else {
             Cta({ ask.launch(permissions()) }, Modifier.fillMaxWidth(), enabled = session.phoneId.isNotEmpty()) {

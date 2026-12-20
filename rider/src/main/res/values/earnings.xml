@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="earnings_access_title">Payout notifications</string>
     <string name="earnings_access_why">Saakshi reads payout notifications only from the apps you choose below. It keeps the amount and type, never the message, and nothing leaves your phone.</string>
     <string name="earnings_access_on">Notification access is on.</string>
@@ -32,9 +32,9 @@
     <string name="earnings_eval_title">Parser eval</string>
     <string name="earnings_eval_run">Run the 30 samples</string>
     <string name="earnings_eval_running">Running…</string>
-    <string name="earnings_eval_regex">Regex: %1$d/%2$d correct, handles %3$d%%</string>
-    <string name="earnings_eval_llm">LLM: %1$d/%2$d correct, median %3$d ms, %4$d tokens/s</string>
-    <string name="earnings_eval_combined">Regex + LLM: %1$d/%2$d correct</string>
+    <string name="earnings_eval_regex" tools:ignore="PluralsCandidate">Regex: %1$d/%2$d correct, handles %3$d%%</string>
+    <string name="earnings_eval_llm" tools:ignore="PluralsCandidate">LLM: %1$d/%2$d correct, median %3$d ms, %4$d tokens/s</string>
+    <string name="earnings_eval_combined" tools:ignore="PluralsCandidate">Regex + LLM: %1$d/%2$d correct</string>
     <string name="earnings_eval_no_llm">LLM not loaded. Put a .litertlm file in models/llm.</string>
     <string name="earnings_eval_saved">Saved to %1$s</string>
     <string name="earnings_import">Import statement (PDF)</string>
@@ -48,7 +48,7 @@
     <string name="earnings_statement">Bank statement</string>
     <string name="earnings_close">Close</string>
     <string name="earnings_chart_title">Income per week</string>
-    <string name="earnings_chart_desc">Weekly income, last %1$d weeks. Highest %2$s in the week of %3$s.</string>
+    <string name="earnings_chart_desc" tools:ignore="PluralsCandidate">Weekly income, last %1$d weeks. Highest %2$s in the week of %3$s.</string>
     <string name="earnings_chart_demo">Striped bars include DEMO payouts.</string>
     <string name="earnings_chart_negative">A red mark means deductions were more than income that week.</string>
     <string name="earnings_sample_history">Sample history</string>

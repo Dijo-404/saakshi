@@ -260,7 +260,7 @@ class VerifierTest {
         assertEquals(null, p.summary.weeklyIncomeMedianPaise)
         assertEquals(null, p.summary.earningsPerActiveHourPaise)
         assertEquals(Bounds(500_000, 600_000), p.expenses!!.weeklyNetBandPaise)
-        assertEquals(null, p.expenses!!.weeklyNetMedianPaise)
+        assertEquals(null, p.expenses.weeklyNetMedianPaise)
         val json = Canonical.encode(Codec.read(text).p)
         listOf("540000", "10384", "521800", "weeklyIncomeMedianPaise", "earningsPerActiveHourPaise", "weeklyNetMedianPaise", "null").forEach {
             assertFalse(it, it in json)
