@@ -23,6 +23,8 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -92,6 +94,7 @@ fun SettingsScreen(graph: Graph, role: AppRole, onRole: (AppRole) -> Unit, check
 
 @Composable
 private fun Main(graph: Graph, role: AppRole, onRole: (AppRole) -> Unit, check: Check, open: (Sub) -> Unit) {
+    var wiped by remember { mutableIntStateOf(0) }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -111,7 +114,8 @@ private fun Main(graph: Graph, role: AppRole, onRole: (AppRole) -> Unit, check: 
             Dots()
         }
         if (role.can(Perm.RIDE)) {
-            SuggestShift(graph)
+            // Re-read after Delete my data, which turns the suggestion off.
+            key(wiped) { SuggestShift(graph) }
             Dots()
             if (BuildConfig.LOGGER) {
                 Ghost({ open(Sub.LOGGER) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.settings_logger)) }
@@ -119,7 +123,7 @@ private fun Main(graph: Graph, role: AppRole, onRole: (AppRole) -> Unit, check: 
             Ghost({ open(Sub.MODELS) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.settings_models)) }
             Ghost({ open(Sub.KEEP) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.settings_keep)) }
             Dots()
-            Delete(graph)
+            Delete(graph) { wiped++ }
         }
         if (role.can(Perm.VERIFY)) {
             Forget(check)
@@ -269,7 +273,7 @@ internal fun Toggle(@StringRes label: Int, on: Boolean, enabled: Boolean = true,
 }
 
 @Composable
-private fun Delete(graph: Graph) {
+private fun Delete(graph: Graph, onWiped: () -> Unit) {
     val scope = rememberCoroutineScope()
     var asking by remember { mutableStateOf(false) }
     var done by remember { mutableStateOf(false) }
@@ -308,6 +312,7 @@ private fun Delete(graph: Graph) {
                             graph.app.filesDir.resolve("eval").deleteRecursively()
                         }
                         done = true
+                        onWiped()
                     }
                 }) { Text(stringResource(R.string.settings_delete_yes), color = MaterialTheme.colorScheme.error) }
             },

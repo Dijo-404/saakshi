@@ -52,8 +52,9 @@ object Transitions {
 
     /** Registers or removes the transition updates to match the setting, the role and the permissions. */
     fun sync(context: Context) {
-        val prefs = context.graph.prefs
-        val want = prefs.suggestShift && (prefs.role ?: Role.RIDER).can(Perm.RIDE)
+        val want = wanted(context)
+        // A suggestion still on screen must not start a shift after the setting or the role changed.
+        if (!want) cancel(context)
         if (!available(context)) return
         // Without the permission Play services has already dropped the updates, and both calls would throw.
         if (!granted(context, Manifest.permission.ACTIVITY_RECOGNITION)) return
@@ -86,11 +87,15 @@ object Transitions {
         if (enters.isEmpty()) return
         val prefs = context.graph.prefs
         val now = System.currentTimeMillis()
-        val canRide = (prefs.role ?: Role.RIDER).can(Perm.RIDE)
-        if (Suggest.now(prefs.suggestShift, canRide, ShiftService.running.value, prefs.lastSuggest, now) && notify(context)) {
+        if (Suggest.now(prefs.suggestShift, canRide(context), ShiftService.running.value, prefs.lastSuggest, now) && notify(context)) {
             prefs.lastSuggest = now
         }
     }
+
+    /** The setting is on and the role rides: checked again on the Start shift tap, as the notification may be stale. */
+    fun wanted(context: Context) = context.graph.prefs.suggestShift && canRide(context)
+
+    private fun canRide(context: Context) = (context.graph.prefs.role ?: Role.RIDER).can(Perm.RIDE)
 
     fun cancel(context: Context) = context.getSystemService(NotificationManager::class.java).cancel(NOTIFICATION)
 
@@ -138,7 +143,7 @@ class TransitionReceiver : BroadcastReceiver() {
             // A notification tap, so the location foreground service may start from here.
             Transitions.START -> {
                 Transitions.cancel(context)
-                ShiftService.start(context)
+                if (Transitions.wanted(context)) ShiftService.start(context)
             }
             Transitions.DISMISS -> Transitions.cancel(context)
             Transitions.TRANSITION -> ActivityTransitionResult.extractResult(intent)?.let { Transitions.wake(context, it) }

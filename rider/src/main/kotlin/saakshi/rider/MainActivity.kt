@@ -49,6 +49,8 @@ class MainActivity : ComponentActivity() {
         // Kept across process death, so a restored activity still runs the background check in onStart.
         stoppedAt = savedInstanceState?.getLong(STOPPED) ?: 0L
         tab = savedInstanceState?.getString(TAB)?.let { name -> Tab.entries.firstOrNull { it.name == name } }
+        // A force stop or a Play services data reset drops the transition updates; opening the app restores them.
+        if (savedInstanceState == null && graph.prefs.suggestShift) Transitions.sync(this)
         setContent {
             SaakshiTheme {
                 LaunchedEffect(incoming) {
