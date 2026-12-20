@@ -1,7 +1,7 @@
 {
   "DEDUCTION": ["deduct", "deducted", "deduction", "penalty", "fee", "fees", "reversed", "reversal", "कटौती", "கழிக்கப்பட்ட"],
   "TIP": ["tip", "tips", "tipped", "टिप"],
-  "INCENTIVE": ["bonus", "incentive", "incentives", "allowance", "बोनस", "प्रोत्साहन", "ஊக்கத்தொகை"],
-  "PAYOUT": ["credit", "credited", "earn", "earned", "earning", "earnings", "payout", "settlement", "received", "जमा", "வரவு"],
-  "NONE": ["to earn", "up to", "only \\d+ more", "apply", "accept", "to be deposited", "per order till", "summary", "today:", "total", "जमा करें", "जमा करना", "செலுத்த வேண்டும்"]
+  "INCENTIVE": ["bonus", "incentive", "incentives", "allowance", "बोनस", "प्रोत्साहन", "ஊக்கத்தொகை", "reimbursed", "reimbursement"],
+  "PAYOUT": ["credit", "credited", "earn", "earned", "earning", "earnings", "payout", "settlement", "received", "जमा", "வரவு", "fare", "fares", "transferred", "released", "jama", "bhugtan", "मिले", "भुगतान"],
+  "NONE": ["to earn", "up to", "only \\d+ more", "apply", "accept", "to be deposited", "per order till", "summary", "today:", "total", "जमा करें", "जमा करना", "செலுத்த வேண்டும்", "jama karein", "jama karna", "मिलेंगे", "भुगतान करें"]
 }

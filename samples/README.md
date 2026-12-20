@@ -2,6 +2,8 @@
 
 `notifications.json` holds 30 synthetic notifications (fictional platform names) with the expected parse. They cover English, Tamil and Hindi, payouts, incentives, tips, deductions, and **traps that must parse as NONE**: offers, targets, cash-to-deposit, loan ads and summaries. The in-app Payout Sim (Tester role; bundled in `dev` and `demo`) sends these; the parser tests use them.
 
+`notifications_more.json` holds 30 more (fictional platforms) for gig work beyond delivery: rides, logistics, home services, care and domestic work, online freelance, in English, Hindi, Hinglish and Tamil. All 30 must parse on the regex path alone (`RegexParserTest.moreGigTypes`). See `docs/gig-types.md`.
+
 ## Output schema (what both the regex path and the LLM path return)
 ```json
 { "kind": "PAYOUT | INCENTIVE | TIP | DEDUCTION | NONE", "amountPaise": 0 }
@@ -15,9 +17,9 @@
 3. English keywords and the `rs`/`inr` prefix match with letter boundaries `(?<!\p{L})…(?!\p{L})`, so list inflections. Hindi and Tamil keywords match as substrings. Lists in `shared/src/main/resources/earnings/keywords.json`:
    - DEDUCTION: deduct, deducted, deduction, penalty, fee, fees, reversed, reversal, कटौती, கழிக்கப்பட்ட
    - TIP: tip, tips, tipped, टिप
-   - INCENTIVE: bonus, incentive, incentives, allowance, बोनस, प्रोत्साहन, ஊக்கத்தொகை
-   - PAYOUT: credit, credited, earn, earned, earning, earnings, payout, settlement, received, जमा, வரவு
-   - NONE traps: "to earn", "up to", regex `only \d+ more`, "apply", "accept", "to be deposited", "per order till", "summary", "today:", "total", "जमा करें", "जमा करना", "செலுத்த வேண்டும்". (No bare "orders", "तक" or Tamil "target" trap: they break n03 and n18.)
+   - INCENTIVE: bonus, incentive, incentives, allowance, reimbursed, reimbursement, बोनस, प्रोत्साहन, ஊக்கத்தொகை
+   - PAYOUT: credit, credited, earn, earned, earning, earnings, payout, settlement, received, fare, fares, transferred, released, jama, bhugtan, जमा, मिले, भुगतान, வரவு
+   - NONE traps: "to earn", "up to", regex `only \d+ more`, "apply", "accept", "to be deposited", "per order till", "summary", "today:", "total", "जमा करें", "जमा करना", "செலுத்த வேண்டும்", "jama karein", "jama karna", "मिलेंगे", "भुगतान करें". (No bare "orders", "तक" or Tamil "target" trap: they break n03 and n18.)
 4. When several kind groups match, the most specific wins: DEDUCTION > TIP > INCENTIVE > PAYOUT.
 5. No amount → NONE, without the LLM. A trap → NONE, without the LLM (not confident, so nothing is stored). **Confident** = exactly one distinct amount + at least one kind group + no trap. Otherwise → LLM.
 
