@@ -4,7 +4,10 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import kotlinx.serialization.Serializable
 
+// @Serializable rows go into backups whole (D53): a new column with a default needs no backup change.
+@Serializable
 @Entity(tableName = "segments")
 data class SegmentRow(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -19,6 +22,7 @@ data class SegmentRow(
     @ColumnInfo(defaultValue = "0") val distanceM: Long = 0,
 )
 
+@Serializable
 @Entity(tableName = "payouts", indices = [Index(value = ["dedupe"], unique = true)])
 data class PayoutRow(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -38,6 +42,7 @@ data class PayoutRow(
     }
 }
 
+@Serializable
 @Entity(tableName = "integrity")
 data class IntegrityRow(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -56,6 +61,7 @@ data class PassportRow(
     val file: String,
 )
 
+@Serializable
 @Entity(tableName = "consents")
 data class ConsentRow(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,

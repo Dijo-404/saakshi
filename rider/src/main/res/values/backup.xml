@@ -1,0 +1,24 @@
+<resources>
+    <string name="backup_title">Backup</string>
+    <string name="backup_note">Keep a copy of your shifts, earnings and integrity events in a file you choose, locked with a passphrase. If you lose this phone, restore it on the new one.</string>
+    <string name="backup_save">Back up records</string>
+    <string name="backup_restore">Restore records</string>
+    <string name="backup_busy">Stop the shift, replay or logger before backing up or restoring.</string>
+    <string name="backup_warning">Saakshi cannot recover this passphrase. If you forget it, the backup cannot be opened.</string>
+    <string name="backup_passphrase">Passphrase (at least 8 characters)</string>
+    <string name="backup_again">Passphrase again</string>
+    <string name="backup_short">Use at least 8 characters.</string>
+    <string name="backup_mismatch">The two passphrases differ.</string>
+    <string name="backup_save_go">Save backup</string>
+    <string name="backup_restore_go">Restore</string>
+    <string name="backup_saved">Backup saved. Records: %1$d.</string>
+    <string name="backup_restored">Added timeline segments: %1$d, payouts: %2$d, integrity events: %3$d. Records already on this phone were skipped.</string>
+    <string name="backup_resign">Passports are signed with this phone\'s own key. Make a new passport on the Passport tab.</string>
+    <string name="backup_demo">DEMO: this backup\'s key was not in secure hardware, so every restored record is marked DEMO.</string>
+    <string name="backup_err_passphrase">Wrong passphrase, or the file is damaged.</string>
+    <string name="backup_err_tampered">Not restored: the records were changed after the backup was made.</string>
+    <string name="backup_err_genuine">Not restored: this backup was not made by the genuine Saakshi app on a phone with secure hardware (%1$s).</string>
+    <string name="backup_err_newer">Not restored: this backup is from a newer version of Saakshi. Update the app first.</string>
+    <string name="backup_err_unreadable">This is not a Saakshi backup file.</string>
+    <string name="backup_err_io">Could not read or write the file.</string>
+</resources>

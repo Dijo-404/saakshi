@@ -45,6 +45,7 @@ import kotlinx.coroutines.withContext
 import saakshi.rider.BuildConfig
 import saakshi.rider.Graph
 import saakshi.rider.R
+import saakshi.rider.backup.BackupSection
 import saakshi.rider.lender.Check
 import saakshi.rider.logger.LogService
 import saakshi.rider.logger.LoggerScreen
@@ -121,6 +122,8 @@ private fun Main(graph: Graph, role: AppRole, onRole: (AppRole) -> Unit, check: 
             }
             Ghost({ open(Sub.MODELS) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.settings_models)) }
             Ghost({ open(Sub.KEEP) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.settings_keep)) }
+            Dots()
+            BackupSection(graph, busy(graph))
             Dots()
             Delete(graph)
         }
@@ -295,15 +298,21 @@ private fun Toggle(@StringRes label: Int, on: Boolean, set: (Boolean) -> Unit) {
     }
 }
 
+/** A shift, replay or logger is writing rows. */
+@Composable
+private fun busy(graph: Graph): Boolean {
+    val shift by ShiftService.running.collectAsStateWithLifecycle()
+    val replay by graph.replay.state.collectAsStateWithLifecycle()
+    val logging by LogService.running.collectAsStateWithLifecycle()
+    return shift || replay.running || logging
+}
+
 @Composable
 private fun Delete(graph: Graph) {
     val scope = rememberCoroutineScope()
     var asking by remember { mutableStateOf(false) }
     var done by remember { mutableStateOf(false) }
-    val shift by ShiftService.running.collectAsStateWithLifecycle()
-    val replay by graph.replay.state.collectAsStateWithLifecycle()
-    val logging by LogService.running.collectAsStateWithLifecycle()
-    val busy = shift || replay.running || logging
+    val busy = busy(graph)
 
     Button(
         { asking = true },

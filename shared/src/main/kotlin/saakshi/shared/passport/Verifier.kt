@@ -83,6 +83,12 @@ class Verifier(
         }
     }
 
+    /** The passport's key rules for other signed files (backups, D53): an attested chain, this app, pinned cert. */
+    fun genuine(k: ByteArray, chain: List<String>, now: Long): Reason? = when {
+        chain.isEmpty() -> Reason.NOT_ATTESTED
+        else -> attest(chain, k, now) ?: Reason.CERT_NOT_PINNED.takeIf { certDigests.isEmpty() }
+    }
+
     private fun attest(chain: List<String>, k: ByteArray, now: Long): Reason? {
         val certs = try {
             chain.map { cert(B64.dec(it)) }

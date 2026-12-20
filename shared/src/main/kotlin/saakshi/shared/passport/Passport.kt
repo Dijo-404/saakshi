@@ -49,15 +49,15 @@ object Passport {
 
     fun json(payload: Payload): JsonObject = JSON.encodeToJsonElement(Payload.serializer(), payload).jsonObject
 
-    fun seal(payload: Payload, signer: Signer, withChain: Boolean): Envelope {
-        val p = json(payload)
-        return Envelope(
+    fun seal(payload: Payload, signer: Signer, withChain: Boolean): Envelope = seal(json(payload), signer, withChain)
+
+    fun seal(p: JsonObject, signer: Signer, withChain: Boolean): Envelope =
+        Envelope(
             p = p,
             s = B64.enc(signer.sign(Canonical.encode(p).toByteArray())),
             k = B64.enc(signer.publicKey),
             chain = if (withChain) signer.chain.map(B64::enc) else emptyList(),
         )
-    }
 
     fun newId(random: Random): String = "PSP-" + (1..6).map { CROCKFORD[random.nextInt(32)] }.joinToString("")
 }

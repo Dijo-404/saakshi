@@ -1,0 +1,24 @@
+<resources>
+    <string name="backup_title">बैकअप</string>
+    <string name="backup_note">अपनी शिफ़्ट, कमाई और गड़बड़ी के संकेतों की एक कॉपी अपनी चुनी हुई फ़ाइल में, पासफ़्रेज़ से लॉक करके रखें। यह फ़ोन खो जाए तो नए फ़ोन पर वापस लाएँ।</string>
+    <string name="backup_save">रिकॉर्ड का बैकअप लें</string>
+    <string name="backup_restore">रिकॉर्ड वापस लाएँ</string>
+    <string name="backup_busy">बैकअप लेने या वापस लाने से पहले शिफ़्ट, रीप्ले या लॉगर बंद करें।</string>
+    <string name="backup_warning">साक्षी यह पासफ़्रेज़ वापस नहीं ला सकता। भूल गए तो बैकअप नहीं खुलेगा।</string>
+    <string name="backup_passphrase">पासफ़्रेज़ (कम से कम 8 अक्षर)</string>
+    <string name="backup_again">पासफ़्रेज़ दोबारा</string>
+    <string name="backup_short">कम से कम 8 अक्षर रखें।</string>
+    <string name="backup_mismatch">दोनों पासफ़्रेज़ अलग हैं।</string>
+    <string name="backup_save_go">बैकअप सेव करें</string>
+    <string name="backup_restore_go">वापस लाएँ</string>
+    <string name="backup_saved">बैकअप सेव हुआ। रिकॉर्ड: %1$d।</string>
+    <string name="backup_restored">जोड़े गए — टाइमलाइन हिस्से: %1$d, पेआउट: %2$d, गड़बड़ी के संकेत: %3$d। इस फ़ोन पर पहले से मौजूद रिकॉर्ड छोड़ दिए गए।</string>
+    <string name="backup_resign">पासपोर्ट इस फ़ोन की अपनी कुंजी से साइन होते हैं। पासपोर्ट टैब पर नया पासपोर्ट बनाएँ।</string>
+    <string name="backup_demo">डेमो: इस बैकअप की कुंजी सुरक्षित हार्डवेयर में नहीं थी, इसलिए वापस लाया गया हर रिकॉर्ड डेमो चिह्नित है।</string>
+    <string name="backup_err_passphrase">गलत पासफ़्रेज़, या फ़ाइल खराब है।</string>
+    <string name="backup_err_tampered">वापस नहीं लाया गया: बैकअप बनने के बाद रिकॉर्ड बदले गए हैं।</string>
+    <string name="backup_err_genuine">वापस नहीं लाया गया: यह बैकअप सुरक्षित हार्डवेयर वाले फ़ोन पर असली साक्षी ऐप से नहीं बना (%1$s)।</string>
+    <string name="backup_err_newer">वापस नहीं लाया गया: यह बैकअप साक्षी के नए संस्करण का है। पहले ऐप अपडेट करें।</string>
+    <string name="backup_err_unreadable">यह साक्षी बैकअप फ़ाइल नहीं है।</string>
+    <string name="backup_err_io">फ़ाइल पढ़ी या लिखी नहीं जा सकी।</string>
+</resources>
