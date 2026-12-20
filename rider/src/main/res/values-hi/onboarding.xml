@@ -11,7 +11,7 @@
     <string name="onboarding_notify_why">शिफ़्ट चालू होने पर साक्षी एक सूचना दिखाता है। इससे पता चलता है कि शिफ़्ट रिकॉर्ड हो रही है।</string>
     <string name="onboarding_notify_allow">सूचनाओं की अनुमति दें</string>
     <string name="onboarding_access_title">पेआउट की सूचनाएँ</string>
-    <string name="onboarding_access_why">सेटअप के बाद, कमाई → कमाई के स्रोत में अपने डिलीवरी ऐप चुनें। साक्षी उन ऐप से सिर्फ़ रकम पढ़ता है। टेक्स्ट कभी सेव नहीं होता।</string>
+    <string name="onboarding_access_why">सेटअप के बाद, कमाई → कमाई के स्रोत में अपने काम के ऐप चुनें। साक्षी उन ऐप से सिर्फ़ रकम पढ़ता है। टेक्स्ट कभी सेव नहीं होता।</string>
     <string name="onboarding_access_allow">सेटिंग्स खोलें</string>
     <string name="onboarding_access_steps">सूची में Saakshi ढूँढें और उसे चालू करें। फिर यहाँ वापस आएँ।</string>
     <string name="onboarding_access_restricted">स्विच ग्रे है? ऐप जानकारी खोलें, ऊपर ⋮ दबाएँ, फिर प्रतिबंधित सेटिंग्स की अनुमति दें दबाएँ। फिर दोबारा कोशिश करें।</string>

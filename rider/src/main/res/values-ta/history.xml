@@ -7,7 +7,7 @@
     <string name="history_no_id">பாஸ்போர்ட் எண்ணைப் படிக்க முடியவில்லை</string>
     <string name="history_weekly">வாராந்திர வருமானம் (இடைநிலை) %1$s</string>
     <string name="history_clear">சரிபார்ப்பு வரலாற்றை அழி</string>
-    <string name="history_clear_confirm">இந்த போனில் உள்ள பழைய சரிபார்ப்புகளின் பட்டியலை அழிக்கவா? ரைடர் தரவும் நம்பிய சாவிகளும் அப்படியே இருக்கும்.</string>
+    <string name="history_clear_confirm">இந்த போனில் உள்ள பழைய சரிபார்ப்புகளின் பட்டியலை அழிக்கவா? தொழிலாளர் தரவும் நம்பிய சாவிகளும் அப்படியே இருக்கும்.</string>
     <string name="history_clear_yes">அழி</string>
     <string name="history_cleared">சரிபார்ப்பு வரலாறு அழிக்கப்பட்டது.</string>
     <string name="history_note">கடைசி 200 சரிபார்ப்புகள் இந்த போனில் மறையாக்கப்பட்டு வைக்கப்படும். \"என் தரவை நீக்கு\" அவற்றை நீக்காது.</string>

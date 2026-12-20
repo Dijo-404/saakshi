@@ -11,7 +11,7 @@
     <string name="onboarding_notify_why">While your shift is on, Saakshi shows one notification. It tells you the shift is being recorded.</string>
     <string name="onboarding_notify_allow">Allow notifications</string>
     <string name="onboarding_access_title">Payout alerts</string>
-    <string name="onboarding_access_why">After setup, choose your delivery apps in Earnings → Earnings sources. Saakshi reads only the amounts from those apps. Text is never saved.</string>
+    <string name="onboarding_access_why">After setup, choose your work apps in Earnings → Earnings sources. Saakshi reads only the amounts from those apps. Text is never saved.</string>
     <string name="onboarding_access_allow">Open settings</string>
     <string name="onboarding_access_steps">Find Saakshi in the list and turn it on. Then come back here.</string>
     <string name="onboarding_access_restricted">Switch is grey? Open App info, tap ⋮ at the top, then tap Allow restricted settings. Then try again.</string>

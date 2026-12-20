@@ -7,7 +7,7 @@
     <string name="shift_resume">ஷிஃப்ட் தொடர்</string>
     <string name="shift_killed">போன் உங்கள் ஷிஃப்டை நிறுத்திவிட்டது</string>
     <string name="shift_killed_note">பதிவு நின்ற நேரம் இடைவெளியாகக் காட்டப்படும். தொடர, \"ஷிஃப்ட் தொடர்\" என்பதைத் தட்டவும்.</string>
-    <string name="shift_why_location">நீங்கள் ஓட்டுகிறீர்களா, காத்திருக்கிறீர்களா என்று அறியவும், போலி இருப்பிட ஆப்களைக் கண்டறியவும் சாக்ஷி GPS வேகத்தைப் பயன்படுத்துகிறது. உங்கள் இருப்பிடம் ஒருபோதும் சேமிக்கப்படாது.</string>
+    <string name="shift_why_location">நீங்கள் பயணிக்கிறீர்களா, காத்திருக்கிறீர்களா என்று அறியவும், போலி இருப்பிட ஆப்களைக் கண்டறியவும் சாக்ஷி GPS வேகத்தைப் பயன்படுத்துகிறது. உங்கள் இருப்பிடம் ஒருபோதும் சேமிக்கப்படாது.</string>
     <string name="shift_why_notify">உங்கள் ஷிஃப்ட் பதிவாகிறது என்பதை ஒரு அறிவிப்பு காட்டும்.</string>
     <string name="shift_denied">ஷிஃப்டைப் பதிவு செய்ய இருப்பிட அனுமதி தேவை. போனின் அமைப்புகளில் அனுமதிக்கலாம்.</string>
     <string name="shift_duration">ஷிஃப்டில்: %1$d மணி %2$d நிமி</string>
@@ -17,7 +17,7 @@
     <string name="shift_motion_still">நகரவில்லை</string>
     <string name="shift_active_today">இன்று செயலில்: %1$d மணி %2$d நிமி</string>
     <string name="shift_empty">இன்று இன்னும் எதுவும் பதிவாகவில்லை.</string>
-    <string name="shift_riding">ஓட்டுதல்</string>
+    <string name="shift_riding">பயணத்தில்</string>
     <string name="shift_drop_off">டெலிவரி</string>
     <string name="shift_waiting">காத்திருப்பு</string>
     <string name="shift_waiting_maybe">காத்திருப்பு?</string>

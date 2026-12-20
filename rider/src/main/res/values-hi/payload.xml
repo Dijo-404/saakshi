@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="payload_expired">समय-सीमा खत्म</string>
-    <string name="payload_expired_detail">यह पासपोर्ट %1$s को खत्म हो गया: राइडर से नया पासपोर्ट माँगें।</string>
-    <string name="payload_expired_short">इस पासपोर्ट की समय-सीमा खत्म हो चुकी थी: राइडर से नया पासपोर्ट माँगें।</string>
+    <string name="payload_expired_detail">यह पासपोर्ट %1$s को खत्म हो गया: कामगार से नया पासपोर्ट माँगें।</string>
+    <string name="payload_expired_short">इस पासपोर्ट की समय-सीमा खत्म हो चुकी थी: कामगार से नया पासपोर्ट माँगें।</string>
     <string name="payload_valid_until">कब तक मान्य</string>
     <string name="payload_valid_until_line">%1$s तक मान्य</string>
     <string name="payload_band_below">%1$s से कम</string>
     <string name="payload_band_above">%1$s या उससे ज़्यादा</string>
     <string name="payload_band_range">%1$s – %2$s</string>
-    <string name="payload_band_note">राइडर ने सही रकम की जगह एक दायरा दिखाना चुना है।</string>
-    <string name="payload_fuel">हफ़्ते का ईंधन (राइडर का अनुमान, %1$s प्रति किमी)</string>
+    <string name="payload_band_note">कामगार ने सही रकम की जगह एक दायरा दिखाना चुना है।</string>
+    <string name="payload_fuel">हफ़्ते का ईंधन (कामगार का अनुमान, %1$s प्रति किमी)</string>
     <string name="payload_distance">हफ़्ते की दूरी (मीडियन)</string>
     <string name="payload_km">%1$s किमी</string>
     <string name="payload_net">ईंधन के बाद हफ़्तेवार शुद्ध कमाई</string>

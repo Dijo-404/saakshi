@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="payload_expired">EXPIRED</string>
-    <string name="payload_expired_detail">Passport expired on %1$s: ask the rider for a new one.</string>
-    <string name="payload_expired_short">This passport had expired: ask the rider for a new one.</string>
+    <string name="payload_expired_detail">Passport expired on %1$s: ask the worker for a new one.</string>
+    <string name="payload_expired_short">This passport had expired: ask the worker for a new one.</string>
     <string name="payload_valid_until">Valid until</string>
     <string name="payload_valid_until_line">Valid until %1$s</string>
     <string name="payload_band_below">Below %1$s</string>
     <string name="payload_band_above">%1$s or more</string>
     <string name="payload_band_range">%1$s – %2$s</string>
-    <string name="payload_band_note">The rider chose to show a range, not exact figures.</string>
-    <string name="payload_fuel">Fuel a week (rider\'s estimate at %1$s/km)</string>
+    <string name="payload_band_note">The worker chose to show a range, not exact figures.</string>
+    <string name="payload_fuel">Fuel a week (worker\'s estimate at %1$s/km)</string>
     <string name="payload_distance">Distance a week (median)</string>
     <string name="payload_km">%1$s km</string>
     <string name="payload_net">Net weekly income (after fuel)</string>

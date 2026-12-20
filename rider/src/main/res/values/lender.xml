@@ -1,5 +1,5 @@
 <resources>
-    <string name="lender_intro">Check a rider\'s Income Passport. Works offline; nothing leaves this phone.</string>
+    <string name="lender_intro">Check a worker\'s Income Passport. Works offline; nothing leaves this phone.</string>
     <string name="lender_scan_qr">Scan QR</string>
     <string name="lender_open_file">Open file</string>
     <string name="lender_paste_hint">Or paste the passport text</string>
@@ -14,11 +14,11 @@
     <string name="lender_valid_detail">Signed in secure hardware by the genuine Saakshi app, and not changed since.</string>
     <string name="lender_reason_not_attested">Key not yet verified: open the full passport file (.saakshi) once</string>
     <string name="lender_reason_cert_not_pinned">App certificate not pinned</string>
-    <string name="lender_reason_future">The passport says it was issued after today. The rider\'s phone clock may be set ahead: ask for a new passport.</string>
+    <string name="lender_reason_future">The passport says it was issued after today. The worker\'s phone clock may be set ahead: ask for a new passport.</string>
     <string name="lender_reason_unreadable">This is not a readable Saakshi passport.</string>
     <string name="lender_reason_unsupported">This passport version or format is not supported.</string>
     <string name="lender_reason_tampered">The data was changed after signing, or signed with a different key.</string>
-    <string name="lender_reason_subject">The rider ID does not match the signing key.</string>
+    <string name="lender_reason_subject">The worker ID does not match the signing key.</string>
     <string name="lender_reason_chain">The key\'s certificate chain does not lead to a Google hardware attestation root.</string>
     <string name="lender_reason_key_mismatch">The attested key is not the key that signed this passport.</string>
     <string name="lender_reason_app">The key was not made by the genuine Saakshi app.</string>
@@ -58,11 +58,11 @@
     <string name="lender_reason_no_proof">This file has no proof that its key was made by the Saakshi app on a real phone. The figures are signed, but treat them with care.</string>
     <string name="lender_invalid_action">Do not accept this passport. It was changed, or it did not come from the genuine Saakshi app.</string>
     <string name="lender_not_passport_title">Not a Saakshi passport</string>
-    <string name="lender_not_passport">This file is not a Saakshi passport, so nothing was checked. Pick the .saakshi file the rider shared with you, or scan their QR.</string>
+    <string name="lender_not_passport">This file is not a Saakshi passport, so nothing was checked. Pick the .saakshi file the worker shared with you, or scan their QR.</string>
     <string name="lender_camera_settings">Open settings</string>
     <string name="lender_camera_blocked">The camera is turned off for Saakshi. Turn it on in Settings → Permissions → Camera.</string>
     <string name="lender_cancel">Cancel</string>
     <string name="lender_integrity_clean">No warning signs. The location was real and movement matched speed the whole time.</string>
-    <string name="lender_integrity_some">Warning signs found. One or two can come from a weak GPS signal; many suggest the record was faked. Ask the rider about them.</string>
-    <string name="lender_integrity_help">Each number counts how often that sign was seen while the rider\'s shifts were recorded. 0 is best.</string>
+    <string name="lender_integrity_some">Warning signs found. One or two can come from a weak GPS signal; many suggest the record was faked. Ask the worker about them.</string>
+    <string name="lender_integrity_help">Each number counts how often that sign was seen while the worker\'s shifts were recorded. 0 is best.</string>
 </resources>

@@ -7,7 +7,7 @@
     <string name="shift_resume">Resume shift</string>
     <string name="shift_killed">Your shift was stopped by the phone</string>
     <string name="shift_killed_note">The time since recording stopped is shown as a gap. Tap Resume to carry on.</string>
-    <string name="shift_why_location">Saakshi uses GPS speed to tell riding from waiting, and to spot fake-location apps. Your location is never saved.</string>
+    <string name="shift_why_location">Saakshi uses GPS speed to tell moving from waiting, and to spot fake-location apps. Your location is never saved.</string>
     <string name="shift_why_notify">A notification shows that your shift is being recorded.</string>
     <string name="shift_denied">Location is needed to record a shift. You can allow it in the phone\'s Settings.</string>
     <string name="shift_duration">On shift: %1$d h %2$d m</string>
@@ -17,7 +17,7 @@
     <string name="shift_motion_still">Not moving</string>
     <string name="shift_active_today">Active today: %1$d h %2$d m</string>
     <string name="shift_empty">Nothing recorded today yet.</string>
-    <string name="shift_riding">Riding</string>
+    <string name="shift_riding">On the move</string>
     <string name="shift_drop_off">Drop-off</string>
     <string name="shift_waiting">Waiting</string>
     <string name="shift_waiting_maybe">Waiting?</string>

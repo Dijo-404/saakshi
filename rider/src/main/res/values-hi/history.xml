@@ -7,7 +7,7 @@
     <string name="history_no_id">पासपोर्ट ID पढ़ी नहीं जा सकी</string>
     <string name="history_weekly">हफ़्तेवार कमाई (मीडियन) %1$s</string>
     <string name="history_clear">जाँच इतिहास मिटाएँ</string>
-    <string name="history_clear_confirm">इस फ़ोन पर पिछली जाँचों की सूची मिटाएँ? राइडर डेटा और भरोसेमंद कुंजियाँ बनी रहेंगी।</string>
+    <string name="history_clear_confirm">इस फ़ोन पर पिछली जाँचों की सूची मिटाएँ? कामगार डेटा और भरोसेमंद कुंजियाँ बनी रहेंगी।</string>
     <string name="history_clear_yes">मिटाएँ</string>
     <string name="history_cleared">जाँच इतिहास मिटा दिया गया।</string>
     <string name="history_note">आख़िरी 200 जाँचें इस फ़ोन पर एन्क्रिप्ट करके रखी जाती हैं। \"मेरा डेटा मिटाएँ\" उन्हें नहीं हटाता।</string>

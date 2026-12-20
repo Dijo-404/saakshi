@@ -7,7 +7,7 @@
     <string name="shift_resume">शिफ़्ट फिर शुरू करें</string>
     <string name="shift_killed">फ़ोन ने आपकी शिफ़्ट रोक दी</string>
     <string name="shift_killed_note">रिकॉर्डिंग रुकने के बाद का समय खाली हिस्से के रूप में दिखेगा। जारी रखने के लिए \"शिफ़्ट फिर शुरू करें\" दबाएँ।</string>
-    <string name="shift_why_location">साक्षी GPS स्पीड से पहचानता है कि आप चला रहे हैं या इंतज़ार कर रहे हैं, और नकली लोकेशन ऐप पकड़ता है। आपकी लोकेशन कभी सेव नहीं होती।</string>
+    <string name="shift_why_location">साक्षी GPS स्पीड से पहचानता है कि आप चल रहे हैं या इंतज़ार कर रहे हैं, और नकली लोकेशन ऐप पकड़ता है। आपकी लोकेशन कभी सेव नहीं होती।</string>
     <string name="shift_why_notify">एक सूचना बताती है कि आपकी शिफ़्ट रिकॉर्ड हो रही है।</string>
     <string name="shift_denied">शिफ़्ट रिकॉर्ड करने के लिए लोकेशन ज़रूरी है। आप इसे फ़ोन की सेटिंग में चालू कर सकते हैं।</string>
     <string name="shift_duration">शिफ़्ट पर: %1$d घंटे %2$d मिनट</string>
@@ -17,7 +17,7 @@
     <string name="shift_motion_still">रुके हुए</string>
     <string name="shift_active_today">आज सक्रिय: %1$d घंटे %2$d मिनट</string>
     <string name="shift_empty">आज अभी कुछ रिकॉर्ड नहीं हुआ।</string>
-    <string name="shift_riding">राइडिंग</string>
+    <string name="shift_riding">चलते हुए</string>
     <string name="shift_drop_off">डिलीवरी</string>
     <string name="shift_waiting">इंतज़ार</string>
     <string name="shift_waiting_maybe">इंतज़ार?</string>
