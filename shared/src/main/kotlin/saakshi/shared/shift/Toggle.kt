@@ -13,11 +13,13 @@ object Toggle {
         else -> State.INACTIVE
     }
 
-    fun tap(rider: Boolean, running: Boolean, located: Boolean, notify: Boolean, gpsOn: Boolean) = when {
+    // No notify input: the Shift tab starts the shift whatever the notification answer, and after a
+    // permanent denial a notification gate would turn the tile into a plain "open app" button.
+    fun tap(rider: Boolean, running: Boolean, located: Boolean, gpsOn: Boolean) = when {
         !rider -> Action.OPEN_APP
         running -> Action.STOP
-        // Permission prompts need the Shift tab, the same place a first Start shift asks for them.
-        !located || !notify -> Action.OPEN_SHIFT
+        // The location prompt needs the Shift tab, the same place a first Start shift asks for it.
+        !located -> Action.OPEN_SHIFT
         // The shift still starts, as from the tab, but the rider sees the location-off warning.
         !gpsOn -> Action.START_AND_SHOW
         else -> Action.START

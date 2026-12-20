@@ -16,27 +16,28 @@ class ToggleTest {
 
     @Test
     fun notRiderOpensApp() {
-        assertEquals(Action.OPEN_APP, Toggle.tap(false, running = true, located = true, notify = true, gpsOn = true))
+        assertEquals(Action.OPEN_APP, Toggle.tap(false, running = true, located = true, gpsOn = true))
+        assertEquals(Action.OPEN_APP, Toggle.tap(false, running = false, located = true, gpsOn = true))
     }
 
     @Test
     fun runningStopsEvenWithoutPermissions() {
-        assertEquals(Action.STOP, Toggle.tap(true, running = true, located = false, notify = false, gpsOn = false))
+        assertEquals(Action.STOP, Toggle.tap(true, running = true, located = false, gpsOn = false))
     }
 
     @Test
-    fun missingPermissionOpensShiftTab() {
-        assertEquals(Action.OPEN_SHIFT, Toggle.tap(true, running = false, located = false, notify = true, gpsOn = true))
-        assertEquals(Action.OPEN_SHIFT, Toggle.tap(true, running = false, located = true, notify = false, gpsOn = true))
+    fun missingLocationPermissionOpensShiftTab() {
+        assertEquals(Action.OPEN_SHIFT, Toggle.tap(true, running = false, located = false, gpsOn = true))
+        assertEquals(Action.OPEN_SHIFT, Toggle.tap(true, running = false, located = false, gpsOn = false))
     }
 
     @Test
     fun locationOffStartsAndShowsWarning() {
-        assertEquals(Action.START_AND_SHOW, Toggle.tap(true, running = false, located = true, notify = true, gpsOn = false))
+        assertEquals(Action.START_AND_SHOW, Toggle.tap(true, running = false, located = true, gpsOn = false))
     }
 
     @Test
     fun readyStarts() {
-        assertEquals(Action.START, Toggle.tap(true, running = false, located = true, notify = true, gpsOn = true))
+        assertEquals(Action.START, Toggle.tap(true, running = false, located = true, gpsOn = true))
     }
 }

@@ -261,5 +261,5 @@ private fun granted(context: Context, permission: String) =
 internal fun located(context: Context) =
     granted(context, Manifest.permission.ACCESS_FINE_LOCATION) || granted(context, Manifest.permission.ACCESS_COARSE_LOCATION)
 
-internal fun needsNotify(context: Context) =
+private fun needsNotify(context: Context) =
     Build.VERSION.SDK_INT >= 33 && !granted(context, Manifest.permission.POST_NOTIFICATIONS)

@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.location.LocationManager
 import android.os.Build
+import android.util.Log
 import android.service.quicksettings.Tile as QsTile
 import android.service.quicksettings.TileService
 import kotlinx.coroutines.CoroutineScope
@@ -19,6 +20,7 @@ import saakshi.rider.R
 import saakshi.rider.graph
 import saakshi.rider.role.Perm
 import saakshi.rider.role.Role
+import saakshi.rider.settings.Language
 import saakshi.rider.ui.Tab
 import saakshi.shared.shift.Toggle
 
@@ -26,8 +28,14 @@ import saakshi.shared.shift.Toggle
 class Tile : TileService() {
     private var scope: CoroutineScope? = null
 
+    // Below API 33 the app language is applied per context, as in MainActivity.
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(Language.wrap(newBase))
+    }
+
     override fun onStartListening() {
         super.onStartListening()
+        scope?.cancel()
         scope = MainScope().apply { launch { ShiftService.running.collect(::show) } }
     }
 
@@ -46,7 +54,8 @@ class Tile : TileService() {
             Toggle.State.INACTIVE -> QsTile.STATE_INACTIVE
         }
         tile.label = getString(R.string.tile_label)
-        tile.subtitle = getString(if (running) R.string.tile_on else R.string.tile_off)
+        // Null when unavailable, so the system's own "Unavailable" shows instead of a shift state.
+        tile.subtitle = if (state == Toggle.State.UNAVAILABLE) null else getString(if (running) R.string.tile_on else R.string.tile_off)
         tile.updateTile()
     }
 
@@ -68,7 +77,14 @@ class Tile : TileService() {
     }
 
     companion object {
-        fun refresh(context: Context) = requestListeningState(context, ComponentName(context, Tile::class.java))
+        // Runs in the app scope on every shift start and end, so a refusal on an odd ROM must not crash the app.
+        fun refresh(context: Context) {
+            try {
+                requestListeningState(context, ComponentName(context, Tile::class.java))
+            } catch (e: RuntimeException) {
+                Log.w("Tile", "refresh refused", e)
+            }
+        }
 
         // Same rule as MainActivity: installs set up before roles existed were riders.
         fun rider(context: Context): Boolean {
@@ -87,7 +103,6 @@ class Trampoline : Activity() {
             rider = Tile.rider(this),
             running = ShiftService.running.value,
             located = located(this),
-            notify = !needsNotify(this),
             gpsOn = getSystemService(LocationManager::class.java).isLocationEnabled,
         )
         when (action) {
