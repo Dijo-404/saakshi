@@ -78,7 +78,11 @@ Snapdragon 680, Android 13. Debug build of v0.3.1 (`main` at 8d074a1, package `i
 | Passport generation, TEE key (no StrongBox) | 283, 285, 286, 296, 345 ms; median 286 ms | The app's "Made in N ms"; key generation not included |
 | Passport verification, full `.saakshi` | 52 ms (n=1), VALID + DEMO DATA | The app's "Checked in N ms" |
 | Speech-to-text, sherpa-onnx Whisper tiny int8 (en) | first run 4742 ms (decode 2019 ms); later runs about 2.0 s for 6.6 s of audio (0.30× real time) | LibriSpeech `0.wav` fed to `Stt`, not the live mic; transcript exact in 4 of 4 runs |
-| LLM parse (Qwen2.5-1.5B q8 stand-in, 1.6 GB) | not measured | Low-memory killer while loading, on GPU and CPU; no inference ran. Try Gemma 3 1B int4 (0.6 GB) next |
+| LLM parse (Qwen2.5-1.5B q8 stand-in, 1.6 GB) | not measured | Low-memory killer while loading, on GPU and CPU; no inference ran |
+| LLM parse, Gemma 3 1B int4 (planned model) | not measured | The Hugging Face account on the build machine is still refused (403, "requires approval") for `litert-community/Gemma3-1B-IT` |
+| LLM parse, Qwen3-0.6B (0.61 GB, CPU) | not measured | Loaded (2.7 GB resident, no low-memory kill), but the first parse, capped at 40 output tokens, had not returned after 11 min at about 96 % CPU; stopped |
+| LLM parse, Gemma 4 E2B GPU file (2.39 GB) | 0 of 30 parsed; each call failed after a median 14.5 s | Loaded on the Adreno 610 GPU, then every `sendMessage` failed: `clEnqueueNDRangeKernel - Invalid work group size: {1, 1, 512}`. The app only fell back on load failure, so the regex result stood (regex + LLM 29/30). Fixed after this run: an inference failure on GPU or NPU now retries on the next accelerator |
+| LLM parse, Gemma 4 E2B general file (2.48 GB, Force CPU) | not measured | Native crash (SIGSEGV in `libLiteRt.so`) while loading; the GPU-only file has no CPU graph (`tf_lite_prefill_decode not found`) |
 | Battery / temperature / thermal | 13 → 12 %, 30.0 → 33.0 °C, status 0 | On a 500 mA charger, so no drain-per-hour figure |
 
 ## Emulator and host numbers (not a phone, 20 Dec)

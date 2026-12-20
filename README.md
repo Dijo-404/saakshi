@@ -163,7 +163,7 @@ Every number below is copied from [docs/prd.md §4](docs/prd.md#4-success-metric
 | Activity classifier per window, int8 CNN, CPU / GPU | CPU median 0.44 ms, p95 0.74 ms; GPU median 2.6 ms, p95 12.7 ms (289 windows; synthetic-trained model, speed only; no NPU, so CPU wins) |
 | Passport generation (TEE-signed) / verification of a full `.saakshi` | median 286 ms of 5 (283–345 ms) / 52 ms (1 run), VALID + DEMO DATA |
 | Speech-to-text, Whisper tiny int8 (en) | about 2.0 s for 6.6 s of audio (0.30× real time) after a 2.7 s first load; transcript exact in 4 of 4 runs; audio fed to the app's `Stt` class, not the live mic |
-| LLM payout parse on the phone | **Not measured:** the Qwen2.5-1.5B q8 stand-in (1.6 GB) was killed by the low-memory killer while loading, on GPU and on CPU. Gemma 3 1B int4 (0.6 GB) is the next to try |
+| LLM payout parse on the phone | **Not measured.** Qwen2.5-1.5B (1.6 GB): low-memory kill while loading. Qwen3-0.6B: loaded, but no reply in 11 min. Gemma 4 E2B: on the GPU every call failed with an OpenCL work-group error (now falls back to CPU); the CPU file crashed LiteRT while loading. Gemma 3 1B int4: Hugging Face access not yet granted. Regex alone stays at 29/30 |
 | Battery / temperature / thermal status during the run | 13 → 12 % on a 500 mA charger, 30.0 → 33.0 °C, thermal status 0 |
 
 **On an emulator (x86_64, android-36), 20 Dec. Not a phone.**
