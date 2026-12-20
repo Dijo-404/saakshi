@@ -132,8 +132,8 @@ fun PassportScreen(graph: Graph) {
             null -> Text(stringResource(if (result == null) R.string.passport_intro else R.string.passport_failed))
         }
         // Recomputed after each attempt so the tips follow what the rider just saw.
-        val tips by produceState(emptyList<Tip>(), result) { value = runCatching { graph.issuer.tips() }.getOrDefault(emptyList()) }
-        if (tips.isNotEmpty()) Coach(tips)
+        val coaching by produceState<Coaching?>(null, result) { value = runCatching { graph.issuer.tips() }.getOrNull() }
+        coaching?.takeIf { it.tips.isNotEmpty() }?.let { Coach(it) }
         Dots()
         Text(stringResource(R.string.passport_consents), style = MaterialTheme.typography.titleMedium)
         if (consents.isEmpty()) Text(stringResource(R.string.passport_consents_empty))
@@ -178,11 +178,14 @@ private fun Refused(reason: Refusal) {
 }
 
 @Composable
-private fun Coach(tips: List<Tip>) {
+private fun Coach(coaching: Coaching) {
     OutlinedCard {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.coach_title), style = MaterialTheme.typography.titleMedium)
-            tips.forEach { Text("· " + tipText(it)) }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.coach_title), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                if (coaching.demo) Mark(stringResource(R.string.shift_demo))
+            }
+            coaching.tips.forEach { Text("· " + tipText(it)) }
             Text(stringResource(R.string.coach_source), style = MaterialTheme.typography.labelSmall)
         }
     }

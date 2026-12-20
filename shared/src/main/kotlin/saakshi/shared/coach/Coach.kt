@@ -19,7 +19,7 @@ enum class TipCode {
     STEADY_TO_A, // args: variation %, target %
     STEADY_TO_B, // args: variation %, target %
     WEEKS_TO_FULL, // args: more weeks until all 13 in the window are covered
-    READY,
+    READY, // shown first when it applies, whatever its place here
 }
 
 data class Tip(val code: TipCode, val args: List<Int> = emptyList())
@@ -30,6 +30,7 @@ object Coach {
     const val BAND_WEEKS = 4
     private const val DAY = 86_400_000L
     private const val HOUR = 3_600_000L
+    private val READY_BANDS = setOf(Band.A, Band.B)
 
     fun tips(
         score: Score,
@@ -41,6 +42,7 @@ object Coach {
         val s = score.summary
         val real = integrity.filter { !it.demo && it.time <= asOf }
         val inPeriod = real.filter { it.time >= Ist.startOf(score.from) }
+        var issues = false
         val all = buildList {
             if (Refusal.MOCK_LOCATION_RECENT in refusals) {
                 val last = real.filter { it.type == IntegrityType.MOCK_FIX }.maxOfOrNull { it.time }
@@ -54,7 +56,8 @@ object Coach {
             if (noIncome) add(Tip(TipCode.NO_INCOME))
             val teleports = inPeriod.count { it.type == IntegrityType.TELEPORT }
             val mismatch = inPeriod.filter { it.type == IntegrityType.MOTION_MISMATCH }.sumOf { it.minutes }
-            if (teleports > 0 || mismatch > 0) add(Tip(TipCode.KEEP_GPS, listOf(teleports, mismatch)))
+            issues = teleports > 0 || mismatch > 0
+            if (issues) add(Tip(TipCode.KEEP_GPS, listOf(teleports, mismatch)))
             if (s.unwitnessedWeeks > 0) add(Tip(TipCode.KEEP_TRACKING, listOf(s.unwitnessedWeeks)))
             // Variation shown rounded up so it never reads as already under the target.
             val pct = (s.cvPermille + 9) / 10
@@ -68,7 +71,10 @@ object Coach {
                 if (more > 0) add(Tip(TipCode.WEEKS_TO_FULL, listOf(more)))
             }
         }
-        return all.take(MAX).ifEmpty { listOf(Tip(TipCode.READY)) }
+        // Ready leads whenever a lender would see a clean passport; growth tips may follow it.
+        val ready = refusals.isEmpty() && s.weeksCovered >= BAND_WEEKS && s.stabilityBand in READY_BANDS &&
+            s.unwitnessedWeeks == 0 && !issues && pending == 0
+        return (if (ready) listOf(Tip(TipCode.READY)) + all else all).take(MAX)
     }
 
     /**

@@ -68,12 +68,12 @@ class CoachTest {
         )
 
     @Test fun partialHistoryAsksForFull() =
-        assertEquals(listOf(Tip(TipCode.WEEKS_TO_FULL, listOf(3))), tips(score("1".repeat(10))))
+        assertEquals(listOf(Tip(TipCode.READY), Tip(TipCode.WEEKS_TO_FULL, listOf(3))), tips(score("1".repeat(10))))
 
     @Test fun gapCountsUntilItLeavesTheWindow() {
         // 12 of 13 covered, the gap two weeks ago: only after 11 more weeks are all 13 covered.
-        assertEquals(listOf(Tip(TipCode.WEEKS_TO_FULL, listOf(11))), tips(score("1111111111011")))
-        assertEquals(listOf(Tip(TipCode.WEEKS_TO_FULL, listOf(2))), tips(score("1011111111111")))
+        assertEquals(listOf(Tip(TipCode.READY), Tip(TipCode.WEEKS_TO_FULL, listOf(11))), tips(score("1111111111011")))
+        assertEquals(listOf(Tip(TipCode.READY), Tip(TipCode.WEEKS_TO_FULL, listOf(2))), tips(score("1011111111111")))
     }
 
     @Test fun weeksUntilEdges() {
@@ -86,7 +86,7 @@ class CoachTest {
         assertEquals(listOf(Tip(TipCode.KEEP_TRACKING, listOf(2))), tips(score(unwitnessed = 2)))
 
     @Test fun bandBTowardsA() =
-        assertEquals(listOf(Tip(TipCode.STEADY_TO_A, listOf(32, 25))), tips(score(cv = 312, band = Band.B)))
+        assertEquals(listOf(Tip(TipCode.READY), Tip(TipCode.STEADY_TO_A, listOf(32, 25))), tips(score(cv = 312, band = Band.B)))
 
     @Test fun bandCTowardsBRoundsUp() =
         assertEquals(listOf(Tip(TipCode.STEADY_TO_B, listOf(51, 50))), tips(score(cv = 501, band = Band.C)))
@@ -163,5 +163,24 @@ class CoachTest {
             integrity = listOf(IntegrityEvent(1, asOf - hour, IntegrityType.TELEPORT)),
         ).map { it.code }
         assertEquals(listOf(TipCode.WEEKS_TO_BAND, TipCode.NO_INCOME, TipCode.KEEP_GPS), codes)
+    }
+
+    @Test fun readyLeadsGrowthTipsAndIsCapped() =
+        assertEquals(
+            listOf(Tip(TipCode.READY), Tip(TipCode.STEADY_TO_A, listOf(32, 25)), Tip(TipCode.WEEKS_TO_FULL, listOf(5))),
+            tips(score("1".repeat(8), cv = 312, band = Band.B)),
+        )
+
+    @Test fun notReadyWhileAnythingBlocks() {
+        val ready = score("1".repeat(8))
+        fun codes(t: List<Tip>) = t.map { it.code }
+        assertEquals(listOf(TipCode.CONFIRM_PENDING, TipCode.WEEKS_TO_FULL), codes(tips(ready, pending = 1)))
+        assertEquals(listOf(TipCode.KEEP_TRACKING, TipCode.WEEKS_TO_FULL), codes(tips(score("1".repeat(8), unwitnessed = 1))))
+        val gps = listOf(IntegrityEvent(1, asOf - hour, IntegrityType.TELEPORT))
+        assertEquals(listOf(TipCode.KEEP_GPS, TipCode.WEEKS_TO_FULL), codes(tips(ready, integrity = gps)))
+        assertEquals(listOf(TipCode.STEADY_TO_B, TipCode.WEEKS_TO_FULL), codes(tips(score("1".repeat(8), cv = 600, band = Band.C))))
+        assertEquals(listOf(TipCode.WEEKS_TO_BAND), codes(tips(score("111", band = Band.INSUFFICIENT))))
+        // Any gate refusal blocks READY on its own.
+        assertEquals(listOf(TipCode.WEEKS_TO_FULL), codes(tips(ready, listOf(Refusal.PENDING_ENTRIES))))
     }
 }

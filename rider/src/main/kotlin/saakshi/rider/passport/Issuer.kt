@@ -25,6 +25,8 @@ sealed interface Issue {
     data class Issued(val row: PassportRow, val payload: Payload, val ms: Long) : Issue
 }
 
+data class Coaching(val tips: List<Tip>, val demo: Boolean)
+
 class Issuer(private val graph: Graph) {
     /** The last attempt, kept for the app's life so the passport stays on screen across tabs. */
     val last = MutableStateFlow<Result<Issue>?>(null)
@@ -55,11 +57,14 @@ class Issuer(private val graph: Graph) {
         Issue.Issued(row, payload, SystemClock.elapsedRealtime() - started)
     }
 
-    /** Loan-readiness tips from the same inputs, score and gate as [issue] (D51). */
-    suspend fun tips(): List<Tip> = withContext(Dispatchers.IO) {
+    /** Loan-readiness tips from the same inputs, score and gate as [issue] (D51); [Coaching.demo]: built from demo data. */
+    suspend fun tips(): Coaching = withContext(Dispatchers.IO) {
         val now = System.currentTimeMillis()
         val inputs = graph.store.inputs()
-        val score = Scoring.score(inputs.segments, inputs.payouts, inputs.integrity, asOf = now, fuelPaisePerKm = graph.prefs.fuelPaisePerKm)
-        Coach.tips(score, Gate.check(score, inputs.integrity, inputs.pending, now), inputs.integrity, inputs.pending.size, now)
+        val score = Scoring.score(
+            inputs.segments, inputs.payouts, inputs.integrity, asOf = now,
+            fuelPaisePerKm = graph.prefs.fuelPaisePerKm, self = Crypto.subject(graph.signer.publicKey),
+        )
+        Coaching(Coach.tips(score, Gate.check(score, inputs.integrity, inputs.pending, now), inputs.integrity, inputs.pending.size, now), score.demo)
     }
 }

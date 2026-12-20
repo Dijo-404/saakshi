@@ -77,7 +77,7 @@ Signing is refused when any of these hold. The gate returns every failing reason
 Tests: `ScoringTest.restoredWeeksCountOtherKeysOnly`, `restoredKeepsAtMostFourOrigins`, `weekDemoFollowsItsOwnRows`.
 
 ## Coach rules
-`Coach.tips(score, refusals, integrity, pending, asOf)` in `shared/coach/Coach.kt` (D51). Candidate tips in this order; the first 3 are shown. If none apply, the single tip is `READY` ("Your passport is ready to show a lender"). Arguments are integers; the app words them.
+`Coach.tips(score, refusals, integrity, pending, asOf)` in `shared/coach/Coach.kt` (D51). **`READY`** ("Your passport is ready to show a lender") comes first whenever the gate passes (no refusals), weeksCovered ≥ 4, the band is A or B, unwitnessedWeeks = 0, there are no integrity issues (the `KEEP_GPS` condition below) and no pending entries; the tips below that still apply (only `STEADY_TO_A` and `WEEKS_TO_FULL` can) follow it as secondary. Otherwise the candidate tips below, in this order. At most 3 are shown either way; one of the rules below always applies when `READY` does not. The card carries a DEMO label when the score is built from demo data (`Score.demo`). Arguments are integers; the app words them.
 1. `MOCK_WAIT(hours)`: gate reason `MOCK_LOCATION_RECENT`. hours = ceil((last non-demo MOCK_FIX at or before asOf + 24 h − asOf) / 1 h), clamped to 1..24
 2. `CONFIRM_PENDING(n)`: n = pending entries > 0 (any age, not only those older than 7 days)
 3. `WEEKS_TO_BAND(k)`: weeksCovered < 4 (band INSUFFICIENT; covers `NO_HISTORY`), k = weeksUntil(4)
@@ -88,7 +88,7 @@ Tests: `ScoringTest.restoredWeeksCountOtherKeysOnly`, `restoredKeepsAtMostFourOr
 8. `WEEKS_TO_FULL(k)`: weeksCovered ≥ 4 and k = weeksUntil(13) > 0
 
 weeksUntil(target): the weeks the rider still has to work, the current week included if it has no active minutes yet, until the rolling 13-week window holds `target` weeks with activeMin > 0. Older weeks leave the window, so a gap keeps counting until it drops out: 12 covered weeks with the gap two weeks ago need 11 more, not 1.
-Tests: `shared/src/test/kotlin/saakshi/shared/coach/CoachTest.kt` (each rule, order, the 3-tip cap, gaps in the window, demo and out-of-period integrity events ignored).
+Tests: `shared/src/test/kotlin/saakshi/shared/coach/CoachTest.kt` (each rule, order, the 3-tip cap, gaps in the window, demo and out-of-period integrity events ignored, `READY` first with growth tips after it, and each blocker that keeps `READY` away).
 
 ## Required unit tests (`shared/src/test/kotlin/saakshi/shared/scoring/ScoringTest.kt`)
 - An empty input gives NO_HISTORY
