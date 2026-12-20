@@ -71,5 +71,8 @@ Only a confident result becomes an entry, and every entry stays pending until th
 ## Accuracy target
 ≥ 95% exact match (kind and amount) across all 30, with 100% of the NONE traps correct. Regex-only (no LLM; anything not confident → NONE) must also reach ≥ 95% (29/30; only n07 needs the LLM). Report the regex coverage and the LLM latency in `ml/REPORT.md`.
 
+## Held-out set
+`heldout.json` holds 45 more synthetic notifications written after the regex, in phrasings it was not built for. It is **never** used to tune `RegexParser` or `keywords.json`; `docs/baseline.md` reports the parser on it (73% exact regex-only, vs 97% on the 30 above).
+
 ## Statement sample
 `statement.pdf` is a synthetic bank statement (fictional bank and platforms) written by `statement.py` (`ml/.venv/bin/python samples/statement.py`). `PdfTest` expects 14 platform entries from it.
