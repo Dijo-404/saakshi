@@ -2,44 +2,110 @@
 
 ## 1. System overview
 
-```
-┌─────────────────────── Saakshi app · Rider role (all on-device) ────────────────────────┐
-│                                                                                         │
-│  ShiftService (foreground, type=location)                                               │
-│   ├─ SensorManager: accel + gyro @ 25 Hz, batched (maxReportLatency 10 s)               │
-│   ├─ LocationManager GPS: every 10 s while VEHICLE, 60 s otherwise                      │
-│   ├─ ActivityClassifier (LiteRT, int8, NPU/GPU → CPU fallback): 5 s windows             │
-│   ├─ ShiftSegmenter: VEHICLE/WALKING/STATIONARY → RIDING/DROP_OFF/WAITING/OFF_SHIFT     │
-│   └─ IntegrityMonitor: isMock, teleport, speed-vs-motion                                │
-│                                                                                         │
-│  PayoutListener (NotificationListenerService)                                           │
-│   └─ PayoutParser: regex fast path → LiteRT-LM (Gemma, JSON) → validate → pending entry │
-│                                                                                         │
-│  EventStore (Room + SQLCipher): segments, GNSS summary, payouts, integrity events,      │
-│   passports, consents; plus the Lender's checks table (D43)                             │
-│                                                                                         │
-│  ScoringEngine (pure Kotlin, deterministic) ──► PassportBuilder ──► KeystoreSigner      │
-│                                                                    (EC P-256, StrongBox │
-│                                                                     if present,         │
-│                                                                     attestation chain)  │
-│                                                         │                               │
-│  VoiceAssistant: sherpa-onnx STT (ta/hi/en) → IntentRules → EventStore → Android TTS     │
-│  TelemetryHUD: latency, tokens/s, CPU %, battery temp, thermal status                   │
-│  ReplayEngine: CSV → same pipeline, all records tagged demo=true                        │
-└───────────────────────────────────────────────┼─────────────────────────────────────────┘
-                                                ▼  QR (compact) or .saakshi file (full)
-┌──────────────────── Saakshi app · Lender role, Check tab (offline) ─────────────────────┐
-│  CameraX + ML Kit barcode → decode → canonicalise → ECDSA verify                         │
-│  → (full file) attestation chain to Google roots + this app's package + own cert        │
-│  → render VALID / INVALID, income, hours, band, integrity, DEMO watermark               │
-│  → add to Recent checks (checks table, newest 200)                                      │
-└─────────────────────────────────────────────────────────────────────────────────────────┘
+Everything runs on the phone. One APK holds three roles (D39); each box below is a class or package in `rider` or `shared`.
 
-Roles (rider/role): RIDER (RIDE), LENDER (VERIFY), TESTER (all, dev and demo builds only).
-Switching role needs the phone's screen lock (BiometricPrompt); the optional app lock uses the same prompt.
-Payout Sim (rider/sim, Tester role): posts sample payout notifications from samples/notifications.json
-from the app's own package, flagged with the extra saakshi.sim; its Fake location switch feeds a GPS test provider
+```mermaid
+flowchart TB
+    subgraph RIDER["Saakshi app, Rider role (all on-device)"]
+        direction TB
+        subgraph SHIFT["ShiftService (foreground, type=location)"]
+            SENS["SensorManager: accel + gyro at 25 Hz, batched (maxReportLatency 10 s)"]
+            GPS["LocationManager GPS: every 10 s while VEHICLE, 60 s otherwise"]
+            CLS["ActivityClassifier (LiteRT int8, NPU or GPU, CPU fallback): 5 s windows"]
+            SEG["ShiftSegmenter: VEHICLE / WALKING / STATIONARY to RIDING / DROP_OFF / WAITING / OFF_SHIFT"]
+            INT["IntegrityMonitor: isMock, teleport, speed-vs-motion"]
+            SENS --> CLS --> SEG
+            GPS --> INT
+            GPS --> SEG
+        end
+        subgraph EARN["PayoutListener (NotificationListenerService)"]
+            PARSE["PayoutParser: regex fast path, then LiteRT-LM (Gemma, JSON), validate, pending entry"]
+        end
+        STORE[("EventStore (Room + SQLCipher): segments, GNSS summary, payouts, integrity events, passports, consents; Lender checks table (D43)")]
+        SCORE["ScoringEngine (pure Kotlin, deterministic)"]
+        BUILD["PassportBuilder"]
+        SIGN["KeystoreSigner (EC P-256, StrongBox if present, attestation chain)"]
+        COACH["Coach: loan-readiness tips (D51)"]
+        EXPORT["JSON export for lender systems (D55)"]
+        VOICE["VoiceAssistant: sherpa-onnx STT (ta/hi/en), IntentRules, EventStore, Android TTS"]
+        HUD["TelemetryHUD: latency, tokens/s, CPU %, battery temp, thermal status"]
+        REPLAY["ReplayEngine: CSV into the same pipeline, all records demo=true"]
+        TILE["Quick Settings Shift tile + Trampoline (D52)"]
+        SUGGEST["Shift suggestion: Play services activity transitions (D54)"]
+        VAULT["Backup / Restore: .saakshibak (D53)"]
+        SEG --> STORE
+        INT --> STORE
+        PARSE --> STORE
+        REPLAY -- "same classifier, segmenter, integrity code" --> CLS
+        TILE --> SHIFT
+        SUGGEST --> SHIFT
+        STORE --> SCORE --> BUILD --> SIGN
+        SCORE --> COACH
+        STORE --> VOICE
+        STORE <--> VAULT
+        SIGN --> EXPORT
+    end
+
+    subgraph LENDER["Saakshi app, Lender role, Check tab (offline)"]
+        direction TB
+        SCAN["CameraX + ML Kit barcode, Open file, or paste"]
+        VERIFY["decode, canonicalise, ECDSA verify"]
+        ATTEST["full file only: attestation chain to Google roots, this package, own signing cert"]
+        SHOW["render VALID / UNVERIFIED / EXPIRED / INVALID: income, hours, band, integrity, DEMO watermark"]
+        LOAN["Loan affordability guide and PDF report (D50)"]
+        HIST[("Recent checks: checks table, newest 200")]
+        SCAN --> VERIFY --> ATTEST --> SHOW
+        SHOW --> LOAN
+        SHOW --> HIST
+    end
+
+    subgraph TESTER["Tester tools (dev and demo builds only)"]
+        SIM["Payout Sim: posts samples/notifications.json, extra saakshi.sim"]
+        MOCK["Fake location: GPS test provider (sim/Mock.kt)"]
+    end
+
+    subgraph SHARED["shared module (pure Kotlin, no Android)"]
+        SH["Canonical JSON, Payload, Verifier, Scoring, Gate, Segmenter, Smoother, Monitor, RegexParser, Coach, Afford, Backup, Export, Toggle, Suggest"]
+    end
+
+    SIGN -- "QR (compact) or .saakshi file (full)" --> SCAN
+    SIM -. "notification" .-> EARN
+    MOCK -. "mock fixes" .-> GPS
+    SHARED -. "used by" .-> RIDER
+    SHARED -. "used by" .-> LENDER
 ```
+
+- **Roles** (`rider/role`): RIDER (RIDE), LENDER (VERIFY), TESTER (all, dev and demo builds only). The Tester role sees both the Rider and Lender screens plus the tools.
+- Switching role needs the phone's screen lock (BiometricPrompt); the optional app lock uses the same prompt (D40, D44; flow in `android.md` §1).
+- **Payout Sim** (`rider/sim`, Tester role) posts sample payout notifications from `samples/notifications.json` from the app's own package, flagged with the extra `saakshi.sim`. Its Fake location switch feeds a GPS test provider.
+
+### 1.1 Data flow: sensors to passport
+
+```mermaid
+flowchart LR
+    IMU["Accelerometer + gyroscope"] --> RES["Resampler: 25 Hz"]
+    RES --> WIN["Windower: 5 s windows, 2.5 s stride"]
+    WIN --> CLS["Classifier: VEHICLE / WALKING / STATIONARY"]
+    CLS --> SMO["Smoother: 5-window vote, 30 s minimum span"]
+    FIX["GPS fixes"] --> MON["IntegrityMonitor"]
+    FIX --> ODO["Odometer: metres between accepted fixes"]
+    FIX --> GNSS["GNSS summary per span: median speed, accuracy, fix count"]
+    SMO --> GNSS
+    ODO --> GNSS
+    GNSS --> SEG["Segmenter: RIDING / DROP_OFF / WAITING / OFF_SHIFT"]
+    SEG --> DB[("segments")]
+    MON --> IDB[("integrity events")]
+    NOTE["Payout notification"] --> PAR["RegexParser, LLM fallback"] --> PEND[("pending payout")]
+    PEND -- "rider confirms" --> PDB[("confirmed payouts")]
+    DB --> SCORE["Scoring: per-week metrics, summary"]
+    IDB --> SCORE
+    PDB --> SCORE
+    SCORE --> GATE{"Signing gate"}
+    GATE -- "refused" --> WHY["Reason shown, no passport"]
+    GATE -- "passes" --> PAY["Payload v2"] --> SIG["Keystore ECDSA"] --> OUT["QR, .saakshi file, JSON export"]
+```
+
+Coordinates exist only in memory: the monitor and the odometer keep the previous fix for the teleport and distance checks, and the pipeline keeps fixes without `lat`/`lon` (rule 4). The code is `rider/shift/Pipeline.kt`; every stage it calls lives in `shared`.
 
 ## 2. Decisions (made; change only with a reason recorded here)
 
@@ -68,7 +134,7 @@ from the app's own package, flagged with the extra saakshi.sim; its Fake locatio
 | D40 | **Switching role needs the phone's screen lock** (system BiometricPrompt: `BIOMETRIC_STRONG \| DEVICE_CREDENTIAL` on API 30+, device credential on 29). With no screen lock set, switching is refused | A borrowed or unlocked phone can't be flipped into another role without the owner | — |
 | D41 | **The verifier trusts its own signing certificate**: an attestation passes only if its app id is this app's package and its cert digest is one of this install's signing certs (read at runtime from PackageManager). No build-time pin | Rider and lender run the same APK, so the lender's own cert is the rider's cert | — |
 | D42 | **In-app Payout Sim is flagged by a notification extra**: it posts from the app's own package with `saakshi.sim = true` under fictional channel ids. The listener ignores the app's own notifications unless that flag is set and `BuildConfig.TOOLS`; flagged ones get source `in.saakshi.payoutsim` and `demo = true` | No second app to send cross-app notifications; prod can't feed itself payouts | — |
-| D43 | **Lender check history lives apart from rider data**: a `checks` table (DB v3) with time, status, reason, passport ID, weekly income (not for INVALID) and the demo flag, newest 200. Rider **Delete my data** deletes only the rider tables; history has its own **Clear check history** | A lender's record of past checks is not the rider's data, and one person may use both roles on one phone | — |
+| D43 | **Lender check history lives apart from rider data**: a `checks` table (DB v3) with time, status, reason, passport ID, weekly income (not for INVALID) and the demo flag, newest 200 (DB v5 adds `restoredWeeks`, D53). Rider **Delete my data** deletes only the rider tables; history has its own **Clear check history** | A lender's record of past checks is not the rider's data, and one person may use both roles on one phone | — |
 | D44 | **Optional app lock** (Settings → Lock Saakshi, any role): BiometricPrompt on open and after > 30 s in the background; turning it off needs the lock; it switches itself off if the phone has no screen lock | Someone else holding the phone shouldn't open the ledger or the passport | Off by default |
 | D45 | **Tester fake-location tool** (`sim/Mock.kt`, dev and demo only; `ACCESS_MOCK_LOCATION` only in those manifests): a GPS test provider at a fixed public coordinate, once Saakshi is the mock location app | The spoof test (acceptance step 8) takes one tap instead of a third-party app or adb | Any mock-location app |
 | D46 | **The Shift tab warns when the phone's location is off**, with a Turn on location button | Without GPS a shift has no speed or fake-location checks, and nothing else tells the rider | — |
@@ -87,7 +153,7 @@ from the app's own package, flagged with the extra saakshi.sim; its Fake locatio
 ### 3.1 ShiftService
 - Foreground service, `foregroundServiceType="location"`, started by **Start shift** (while the app is visible, so background-location permission is not needed), or by the **Start shift** action on the shift suggestion notification (a user tap, D54).
 - Sensors: `TYPE_ACCELEROMETER` and `TYPE_GYROSCOPE` at 40 000 µs (25 Hz), `maxReportLatencyUs = 10_000_000` so the CPU wakes every 10 s, not 25 times a second.
-- GPS: `LocationManager.GPS_PROVIDER`; request every 10 s while the last label was VEHICLE, otherwise every 60 s. Store only a per-segment GNSS summary: median speed (km/h), median accuracy (m), fix count. No coarse cell. Raw coordinates live in memory only for the teleport check. MOCK_FIX and TELEPORT become integrity events.
+- GPS: `LocationManager.GPS_PROVIDER`; request every 10 s while the last label was VEHICLE, otherwise every 60 s. Store only a per-segment GNSS summary: median speed (km/h), median accuracy (m), fix count, and the distance moved (`distanceM`, D49). No coarse cell. Raw coordinates live in memory only for the teleport check. MOCK_FIX and TELEPORT become integrity events.
 - Hold a `PARTIAL_WAKE_LOCK` while a shift or logger session runs (non-wakeup sensors stop when the CPU sleeps).
 - `START_NOT_STICKY`; persist the shift state. On the next app open after a kill, record the gap and offer **Resume shift**. Wrap `startForeground` in try/catch.
 - A persistent notification shows "Shift on · 3 h 12 m".
@@ -105,6 +171,27 @@ from the app's own package, flagged with the extra saakshi.sim; its Fake locatio
 - **WAITING** = a STATIONARY segment ≤ 45 min that starts ≤ 45 min after the last RIDING ended and is followed by RIDING within 45 min of its end. While the shift is open, the trailing STATIONARY shows as provisional WAITING.
 - **OFF_SHIFT** = everything else.
 - A **shift** runs from the first RIDING to the last RIDING of the day, with no gap > 45 min.
+
+`Segmenter.label` (`shared/shift/Segmenter.kt`) labels each smoothed span on its own, looking only at the nearest RIDING span before and after it. There is no state carried from one label to the next, so this is a decision per span, not a state machine:
+
+```mermaid
+flowchart TD
+    S["Span from the Smoother: motion, start, end, median GNSS speed"] --> V{"VEHICLE?"}
+    V -- yes --> VR{"no fix, or speed at least 8 km/h, or span at most 10 min?"}
+    VR -- yes --> RIDING["RIDING"]
+    VR -- no --> OFF["OFF_SHIFT"]
+    V -- no --> W{"WALKING and at most 15 min?"}
+    W -- yes --> WD{"starts at most 3 min after the previous RIDING ends, or ends at most 3 min before the next RIDING starts?"}
+    WD -- yes --> DROP["DROP_OFF"]
+    WD -- no --> OFF
+    W -- no --> ST{"STATIONARY, at most 45 min, and starts at most 45 min after the previous RIDING ends?"}
+    ST -- no --> OFF
+    ST -- yes --> NX{"next RIDING starts at most 45 min after it ends?"}
+    NX -- yes --> WAIT["WAITING"]
+    NX -- no --> OPEN{"shift still open and this is the last span?"}
+    OPEN -- yes --> PROV["WAITING, provisional"]
+    OPEN -- no --> OFF
+```
 
 ### 3.4 PayoutListener and PayoutParser
 - `NotificationListenerService` listens to packages in a user-editable allowlist (Settings > Earnings sources). In the `dev` and `demo` flavours the default list holds Payout Sim's source id (`in.saakshi.payoutsim`); in `prod` it is empty. Riders add their delivery apps by picking from installed apps.

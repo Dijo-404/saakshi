@@ -51,6 +51,8 @@ Shipped model on every kept window of the held-out session (mixed-label windows 
 
 ## On-device numbers (measured in the rider app's HUD, filled in by hand)
 
+Not filled in yet. The first Moto g32 measurements (classifier latency on CPU and GPU, passport and verification times, a battery estimate) are in the README's "Measured numbers" and `docs/ml.md` §6; the iQOO numbers and the LLM numbers on a phone are not measured.
+
 | Metric | Value | Phone | Notes |
 |---|---|---|---|
 | Classifier latency per window, NPU | _TBD_ | | |

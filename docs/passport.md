@@ -81,21 +81,50 @@ envelope = { "p": <payload>, "s": "<sig>", "k": "<pub>" }
 ```
 Shared through the Android share sheet (Nearby Share, WhatsApp, email) as `application/vnd.saakshi+json`.
 
-### 4.3 JSON export for lender systems (D55)
+### 4.3 Issuing: one seal, both forms
+
+`rider/passport/Issuer.kt` scores, checks the gate, then seals once; the QR and the file carry the same `p`, `s` and `k`.
+
+```mermaid
+sequenceDiagram
+    participant I as Issuer (rider)
+    participant S as Scoring + Gate (shared)
+    participant P as Passport (shared)
+    participant K as KeySigner (Android Keystore)
+    participant C as Codec (shared)
+    I->>S: score(segments, payouts, integrity, asOf, fuel rate, own subject)
+    S-->>I: Score, refusal reasons
+    alt any refusal
+        I-->>I: Refused(reasons), nothing signed
+    else gate passes
+        I->>P: payload(score, subject, id, issuedAt, validity, FULL or BAND)
+        P->>P: canonical JSON of p
+        P->>K: sign(canonical bytes)
+        K-->>P: DER ECDSA signature, public key, attestation chain
+        P-->>I: envelope {p, s, k, chain}
+        I->>C: qr(envelope)
+        C-->>I: "SAAKSHI1." + b64url(deflate(canonical {p, s, k}))
+        I->>C: file(envelope)
+        C-->>I: canonical {p, s, k, chain} (.saakshi)
+        I->>I: store PassportRow(id, issuedAt, demo, qr, file)
+    end
+```
+
+### 4.4 JSON export for lender systems (D55)
 `saakshi-<id>.json`, canonical JSON, shared as `application/json`:
 ```json
 { "schema": "saakshi.income-summary/1", "passport": <the exact .saakshi object>, "weeks": [{ "weekStart": "2026-12-07", "earningsPaise": 540000, "activeMin": 600, "daysWorked": 3, "distanceM": 52000, "demo": false }], "note": "Only the passport is signed; weeks are an unsigned breakdown from the same records." }
 ```
-Verify `passport` as a `.saakshi` file (§5); `weeks` is not signed. A BAND passport has no `weeks`, and its `note` reads "Only the passport is signed; weekly figures are left out because the rider chose to show a range."
+Verify `passport` as a `.saakshi` file (§5); `weeks` is not signed. The app's own Check tab does not open this file (its top-level fields are not an envelope); it is for a lender's own systems, which take out `passport` and verify it. A BAND passport has no `weeks`, and its `note` reads "Only the passport is signed; weekly figures are left out because the rider chose to show a range."
 
-## 5. Verification algorithm (Lender role, `rider/lender` + `shared/verify`)
+## 5. Verification algorithm (Lender role, `rider/lender` + `shared/passport/Verifier.kt`)
 0. Input: camera scan, **Open file** (`ACTION_OPEN_DOCUMENT`; `.saakshi` or `.txt`) or paste. VIEW and SEND intent filters for `application/vnd.saakshi+json`, `application/json`, `application/octet-stream` and `text/plain`. A passport shared to the app while in the Rider role opens a dialog offering to switch to Lender (screen lock required). Input starting with `SAAKSHI1.` is the QR form; otherwise it is the file JSON.
 1. QR: strip `SAAKSHI1.`, base64url-decode, inflate, parse the JSON. File: parse the JSON. Numbers parse as `Long`; reject `.`, `e` and values beyond ±2^53. Any failure → **INVALID (unreadable)**.
 2. Check `p.v` is 1 or 2, and that `p` has exactly that version's field set (§2, §2.2): required fields present, no unknown fields at any level, FULL and BAND fields not mixed, bands from the table, `expiresAt` − `issuedAt` exactly 7, 30 or 90 days, `fuelPaisePerKm` from 1 to 10,000, and `restored` (v2 only) with `weeks` 1–13 and `from` 1–4 sorted, distinct 16-character subjects other than `subject` → else **INVALID (unsupported)**.
 3. Base64url-decode `k`. Canonicalise the parsed `p` tree as received and verify `s` with `k` using `SHA256withECDSA`. A failure → **INVALID (tampered or wrong key)**.
 4. Check `subject == base64url_nopad(SHA-256(decoded k)).take(16)` → else **INVALID**.
 5. If `chain` is present (file):
-   - The chain has at least two certificates. Verify each certificate is signed by the next one, and that the root's public key matches a pinned **Google hardware attestation root** (`shared/verify/roots/`). Pin every root on Google's published attestation root list.
+   - The chain has at least two certificates. Verify each certificate is signed by the next one, and that the root's public key matches a pinned **Google hardware attestation root** (`shared/src/main/resources/passport/roots/google.pem`). Pin every root on Google's published attestation root list.
    - Every non-leaf certificate must have basicConstraints `cA = true`, `keyCertSign` in keyUsage when keyUsage is present, no KeyDescription extension, and be within its validity dates at `issuedAt` (not the scan time, so a short-lived intermediate expiring after issue does not turn a still-valid passport red; step 5a bounds `issuedAt`). For the root these checks use the pinned copy (devices may carry an expired copy of a re-issued root with the same key). The leaf's dates are not checked (attestation leaves often carry odd dates). Any failure → **INVALID (chain)**.
    - Check that the leaf certificate's public key equals `k`.
    - Parse the leaf's **KeyDescription** extension (OID `1.3.6.1.4.1.11129.2.1.17`): `attestationSecurityLevel` and `keyMintSecurityLevel` are TEE or StrongBox; **RootOfTrust** (tag 704, from `teeEnforced`, else `softwareEnforced`) is present with `deviceLocked = true` and `verifiedBootState = Verified` → else **INVALID (boot state)**; `attestationApplicationId` contains this app's own package name (`in.saakshi.rider`) and a **signing certificate SHA-256** that is one of this install's own signing certs (read at runtime from PackageManager signing info, D41; no build-time pin); the attestation challenge matches the format above (the verifier can't know installId, so only check its length = 32 bytes).
@@ -112,11 +141,51 @@ Verify `passport` as a `.saakshi` file (§5); `weeks` is not signed. A BAND pass
    - **DEMO DATA** watermark if `p.demo == true`, in every state
 8. Render the summary: weekly income (₹, or the range with "The rider chose to show a range"), with `restored` the line "Includes N weeks restored from a backup made with another key", hours per week, days worked, band with a plain-language meaning, and with `expenses` "Fuel a week (rider's estimate at ₹X/km)", distance a week and net weekly income (or its range); integrity counts, period, issue date, **Valid until** (v2), passport id.
 9. v1 only: warn if `issuedAt` is older than 30 days: "Issued more than 30 days ago".
-10. Add the check to **Recent checks** (§7).
+10. Add the check to **Recent checks** (§7), unless the input was unreadable.
+
+The order in `Verifier.verify` (the code returns at the first failure, so INVALID always wins over EXPIRED):
+
+```mermaid
+flowchart TD
+    IN["Input: scan, Open file or paste"] --> PFX{"starts with SAAKSHI1.?"}
+    PFX -- yes --> QR["strip prefix, base64url-decode, inflate"]
+    PFX -- no --> FILE["file JSON"]
+    QR --> PARSE{"parses as an envelope {p, s, k, chain?}"}
+    FILE --> PARSE
+    PARSE -- no --> UNR["INVALID: unreadable"]
+    PARSE -- yes --> VER{"p.v is 1 or 2 and p matches that version's strict field set?"}
+    VER -- no --> UNS["INVALID: unsupported"]
+    VER -- yes --> SIG{"ECDSA signature over canonical p verifies with k?"}
+    SIG -- no --> TAM["INVALID: tampered or wrong key"]
+    SIG -- yes --> SUB{"subject = SHA-256(k), first 16 base64url chars?"}
+    SUB -- no --> SBJ["INVALID: subject"]
+    SUB -- yes --> CH{"chain present? (file)"}
+    CH -- yes --> ATT{"chain to a pinned Google root, dates at issuedAt, leaf key = k, TEE or StrongBox, locked verified boot, 32-byte challenge, this package and signing cert?"}
+    ATT -- no --> CHX["INVALID: chain, key mismatch, security level, boot state, challenge or app"]
+    ATT -- yes --> FUT
+    CH -- no --> FUT{"issuedAt more than 1 day after the scan?"}
+    FUT -- yes --> FTR["INVALID: future"]
+    FUT -- no --> KEY{"key state"}
+    KEY -- "chain passed and own signing certs readable" --> PROVEN["proven now"]
+    KEY -- "chain passed but own certs unreadable" --> CNP["CERT_NOT_PINNED"]
+    KEY -- "no chain, subject in trusted set" --> PROVEN2["proven earlier"]
+    KEY -- "no chain, subject unknown" --> NA["NOT_ATTESTED"]
+    PROVEN --> EXP{"v2 and scan after expiresAt?"}
+    PROVEN2 --> EXP
+    CNP --> EXP
+    NA --> EXP
+    EXP -- yes --> EXPIRED["EXPIRED (orange), reason keeps the key state"]
+    EXP -- "no, key proven" --> VALID["VALID (green)"]
+    EXP -- "no, key not proven" --> UNV["SIGNATURE OK, KEY NOT VERIFIED (yellow)"]
+    VALID -- "if proven now" --> CACHE["remember subject as verified"]
+    EXPIRED -- "if proven now" --> CACHE
+```
+
+Only a verdict that is VALID or EXPIRED *and* proven now (attested by the chain in this check) adds the subject to the trusted set (`rider/lender/Check.kt`). Every verdict except INVALID (unreadable) adds a Recent checks row (§7). The v1 "issued more than 30 days ago" warning (step 9) and the DEMO watermark are shown on top of whichever state results.
 
 ## 6. Test vectors (`shared/test-vectors/`)
 Generated once by a separate Gradle task from a committed test-only software EC key (not Keystore), committed as files:
-- `valid.qr.txt`, `valid.saakshi`
+- `valid.qr.txt`, `valid.saakshi`, `attested.saakshi` (v1 with a chain from the test key)
 - `tampered-amount.qr.txt` (change a digit in `p.summary`, re-canonicalise and re-encode, keeping `s` and `k`)
 - `wrong-key.qr.txt` (`s` from key B, with `k` and `subject` from key A)
 - `demo.qr.txt`
@@ -125,8 +194,40 @@ Generated once by a separate Gradle task from a committed test-only software EC 
 Verifier unit tests must return the expected state for each, with a fixed scan time for expiry. `valid-v2.qr.txt` scanned more than 1 day before its `issuedAt` must be INVALID (future); exactly 1 day before is still VALID. ECDSA signatures are randomised, so the generator (`./gradlew :shared:vectors`) only writes files that are missing: delete a vector to regenerate it.
 
 ## 7. Lender check history
-Every completed check, in any state, adds one row to the `checks` table of the app's encrypted database (`rider/lender/History.kt`). The Check tab lists them under **Recent checks**, newest first.
+Every completed check, in any state, adds one row to the `checks` table of the app's encrypted database (`rider/lender/History.kt`). The exception is input that is not a passport at all (INVALID, unreadable: a wrong file or a picking mistake), which is not logged. The Check tab lists them under **Recent checks**, newest first.
 - **Stored:** check time, status (VALID, UNVERIFIED, EXPIRED, INVALID), reason, passport `id` (cut to 64 characters), `weeklyIncomeMedianPaise` (absent for a BAND passport), `demo`, and `restored.weeks` (0 when absent or INVALID; the list shows "Includes N weeks restored…"). An EXPIRED row may keep the income, because its signature is good.
 - **Not stored:** the QR text or file, the signature, the public key, `subject`, or any other payload field. An INVALID row has no income, because the figure could be forged.
 - The newest 200 rows are kept. **Delete my data** (rider records) and **Forget trusted keys** leave them; Settings → **Clear check history** deletes them all.
 - A failure to save the row is logged and does not change the verdict shown.
+
+## 8. Rider to lender, end to end
+
+```mermaid
+sequenceDiagram
+    actor R as Rider
+    participant RA as Saakshi (Rider role, rider's phone)
+    participant LA as Saakshi (Lender role, lender's phone)
+    actor L as Lender
+    R->>RA: Passport tab: pick validity (7, 30, 90 days), FULL or range, Generate
+    RA->>RA: score, gate, sign with the Keystore key (section 4.3)
+    alt first time this lender sees this rider's key
+        R->>LA: share the .saakshi file (share sheet, Nearby Share)
+        LA->>LA: verify with the attestation chain
+        LA->>LA: remember subject as verified
+        LA-->>L: VALID (green)
+    end
+    R->>LA: show the QR
+    L->>LA: scan
+    LA->>LA: verify signature, subject, future, expiry
+    alt subject already verified on this phone
+        LA-->>L: VALID (green)
+    else key never proven here
+        LA-->>L: SIGNATURE OK, KEY NOT VERIFIED (yellow)
+    end
+    LA-->>L: income, hours, band, integrity, loan guide (VALID or UNVERIFIED only)
+    LA->>LA: add a Recent checks row
+    RA->>RA: consent log: SHOWN_QR, SHARED_FILE (or SHARED_JSON for the JSON export)
+```
+
+Nothing goes over a network: the QR goes by camera, the file through whatever the rider picks in the share sheet.
+

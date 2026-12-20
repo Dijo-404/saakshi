@@ -18,11 +18,47 @@
 | Tue 22 Dec | Top 15 announced; RSVP 22–23 Dec |
 | Sat 26 – Sun 27 Dec | The Final, Bengaluru, 30 hours on the iQOO 16 |
 
+## Timeline
+
+```mermaid
+gantt
+    title Round 2 build and the Final (IST)
+    dateFormat YYYY-MM-DD
+    axisFormat %a %d
+    section Milestones
+    Build starts                      :milestone, m1, 2026-12-16, 0d
+    Data collection closes at noon    :milestone, m2, 2026-12-18, 0d
+    First full demo run-through       :milestone, m3, 2026-12-19, 0d
+    Portal deadline 23.59             :milestone, m4, 2026-12-20, 0d
+    Top 15 announced                  :milestone, m5, 2026-12-22, 0d
+    section Dijo (ML)
+    Logger and first sessions         :d1, 2026-12-16, 1d
+    prepare, GBT, CNN v0 on device    :d2, after d1, 1d
+    Retrain int8, segmenter, integrity :d3, after d2, 1d
+    Replay, HUD, battery test         :d4, after d3, 1d
+    section Divesh (core)
+    Gradle skeleton, Room, CI         :v1, 2026-12-16, 1d
+    Scoring, canonical JSON, Keystore :v2, after v1, 1d
+    QR, verifier, Payout Sim, regex   :v3, after v2, 1d
+    LLM parser, integration, signing  :v4, after v3, 1d
+    section Hemhalatha (voice, UX)
+    Screen designs, strings           :h1, 2026-12-16, 1d
+    Compose screens, STT spike        :h2, after h1, 1d
+    Voice, confirm flow, onboarding   :h3, after h2, 1d
+    Polish, deck draft, team video    :h4, after h3, 1d
+    section Everyone
+    Labelled data logging             :e1, 2026-12-16, 2d
+    Report, release, videos, deck     :e2, 2026-12-20, 1d
+    section Final
+    RSVP                              :f0, 2026-12-22, 2d
+    Final in Bengaluru, 30 hours      :f1, 2026-12-26, 2d
+```
+
 ## Day by day
 
 ### Wed 16 Dec (evening)
 - **Dijo:** logger screen working; installed on all three phones; first labelled sessions.
-- **Divesh:** Gradle multi-module skeleton (`rider`, `check`, `sim`, `shared`), flavours (`dev`/`demo`), Room schema, CI build on push.
+- **Divesh:** Gradle multi-module skeleton (`rider`, `check`, `sim`, `shared`; later merged into one app, D39), flavours (`dev`/`demo`), Room schema, CI build on push.
 - **Hemhalatha:** screen designs (Home/timeline, Earnings, Passport, Voice, Settings, Check result); strings files for en/ta/hi.
 
 ### Thu 17 Dec

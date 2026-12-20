@@ -2,7 +2,28 @@
 
 ## Round 1 (as submitted)
 **Project name:** Saakshi: your phone is your payslip
-**Text:** see `round1.txt`.
+**Text** (as submitted):
+
+> Picture Murugan, a delivery rider in Chennai. He works ten-hour days. When his bike breaks down, the bank asks for a salary slip he has never had. A moneylender gives him the cash in an hour, at a rate that will eat months of his earnings.
+>
+> Murugan is the norm. India has about 1.2 crore gig workers (Economic Survey 2025-26). In IDinsight's 2024 survey of 2,547 delivery drivers, over 70% had never borrowed from a bank or a lending app, and nearly half of those hit by a money emergency went to a moneylender.
+>
+> The proof that Murugan works is already in his pocket. His phone has felt every kilometre, every wait outside a restaurant and every payout alert. No one has turned that into something a lender will accept.
+>
+> Saakshi does. It runs quietly on the rider's phone, building an income record from three things only the phone has:
+> - motion and GPS that show when he is actually on shift,
+> - payout notifications, read by a small AI model on the phone itself,
+> - the phone's secure chip, which signs the record so it can't be edited.
+>
+> When he needs a loan, he shows a QR code. The lender scans it and sees verified weekly income and how steady it has been. If someone tries to cheat with a fake-GPS app, Saakshi refuses to sign.
+>
+> Only that signed summary ever leaves the phone, and only when the rider chooses. It all works offline, and he can ask "indha vaaram evvalavu sambadhichen?" ("how much did I earn this week?") in Tamil or Hindi and hear the answer.
+>
+> Why now: lenders already know gig workers repay (KarmaLife reports 90% on time), but only through deals with each platform. Saakshi belongs to the worker and moves with him when he switches apps.
+>
+> Business: free for riders. NBFCs, micro-lenders and insurers pay Rs 25-50 per verified check, far cheaper than a field visit.
+>
+> By 20 Dec: a live demo. We walk with the phone in a pocket and watch the shift build up, then a second phone scans and verifies the passport. Finally, we switch on fake GPS and watch Saakshi refuse to sign.
 
 ## Lines that work
 - "His phone already saw him work ten hours. Saakshi lets it testify."
