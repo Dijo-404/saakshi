@@ -1,0 +1,17 @@
+{
+  "_note": "Fictional bank SMS written by Team Horizon for testing the bank credit cross-check. Bank names, accounts and refs are made up. expect: null means the text must be rejected (debit, OTP, offer, balance-only). day is the IST calendar date (yyyy-MM-dd) read from the SMS; null means none was written, so the share day is used.",
+  "samples": [
+    {"id": "b01", "text": "Rs.1,240.50 credited to A/c XX4821 on 20-12-26 by NEFT from QUICKBITE PAYOUTS. UPI Ref 635214789012. Avl Bal Rs 8,412.10 -Kaveri Bank", "expect": {"amountPaise": 124050, "account": "4821", "day": "2026-12-20"}},
+    {"id": "b02", "text": "Dear Customer, INR 5,860.00 has been credited to your account XXXXXX7310 on 18-Dec-2026. Ref no ZK88123IMPS. Available balance: INR 12,004.55. - Nila Bank", "expect": {"amountPaise": 586000, "account": "7310", "day": "2026-12-18"}},
+    {"id": "b03", "text": "Your a/c no. **2290 is credited by ₹3,200 on 19/12/2026 (IMPS Ref No. 435567812). Avl Bal ₹4,105.75", "expect": {"amountPaise": 320000, "account": "2290", "day": "2026-12-19"}},
+    {"id": "b04", "text": "A/C X5512 Credited INR 860.00 on 17Dec26. Info: UPI/RIDENOW/634410098877. Avbl Bal INR 1,960.00", "expect": {"amountPaise": 86000, "account": "5512", "day": "2026-12-17"}},
+    {"id": "b05", "text": "Money received! Rs 450 deposited in your Acct XX0098 via UPI. UTR 7781230045.", "expect": {"amountPaise": 45000, "account": "0098", "day": null}},
+    {"id": "b06", "text": "Rs.1,050 credited to a/c ending 6604 on 16-12-2026. Bal Rs.2,300.40", "expect": {"amountPaise": 105000, "account": "6604", "day": "2026-12-16"}},
+    {"id": "b07", "text": "Rs.500.00 debited from A/c XX4821 on 20-12-26 to VPA shop@upi. UPI Ref 635214789099. Avl Bal Rs 7,912.10", "expect": null},
+    {"id": "b08", "text": "123456 is your OTP to credit Rs 2,000 to A/c XX4821. Do not share it with anyone.", "expect": null},
+    {"id": "b09", "text": "Get a pre-approved loan of Rs 50,000 credited instantly! Apply now.", "expect": null},
+    {"id": "b10", "text": "Your A/c XX4821 balance is Rs 8,412.10 as on 20-12-26.", "expect": null},
+    {"id": "b11", "text": "Sent Rs.120.00 from Kaveri Bank AC XX4821 to merchant@upi on 20-12-26. Ref 635299991234", "expect": null},
+    {"id": "b12", "text": "Rs 2,000 will be credited to your A/c XX4821 by 22-12-26 after verification.", "expect": null}
+  ]
+}
