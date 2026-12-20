@@ -4,6 +4,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
@@ -93,6 +94,9 @@ fun EarningsScreen(graph: Graph) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val rows by remember { flow { emitAll(graph.store.payouts()) }.flowOn(Dispatchers.IO) }.collectAsStateWithLifecycle(emptyList())
+    val bank by remember { flow { emitAll(graph.store.bank()) }.flowOn(Dispatchers.IO) }.collectAsStateWithLifecycle(emptyList())
+    val matched = remember(rows, bank) { bankMatched(rows, bank) }
+    val confirmed = rows.count { it.status == PayoutRow.CONFIRMED }
     val pending = rows.filter { it.status == PayoutRow.PENDING }
     val ledger = remember(rows) { weeks(rows.filter { it.status == PayoutRow.CONFIRMED }) }
     val chart = remember(rows) { bars(rows.filter { it.status == PayoutRow.CONFIRMED }, Ist.date(System.currentTimeMillis())) }
@@ -126,6 +130,7 @@ fun EarningsScreen(graph: Graph) {
     ) {
         item { Access() }
         item { Sources(graph.prefs) }
+        item { BankCard(graph) }
         if (BuildConfig.LOGGER) item { EvalCard(graph.llm) }
         item {
             Ghost({ pick.launch(arrayOf("application/pdf")) }, Modifier.fillMaxWidth(), enabled = !reading) {
@@ -153,6 +158,9 @@ fun EarningsScreen(graph: Graph) {
             }
         }
         if (ledger.isEmpty()) item { Text(stringResource(R.string.earnings_ledger_empty)) } else item { Chart(chart) }
+        if (confirmed > 0) {
+            item { Text(stringResource(R.string.bank_count, matched.size, confirmed), style = MaterialTheme.typography.bodySmall) }
+        }
         ledger.forEach { week ->
             item(key = "week-${week.monday}") {
                 Row(Modifier.fillMaxWidth().padding(top = 8.dp)) {
@@ -178,7 +186,11 @@ fun EarningsScreen(graph: Graph) {
             }
             items(week.rows, key = { it.id }) { row ->
                 // Only entries the rider typed can be taken back; witnessed payouts stay as recorded.
-                if (row.manual) Entry(row) { Link({ removing = row }) { Text(stringResource(R.string.earnings_remove)) } } else Entry(row)
+                if (row.manual) {
+                    Entry(row, row.id in matched) { Link({ removing = row }) { Text(stringResource(R.string.earnings_remove)) } }
+                } else {
+                    Entry(row, row.id in matched)
+                }
             }
         }
     }
@@ -269,7 +281,7 @@ private fun Access() {
 }
 
 @Composable
-private fun Entry(row: PayoutRow, actions: @Composable () -> Unit = {}) {
+private fun Entry(row: PayoutRow, bankMatched: Boolean = false, actions: @Composable () -> Unit = {}) {
     val pm = LocalContext.current.packageManager
     val source = when {
         row.manual -> stringResource(R.string.earnings_manual)
@@ -282,6 +294,7 @@ private fun Entry(row: PayoutRow, actions: @Composable () -> Unit = {}) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(stringResource(kindLabel(PayoutKind.valueOf(row.kind))), fontWeight = FontWeight.Bold)
                 if (row.demo) Demo()
+                if (bankMatched) Mark(stringResource(R.string.bank_matched))
             }
             Text("$source · ${TIME.format(Instant.ofEpochMilli(row.time))}", style = MaterialTheme.typography.bodySmall)
         }
@@ -325,6 +338,32 @@ private fun Found(entries: List<StatementEntry>, known: Set<Int>, onDismiss: () 
             }
         },
     )
+}
+
+@Composable
+private fun BankCard(graph: Graph) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var text by remember { mutableStateOf("") }
+    OutlinedCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.bank_title), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.bank_why), style = MaterialTheme.typography.bodySmall)
+            OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.bank_hint)) }, maxLines = 4)
+            Ghost(
+                {
+                    val sms = text
+                    text = ""
+                    scope.launch {
+                        val result = withContext(Dispatchers.IO) { saveBankSms(graph, sms) }
+                        Toast.makeText(context, result, Toast.LENGTH_SHORT).show()
+                    }
+                },
+                Modifier.fillMaxWidth(),
+                enabled = text.isNotBlank(),
+            ) { Text(stringResource(R.string.bank_check)) }
+        }
+    }
 }
 
 @Composable

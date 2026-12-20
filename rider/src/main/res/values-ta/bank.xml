@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bank_matched">வங்கியுடன் பொருந்தியது</string>
+    <string name="bank_title">வங்கி SMS சரிபார்ப்பு</string>
+    <string name="bank_why">வங்கி வரவு SMS-ஐ ஒட்டவும் அல்லது பகிரவும். தொகை, தேதி, கணக்கின் கடைசி இலக்கங்கள் மட்டுமே சேமிக்கப்படும்; உறுதிசெய்த பணத்துடன் பொருத்தப்படும். SMS அனுமதி தேவையில்லை.</string>
+    <string name="bank_hint">வங்கி SMS உரை</string>
+    <string name="bank_check">SMS-ஐ சரிபார்</string>
+    <string name="bank_saved">வங்கி வரவு பதிவானது</string>
+    <string name="bank_duplicate">இந்த வங்கி வரவு ஏற்கனவே பதிவாகியுள்ளது</string>
+    <string name="bank_not_credit">இது வங்கி வரவு SMS அல்ல. பற்று, OTP, சலுகைகள் புறக்கணிக்கப்படும்.</string>
+    <string name="bank_count">உறுதிசெய்த %2$d பணங்களில் %1$d வங்கி SMS-உடன் பொருந்தின</string>
+    <string name="sim_send_bank">மாதிரி வங்கி SMS அனுப்பு</string>
+    <string name="sim_bank_why">இன்றைய தேதியில் ₹1,240.50 கற்பனை வங்கி வரவைப் பதிவு செய்கிறது (DEMO); உறுதிசெய்த n01 பணம் வங்கியுடன் பொருந்தியதாகக் காட்டும்.</string>
+</resources>
