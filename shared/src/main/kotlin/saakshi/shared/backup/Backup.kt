@@ -47,6 +47,7 @@ object Backup {
     const val MIN_ITERATIONS = 210_000
     const val MIN_PASSPHRASE = 8
     val TABLES = listOf("segments", "payouts", "integrity", "consents")
+
     /** How far back a backup's createdAt may judge certificate dates that have expired since. */
     const val MAX_AGE_MS = 365L * 24 * 60 * 60 * 1000
 
