@@ -9,15 +9,19 @@ class ToggleTest {
     @Test
     fun stateFollowsRoleAndShift() {
         assertEquals(State.UNAVAILABLE, Toggle.state(rider = false, running = false))
-        assertEquals(State.UNAVAILABLE, Toggle.state(rider = false, running = true))
+        assertEquals(State.ACTIVE, Toggle.state(rider = false, running = true))
         assertEquals(State.ACTIVE, Toggle.state(rider = true, running = true))
         assertEquals(State.INACTIVE, Toggle.state(rider = true, running = false))
     }
 
     @Test
     fun notRiderOpensApp() {
-        assertEquals(Action.OPEN_APP, Toggle.tap(false, running = true, located = true, gpsOn = true))
         assertEquals(Action.OPEN_APP, Toggle.tap(false, running = false, located = true, gpsOn = true))
+    }
+
+    @Test
+    fun runningShiftStopsInAnyRole() {
+        assertEquals(Action.STOP, Toggle.tap(false, running = true, located = true, gpsOn = true))
     }
 
     @Test

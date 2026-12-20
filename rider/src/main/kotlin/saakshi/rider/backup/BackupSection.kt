@@ -69,7 +69,7 @@ fun BackupSection(graph: Graph, busy: Boolean) {
             Text(stringResource(R.string.backup_restored, d.added.segments, d.added.payouts, d.added.events))
             Text(stringResource(R.string.backup_resign), style = MaterialTheme.typography.bodySmall)
         }
-        is Outcome.Failed -> Text(stringResource(message(d.problem), d.reason?.name.orEmpty()), color = MaterialTheme.colorScheme.error)
+        is Outcome.Failed -> Text(stringResource(message(d.problem)), color = MaterialTheme.colorScheme.error)
         Outcome.Working, null -> {}
     }
 

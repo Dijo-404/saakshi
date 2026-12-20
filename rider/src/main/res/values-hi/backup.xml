@@ -17,7 +17,7 @@
     <string name="backup_demo">डेमो: इस बैकअप की कुंजी सुरक्षित हार्डवेयर में नहीं थी, इसलिए वापस लाया गया हर रिकॉर्ड डेमो चिह्नित है।</string>
     <string name="backup_err_passphrase">गलत पासफ़्रेज़, या फ़ाइल खराब है।</string>
     <string name="backup_err_tampered">वापस नहीं लाया गया: बैकअप बनने के बाद रिकॉर्ड बदले गए हैं।</string>
-    <string name="backup_err_genuine">वापस नहीं लाया गया: यह बैकअप सुरक्षित हार्डवेयर वाले फ़ोन पर असली साक्षी ऐप से नहीं बना (%1$s)।</string>
+    <string name="backup_err_genuine">वापस नहीं लाया गया: यह बैकअप सुरक्षित हार्डवेयर वाले फ़ोन पर असली साक्षी ऐप से नहीं बना।</string>
     <string name="backup_err_newer">वापस नहीं लाया गया: यह बैकअप साक्षी के नए संस्करण का है। पहले ऐप अपडेट करें।</string>
     <string name="backup_err_unreadable">यह साक्षी बैकअप फ़ाइल नहीं है।</string>
     <string name="backup_err_io">फ़ाइल पढ़ी या लिखी नहीं जा सकी।</string>

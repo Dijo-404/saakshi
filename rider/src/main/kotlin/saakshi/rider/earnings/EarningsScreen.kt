@@ -73,6 +73,7 @@ import saakshi.shared.model.PayoutKind
 import saakshi.shared.replay.History
 import saakshi.shared.scoring.Fuel
 import saakshi.shared.scoring.Scoring
+import saakshi.shared.scoring.Week
 import saakshi.shared.time.Ist
 
 private val TIME get() = DateTimeFormatter.ofPattern("d MMM, HH:mm").withZone(Ist.ZONE)
@@ -96,7 +97,7 @@ fun EarningsScreen(graph: Graph) {
     val ledger = remember(rows) { weeks(rows.filter { it.status == PayoutRow.CONFIRMED }) }
     val chart = remember(rows) { bars(rows.filter { it.status == PayoutRow.CONFIRMED }, Ist.date(System.currentTimeMillis())) }
     val rate = remember { graph.prefs.fuelPaisePerKm }
-    val distance by produceState(emptyMap<LocalDate, Long>(), rows, rate) {
+    val distance by produceState(emptyMap<LocalDate, Week>(), rows, rate) {
         if (rate > 0) value = withContext(Dispatchers.IO) { weeklyDistance(graph) }
     }
     var adding by remember { mutableStateOf(false) }
@@ -163,9 +164,16 @@ fun EarningsScreen(graph: Graph) {
                     Text(rupees(week.totalPaise), fontWeight = FontWeight.Bold)
                 }
             }
-            distance[week.monday]?.takeIf { rate > 0 && it > 0 }?.let { m ->
+            distance[week.monday]?.takeIf { rate > 0 && it.distanceM > 0 }?.let { w ->
                 item(key = "fuel-${week.monday}") {
-                    Text(stringResource(R.string.payload_fuel_week, rupees(Fuel.paise(m, rate)), km(m)), style = MaterialTheme.typography.bodySmall)
+                    // Distance from a replayed or sample ride is demo data too (rule 5).
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            stringResource(R.string.payload_fuel_week, rupees(Fuel.paise(w.distanceM, rate)), km(w.distanceM)),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                        if (w.demo) Demo()
+                    }
                 }
             }
             items(week.rows, key = { it.id }) { row ->
@@ -361,7 +369,7 @@ private fun Manual(onDismiss: () -> Unit, onSave: (Long, PayoutKind) -> Unit) {
 }
 
 // Same week split as the passport, so the Earnings fuel line matches what a lender sees.
-private suspend fun weeklyDistance(graph: Graph): Map<LocalDate, Long> {
+private suspend fun weeklyDistance(graph: Graph): Map<LocalDate, Week> {
     val inputs = graph.store.inputs()
-    return Scoring.score(inputs.segments, inputs.payouts, inputs.integrity, System.currentTimeMillis()).weeks.associate { it.monday to it.distanceM }
+    return Scoring.score(inputs.segments, inputs.payouts, inputs.integrity, System.currentTimeMillis()).weeks.associateBy { it.monday }
 }

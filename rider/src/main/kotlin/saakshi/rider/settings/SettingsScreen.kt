@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import saakshi.rider.BuildConfig
 import saakshi.rider.Graph
@@ -126,9 +127,11 @@ private fun Main(graph: Graph, role: AppRole, onRole: (AppRole) -> Unit, check: 
             Dots()
         }
         if (role.can(Perm.RIDE)) {
-            FuelRate(graph)
-            // Re-read after Delete my data, which turns the suggestion off.
-            key(wiped) { SuggestShift(graph) }
+            // Re-read after Delete my data, which clears the fuel rate and turns the suggestion off.
+            key(wiped) {
+                FuelRate(graph)
+                SuggestShift(graph)
+            }
             Dots()
             if (BuildConfig.LOGGER) {
                 Ghost({ open(Sub.LOGGER) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.settings_logger)) }
@@ -369,16 +372,18 @@ private fun Delete(graph: Graph, onWiped: () -> Unit) {
                 Link({
                     asking = false
                     scope.launch {
-                        withContext(Dispatchers.IO) {
-                            graph.store.wipe()
-                            graph.issuer.last.value = null
-                            graph.signer.reset()
-                            graph.prefs.wipe()
-                            Transitions.sync(graph.app)
-                            graph.app.cacheDir.resolve("share").deleteRecursively()
-                            graph.app.filesDir.resolve("logs").deleteRecursively()
-                            graph.app.filesDir.resolve("telemetry").deleteRecursively()
-                            graph.app.filesDir.resolve("eval").deleteRecursively()
+                        graph.records.withLock {
+                            withContext(Dispatchers.IO) {
+                                graph.store.wipe()
+                                graph.issuer.last.value = null
+                                graph.signer.reset()
+                                graph.prefs.wipe()
+                                Transitions.sync(graph.app)
+                                graph.app.cacheDir.resolve("share").deleteRecursively()
+                                graph.app.filesDir.resolve("logs").deleteRecursively()
+                                graph.app.filesDir.resolve("telemetry").deleteRecursively()
+                                graph.app.filesDir.resolve("eval").deleteRecursively()
+                            }
                         }
                         done = true
                         onWiped()

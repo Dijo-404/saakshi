@@ -24,6 +24,7 @@ import saakshi.rider.R
 import saakshi.rider.graph
 import saakshi.rider.role.Perm
 import saakshi.rider.role.Role
+import saakshi.rider.settings.Language
 import saakshi.rider.telemetry.Reading
 import saakshi.rider.telemetry.Telemetry
 import saakshi.shared.shift.Suggest
@@ -102,7 +103,9 @@ object Transitions {
     private fun notify(context: Context): Boolean {
         if (Build.VERSION.SDK_INT >= 33 && !granted(context, Manifest.permission.POST_NOTIFICATIONS)) return false
         val nm = context.getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel(CHANNEL, context.getString(R.string.suggest_channel), NotificationManager.IMPORTANCE_DEFAULT))
+        // Below API 33 the app language is applied per context, as in MainActivity.
+        val text = Language.wrap(context)
+        nm.createNotificationChannel(NotificationChannel(CHANNEL, text.getString(R.string.suggest_channel), NotificationManager.IMPORTANCE_DEFAULT))
         val open = context.packageManager.getLaunchIntentForPackage(context.packageName)
             ?.let { PendingIntent.getActivity(context, NOTIFICATION, it, PendingIntent.FLAG_IMMUTABLE) }
         // Without location the shift can't start in the background, so the tap opens the Shift tab instead.
@@ -110,12 +113,12 @@ object Transitions {
         val start = if (located) action(context, START) else open
         val notification = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(android.R.drawable.ic_menu_mylocation)
-            .setContentTitle(context.getString(R.string.suggest_title))
+            .setContentTitle(text.getString(R.string.suggest_title))
             .setContentIntent(open)
             .setAutoCancel(true)
             .setTimeoutAfter(Suggest.COOLDOWN_MS)
-            .addAction(0, context.getString(R.string.suggest_start), start)
-            .addAction(0, context.getString(R.string.suggest_not_now), action(context, DISMISS))
+            .addAction(0, text.getString(R.string.suggest_start), start)
+            .addAction(0, text.getString(R.string.suggest_not_now), action(context, DISMISS))
             .build()
         nm.notify(NOTIFICATION, notification)
         return true

@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withLock
 import saakshi.rider.BuildConfig
 import saakshi.rider.Graph
 import saakshi.rider.data.Added
@@ -17,7 +18,6 @@ import saakshi.rider.lender.ownCerts
 import saakshi.shared.backup.Backup
 import saakshi.shared.backup.Problem
 import saakshi.shared.backup.Refused
-import saakshi.shared.passport.Reason
 import saakshi.shared.passport.Verifier
 import java.io.ByteArrayOutputStream
 import java.io.IOException
@@ -29,7 +29,7 @@ sealed interface Outcome {
     data class Restored(val added: Added, val demo: Boolean) : Outcome
 
     /** [problem] null: the file could not be read or written. */
-    data class Failed(val problem: Problem?, val reason: Reason? = null) : Outcome
+    data class Failed(val problem: Problem?) : Outcome
 }
 
 /**
@@ -83,10 +83,10 @@ class Vault(private val graph: Graph) {
         _state.value = Outcome.Working
         scope.launch {
             _state.value = try {
-                block()
+                graph.records.withLock { block() }
             } catch (e: Exception) {
                 Log.w("Backup", "backup failed", e)
-                (e as? Refused)?.let { Outcome.Failed(it.problem, it.reason) } ?: Outcome.Failed(null)
+                (e as? Refused)?.let { Outcome.Failed(it.problem) } ?: Outcome.Failed(null)
             } finally {
                 passphrase.fill(' ')
             }

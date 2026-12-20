@@ -1,6 +1,7 @@
 package saakshi.rider
 
 import android.content.Context
+import kotlinx.coroutines.sync.Mutex
 import saakshi.rider.backup.Vault
 import saakshi.rider.data.Db
 import saakshi.rider.data.DbKey
@@ -26,4 +27,7 @@ class Graph(val app: Context) {
         @Synchronized get() = Telemetry.forceCpu.value.let { cpu -> loaded.getOrPut(cpu) { Classifiers.load(app, cpu) } }
     val replay: Replay by lazy { Replay(this) }
     val vault: Vault by lazy { Vault(this) }
+
+    /** Held by Delete my data and by backup save and restore, so a wipe never lands inside either. */
+    val records = Mutex()
 }
