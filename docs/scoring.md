@@ -72,6 +72,20 @@ Signing is refused when any of these hold. The gate returns every failing reason
 2. weeksCovered = 0 → reason `NO_HISTORY`
 3. Any `pending` payout whose notification time is more than 7 days before `asOf` → reason `PENDING_ENTRIES` (asks the rider to confirm or reject them)
 
+## Coach rules
+`Coach.tips(score, refusals, integrity, pending, asOf)` in `shared/coach/Coach.kt` (D51). Candidate tips in this order; the first 3 are shown. If none apply, the single tip is `READY` ("Your passport is ready to show a lender"). Arguments are integers; the app words them.
+1. `MOCK_WAIT(hours)`: gate reason `MOCK_LOCATION_RECENT`. hours = ceil((last non-demo MOCK_FIX at or before asOf + 24 h − asOf) / 1 h), clamped to 1..24
+2. `CONFIRM_PENDING(n)`: n = pending entries > 0 (any age, not only those older than 7 days)
+3. `WEEKS_TO_BAND(k)`: weeksCovered < 4 (band INSUFFICIENT; covers `NO_HISTORY`), k = weeksUntil(4)
+4. `NO_INCOME`: weeksCovered > 0 and Σ earningsPaise over covered weeks ≤ 0 (cv is pinned to 1000 there, so no variation tip)
+5. `KEEP_GPS(teleports, motionMismatchMin)`: either > 0, counting only non-demo events in [period.from 00:00 IST, asOf] (demo events never count against the rider, as in the gate)
+6. `KEEP_TRACKING(unwitnessedWeeks)`: unwitnessedWeeks > 0
+7. `STEADY_TO_A(pct, 25)` for band B, `STEADY_TO_B(pct, 50)` for band C, unless `NO_INCOME`: pct = ceil(cvPermille / 10), so it never reads as already under the threshold
+8. `WEEKS_TO_FULL(k)`: weeksCovered ≥ 4 and k = weeksUntil(13) > 0
+
+weeksUntil(target): the weeks the rider still has to work, the current week included if it has no active minutes yet, until the rolling 13-week window holds `target` weeks with activeMin > 0. Older weeks leave the window, so a gap keeps counting until it drops out: 12 covered weeks with the gap two weeks ago need 11 more, not 1.
+Tests: `shared/src/test/kotlin/saakshi/shared/coach/CoachTest.kt` (each rule, order, the 3-tip cap, gaps in the window, demo and out-of-period integrity events ignored).
+
 ## Required unit tests (`shared/src/test/kotlin/saakshi/shared/scoring/ScoringTest.kt`)
 - An empty input gives NO_HISTORY
 - One week of data gives INSUFFICIENT

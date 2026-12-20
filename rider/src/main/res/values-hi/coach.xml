@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="coach_title">लोन के लिए तैयारी</string>
+    <string name="coach_source">आपके रिकॉर्ड से तय नियमों के अनुसार इसी फ़ोन पर निकाला गया।</string>
+    <plurals name="coach_mock_wait">
+        <item quantity="one">हाल ही में नकली लोकेशन ऐप चालू था। उसे बंद रखें: पासपोर्ट %d घंटे बाद साइन हो सकेगा।</item>
+        <item quantity="other">हाल ही में नकली लोकेशन ऐप चालू था। उसे बंद रखें: पासपोर्ट %d घंटे बाद साइन हो सकेगा।</item>
+    </plurals>
+    <plurals name="coach_pending">
+        <item quantity="one">%d कमाई पुष्टि के लिए बाकी है। कमाई टैब में उसकी पुष्टि करें या अस्वीकार करें।</item>
+        <item quantity="other">%d कमाइयाँ पुष्टि के लिए बाकी हैं। कमाई टैब में उनकी पुष्टि करें या अस्वीकार करें।</item>
+    </plurals>
+    <plurals name="coach_weeks_band">
+        <item quantity="one">रिकॉर्ड की गई शिफ़्ट वाला %d और हफ़्ता, और आपको स्थिरता श्रेणी मिल जाएगी।</item>
+        <item quantity="other">रिकॉर्ड की गई शिफ़्ट वाले %d और हफ़्ते, और आपको स्थिरता श्रेणी मिल जाएगी।</item>
+    </plurals>
+    <string name="coach_no_income">रिकॉर्ड किए गए हफ़्तों में अभी तक कोई शुद्ध कमाई नहीं दिखी। कमाई टैब में देखें कि सूचना अनुमति चालू है, और अपनी कमाई की पुष्टि करें।</string>
+    <string name="coach_gps">लोकेशन छलाँगें या स्पीड से मेल न खाती हलचल मिली। राइड करते समय GPS चालू रखें और फ़ोन अपने पास रखें।</string>
+    <plurals name="coach_tracking">
+        <item quantity="one">%d हफ़्ते में कमाई आई पर कोई शिफ़्ट रिकॉर्ड नहीं हुई। काम करते समय शिफ़्ट ट्रैकिंग चालू रखें।</item>
+        <item quantity="other">%d हफ़्तों में कमाई आई पर कोई शिफ़्ट रिकॉर्ड नहीं हुई। काम करते समय शिफ़्ट ट्रैकिंग चालू रखें।</item>
+    </plurals>
+    <string name="coach_steady_a">आपकी हफ़्तेवार कमाई %1$d%% बदली। श्रेणी A के लिए इसे %2$d%% से कम रखें।</string>
+    <string name="coach_steady_b">आपकी हफ़्तेवार कमाई %1$d%% बदली। श्रेणी B के लिए इसे %2$d%% से कम रखें।</string>
+    <plurals name="coach_weeks_full">
+        <item quantity="one">%d और स्थिर हफ़्ता, और आपका पासपोर्ट पूरे 13 हफ़्ते कवर करेगा।</item>
+        <item quantity="other">%d और स्थिर हफ़्ते, और आपका पासपोर्ट पूरे 13 हफ़्ते कवर करेगा।</item>
+    </plurals>
+    <string name="coach_ready">आपका पासपोर्ट लोन देने वाले को दिखाने के लिए तैयार है।</string>
+</resources>

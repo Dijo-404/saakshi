@@ -8,6 +8,8 @@ import kotlinx.coroutines.withContext
 import saakshi.rider.BuildConfig
 import saakshi.rider.Graph
 import saakshi.rider.data.PassportRow
+import saakshi.shared.coach.Coach
+import saakshi.shared.coach.Tip
 import saakshi.shared.passport.AppInfo
 import saakshi.shared.passport.Codec
 import saakshi.shared.passport.Crypto
@@ -50,5 +52,13 @@ class Issuer(private val graph: Graph) {
         val row = PassportRow(payload.id, now, payload.demo, qr = Codec.qr(envelope), file = Codec.file(envelope))
         graph.store.addPassport(row)
         Issue.Issued(row, payload, SystemClock.elapsedRealtime() - started)
+    }
+
+    /** Loan-readiness tips from the same inputs, score and gate as [issue] (D51). */
+    suspend fun tips(): List<Tip> = withContext(Dispatchers.IO) {
+        val now = System.currentTimeMillis()
+        val inputs = graph.store.inputs()
+        val score = Scoring.score(inputs.segments, inputs.payouts, inputs.integrity, asOf = now, fuelPaisePerKm = graph.prefs.fuelPaisePerKm)
+        Coach.tips(score, Gate.check(score, inputs.integrity, inputs.pending, now), inputs.integrity, inputs.pending.size, now)
     }
 }
