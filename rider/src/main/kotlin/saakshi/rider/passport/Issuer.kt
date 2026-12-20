@@ -9,6 +9,8 @@ import saakshi.rider.Graph
 import saakshi.rider.data.PassportRow
 import saakshi.shared.coach.Coach
 import saakshi.shared.coach.Tip
+import saakshi.shared.integrity.Anomalies
+import saakshi.shared.integrity.Anomaly
 import saakshi.shared.passport.AppInfo
 import saakshi.shared.passport.Codec
 import saakshi.shared.passport.Crypto
@@ -28,7 +30,8 @@ sealed interface Issue {
     data class Issued(val row: PassportRow, val payload: Payload, val ms: Long, val weeks: List<Week> = emptyList()) : Issue
 }
 
-data class Coaching(val tips: List<Tip>, val demo: Boolean)
+/** [flags]: soft anomaly flags from the same inputs; shown, never signed, never a refusal. */
+data class Coaching(val tips: List<Tip>, val demo: Boolean, val flags: List<Anomaly> = emptyList())
 
 class Issuer(private val graph: Graph) {
     /** The last attempt, kept for the app's life so the passport stays on screen across tabs. */
@@ -68,6 +71,10 @@ class Issuer(private val graph: Graph) {
             inputs.segments, inputs.payouts, inputs.integrity, asOf = now,
             fuelPaisePerKm = graph.prefs.fuelPaisePerKm, self = Crypto.subject(graph.signer.publicKey),
         )
-        Coaching(Coach.tips(score, Gate.check(score, inputs.integrity, inputs.pending, now), inputs.integrity, inputs.pending.size, now), score.demo)
+        Coaching(
+            Coach.tips(score, Gate.check(score, inputs.integrity, inputs.pending, now), inputs.integrity, inputs.pending.size, now),
+            score.demo,
+            Anomalies.check(inputs.payouts, inputs.segments, score.weeks),
+        )
     }
 }
