@@ -144,11 +144,13 @@
 
 .mk-app .mk-heads { position: absolute; left: 8px; right: 8px; top: 36px; z-index: 5; display: grid; gap: 2px; text-align: left; justify-content: stretch; padding: 12px 14px; border-radius: 20px; border: 1px solid var(--mk-hair); background: #fff; color: var(--mk-ink); font-weight: 400; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); }
 .mk-toast { position: absolute; left: 16px; right: 16px; bottom: 96px; z-index: 5; padding: 12px 14px; border-radius: 12px; background: #222; color: #fff; font-size: 14px; line-height: 20px; }
+.mk-ticker { list-style: none; margin: 0; padding: 0; font: 13px/19px var(--mono); color: var(--mk-green); }
 .mk-dialog { border: 1px solid var(--mk-rule); border-radius: 18px; padding: 16px; background: var(--mk-field); display: grid; gap: 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15); }
 
 @media (prefers-reduced-motion: no-preference) {
   .mk-heads { animation: mk-drop 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
   .mk-toast { animation: mk-rise 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+  .mk-ticker li { animation: mk-rise 0.15s cubic-bezier(0.4, 0, 0.2, 1); }
 }
 @keyframes mk-drop { from { transform: translateY(-120%); opacity: 0; } }
 @keyframes mk-rise { from { transform: translateY(12px); opacity: 0; } }

@@ -273,6 +273,8 @@ export function Passport({ s, d, t }: P) {
   const [flip, setFlip] = useState(false)
   const worked = s.ride.length > 0 || s.history.length > 0
   const [refused, setRefused] = useState(false)
+  // Generation steps, each shown when it finishes (the app shows a spinner here).
+  const [tick, setTick] = useState<string[]>([])
   const real = noShift(s)
   // With the ride replayed right before it, the sample payout rarely trips the rule here, so mock mode shows it as a labelled example.
   const example = real.length === 0 && s.work !== 'online' ? s.payouts.filter((p) => !p.pending && p.source === 'sim').slice(0, 1) : []
@@ -285,11 +287,16 @@ export function Passport({ s, d, t }: P) {
     if (!worked) return setRefused(true)
     setRefused(false)
     setBusy(true)
+    setTick([])
     try {
       const started = performance.now()
-      const made = await (await core()).createDemoPassport({ validDays: s.validDays, band: s.band })
+      const c = await core()
+      setTick(['load the signer'])
+      const made = await c.createDemoPassport({ validDays: s.validDays, band: s.band })
       const ms = Math.round(performance.now() - started)
+      setTick((x) => [...x, 'sign with a fresh browser P-256 key'])
       const url = await QRCode.toDataURL(made.qr, { margin: 2, width: 480, errorCorrectionLevel: 'L' })
+      setTick((x) => [...x, 'draw the QR'])
       d({ type: 'passport', passport: { ...made, url, ms, validDays: s.validDays, band: s.band } })
       setFlip(false)
     } catch {
@@ -324,6 +331,13 @@ export function Passport({ s, d, t }: P) {
       </fieldset>
       <Toggle on={s.band} onChange={(on) => d({ type: 'band', on })} label={t.t('payload_band_toggle')} note={t.t('payload_band_toggle_note')} />
       <button className="mk-cta mk-big" onClick={generate} disabled={busy}>{t.t('passport_generate')}</button>
+      {tick.length > 0 && (
+        <ol className="mk-ticker" aria-hidden="true">
+          {tick.map((x) => (
+            <li key={x}>✓ {x}</li>
+          ))}
+        </ol>
+      )}
       {refused && !worked && (
         <Frame tone="error">
           <strong>{t.t('passport_refused')}</strong>
@@ -579,6 +593,7 @@ export function Check({ s, d, t }: P) {
     }
     setBusy(false)
     d({ type: 'checked', checked: c, say: say(t, c, lang) })
+    if ('ms' in c) dispatchEvent(new CustomEvent('saakshi:checked', { detail: c.ms }))
   }
 
   async function vector(name: string) {

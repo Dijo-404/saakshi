@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { core, type Summary, type Verdict } from '../core.ts'
 import Scan, { canScan } from './Scan.tsx'
 
@@ -34,6 +34,28 @@ const day = (ms: number) => new Date(ms + 330 * 60_000).toISOString().slice(0, 1
 // The core's EXPIRED sentence predates the Rider role becoming "Worker" in 0.4.0; reword it here, not in the core.
 const reword = (m: string) => m.replace('the rider', 'the worker')
 
+// Verifier.verify's order (lib/passport/verify.ts). The first failing check is read from the verdict's reason; later ones never ran.
+type Tick = [label: string, result: 'ok' | 'fail' | 'skip' | 'note', text: string]
+const CHECKS: [string, Verdict['reason'] | null][] = [
+  ['read the passport', 'UNREADABLE'],
+  ['check its fields', 'UNSUPPORTED'],
+  ['check the signature', 'TAMPERED'],
+  ['match the key to its subject', 'SUBJECT'],
+  ['check the issue date', 'FUTURE'],
+  ['check the key attestation', null],
+  ['check the expiry', null],
+]
+
+function ticks(v: Verdict): Tick[] {
+  const failAt = v.status === 'INVALID' ? CHECKS.findIndex(([, r]) => r === v.reason) : -1
+  return CHECKS.map(([label], i): Tick => {
+    if (failAt >= 0) return i < failAt ? [label, 'ok', 'ok'] : i === failAt ? [label, 'fail', 'failed'] : [label, 'skip', 'not run']
+    if (i === 5) return v.reason === '' ? [label, 'ok', 'ok'] : [label, 'note', 'not checked in a browser']
+    if (i === 6) return v.status === 'EXPIRED' ? [label, 'fail', 'expired'] : v.payload?.expiresAt === undefined ? [label, 'note', 'none (v1)'] : [label, 'ok', 'ok']
+    return [label, 'ok', 'ok']
+  })
+}
+
 function rows(s?: Summary): [string, string][] {
   if (!s) return []
   const out: [string, string][] = []
@@ -66,14 +88,29 @@ export default function Verify() {
   const [busy, setBusy] = useState(false)
   const [res, setRes] = useState<Verdict | null>(null)
   const [err, setErr] = useState('')
+  const [steps, setSteps] = useState<Tick[]>([])
+  const [ms, setMs] = useState(0)
+  const [copied, setCopied] = useState('')
   const box = useRef<HTMLDivElement>(null)
 
   async function check(input: string) {
     setBusy(true)
     setErr('')
     setRes(null)
+    setCopied('')
+    setSteps([])
     try {
-      setRes(await (await core()).verifyInput(input.trim()))
+      // Each line appears once its real step is done: loading the verifier, then the checks.
+      const t0 = performance.now()
+      const c = await core()
+      const t1 = performance.now()
+      setSteps([['load the verifier', 'ok', `ok, ${Math.round(t1 - t0)} ms`]])
+      const v = await c.verifyInput(input.trim())
+      const took = Math.round(performance.now() - t1)
+      setSteps((s) => [...s, ...ticks(v)])
+      setMs(took)
+      setRes(v)
+      dispatchEvent(new CustomEvent('saakshi:checked', { detail: took }))
     } catch (e) {
       setErr(e instanceof Error ? e.message : String(e))
     } finally {
@@ -116,6 +153,26 @@ export default function Verify() {
 
   const view = res && VIEW[res.status]
   const details = res ? rows(res.summary) : []
+
+  async function copy() {
+    if (!res || !view) return
+    const text = [
+      `Saakshi passport: ${view.title}`,
+      res.message && (res.status === 'EXPIRED' ? reword(res.message) : res.message),
+      res.demo && 'DEMO DATA: made from demo data.',
+      ...details.map(([k, v]) => `${k}: ${v}`),
+      res.subject && `Key ${res.subject}`,
+      'Checked in a web browser, which does not check the key attestation.',
+    ]
+      .filter(Boolean)
+      .join('\n')
+    try {
+      await navigator.clipboard.writeText(text)
+      setCopied('Copied')
+    } catch {
+      setCopied('Could not copy')
+    }
+  }
 
   return (
     <div className="verify">
@@ -172,6 +229,20 @@ export default function Verify() {
             {'DEMO DATA '.repeat(400)}
           </div>
         )}
+        {steps.length > 0 && (
+          <ol className="tick" aria-hidden="true">
+            {steps.map(([label, r, text], i) => (
+              <li key={label} style={{ '--i': i } as CSSProperties}>
+                <span>{label}</span>
+                <span className="lead" />
+                <span className={`t-${r}`}>
+                  {r === 'ok' ? '✓ ' : r === 'fail' ? '✗ ' : ''}
+                  {text}
+                </span>
+              </li>
+            ))}
+          </ol>
+        )}
         {busy && <p>Checking…</p>}
         {err && <p role="alert">{err}</p>}
         {!busy && !err && !res && <p className="muted">The verdict shows here. Nothing you paste leaves this page.</p>}
@@ -187,6 +258,7 @@ export default function Verify() {
               </p>
             )}
             {res.subject && <p className="muted">Key {res.subject}</p>}
+            <p className="muted">Checked in {ms} ms in this browser.</p>
             {details.length > 0 && (
               <dl>
                 {details.map(([k, v]) => (
@@ -197,6 +269,16 @@ export default function Verify() {
                 ))}
               </dl>
             )}
+            <div className="row">
+              <button onClick={copy}>
+                {copied === 'Copied' && (
+                  <span className="tickmark" aria-hidden="true">
+                    ✓
+                  </span>
+                )}
+                {copied || 'Copy the verdict'}
+              </button>
+            </div>
           </>
         )}
       </div>
