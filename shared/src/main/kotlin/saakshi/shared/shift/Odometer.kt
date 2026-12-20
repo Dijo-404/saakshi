@@ -46,6 +46,7 @@ class Odometer {
         const val MAX_ACCURACY_M = 50f
         const val MAX_GAP_MS = 60_000L
         const val MAX_KMH = 150.0
+
         // GPS speed noise while standing still stays below this.
         const val MIN_SPEED_MPS = 0.5f
     }

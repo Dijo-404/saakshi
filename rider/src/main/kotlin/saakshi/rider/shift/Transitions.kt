@@ -60,10 +60,12 @@ object Transitions {
         val client = ActivityRecognition.getClient(context)
         try {
             val task = if (want && permitted(context)) {
-                val request = ActivityTransitionRequest(TYPES.keys.map {
-                    ActivityTransition.Builder().setActivityType(it)
-                        .setActivityTransition(ActivityTransition.ACTIVITY_TRANSITION_ENTER).build()
-                })
+                val request = ActivityTransitionRequest(
+                    TYPES.keys.map {
+                        ActivityTransition.Builder().setActivityType(it)
+                            .setActivityTransition(ActivityTransition.ACTIVITY_TRANSITION_ENTER).build()
+                    },
+                )
                 client.requestActivityTransitionUpdates(request, updates(context))
             } else {
                 client.removeActivityTransitionUpdates(updates(context))

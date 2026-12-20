@@ -1,18 +1,18 @@
 package saakshi.rider.lender
 
-import saakshi.rider.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import saakshi.rider.R
 import saakshi.shared.passport.AppInfo
+import saakshi.shared.passport.Disclosure
 import saakshi.shared.passport.Payload
 import saakshi.shared.passport.Period
 import saakshi.shared.passport.Reason
 import saakshi.shared.passport.Status
 import saakshi.shared.passport.Verdict
 import saakshi.shared.scoring.Band
-import saakshi.shared.passport.Disclosure
 import saakshi.shared.scoring.Bounds
 import saakshi.shared.scoring.Expenses
 import saakshi.shared.scoring.IntegrityCounts

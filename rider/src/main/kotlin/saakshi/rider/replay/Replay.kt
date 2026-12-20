@@ -1,7 +1,5 @@
 package saakshi.rider.replay
 
-import saakshi.rider.telemetry.Stats
-import saakshi.rider.BuildConfig
 import android.os.SystemClock
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -15,10 +13,12 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import saakshi.rider.BuildConfig
 import saakshi.rider.Graph
 import saakshi.rider.data.PayoutRow
 import saakshi.rider.data.SegmentRow
 import saakshi.rider.shift.Pipeline
+import saakshi.rider.telemetry.Stats
 import saakshi.shared.replay.History
 import saakshi.shared.replay.LogCsv
 

@@ -60,7 +60,6 @@ class Monitor(val demo: Boolean = false) {
         return m > a.accuracyM + b.accuracyM + 100 && m * 3600 > 150.0 * dt
     }
 
-
     private fun event(time: Long, type: IntegrityType, minutes: Int = 0) =
         IntegrityEvent(id = 0, time = time, type = type, minutes = minutes, demo = demo)
 

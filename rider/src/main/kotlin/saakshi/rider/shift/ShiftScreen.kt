@@ -48,8 +48,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import java.time.Instant
-import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.emitAll
@@ -68,6 +66,8 @@ import saakshi.rider.ui.openSettings
 import saakshi.shared.model.SegmentKind
 import saakshi.shared.shift.Motion
 import saakshi.shared.time.Ist
+import java.time.Instant
+import java.time.format.DateTimeFormatter
 
 private const val DAY_MS = 86_400_000L
 private val CLOCK = DateTimeFormatter.ofPattern("HH:mm").withZone(Ist.ZONE)

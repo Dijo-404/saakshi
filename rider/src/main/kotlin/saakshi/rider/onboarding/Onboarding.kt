@@ -41,7 +41,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role as SemanticsRole
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
@@ -58,6 +57,7 @@ import saakshi.rider.ui.Link
 import saakshi.rider.ui.Wire
 import saakshi.rider.ui.openSettings
 import saakshi.rider.ui.tokens
+import androidx.compose.ui.semantics.Role as SemanticsRole
 
 private val LANGUAGES = listOf(
     "en" to R.string.settings_lang_en,

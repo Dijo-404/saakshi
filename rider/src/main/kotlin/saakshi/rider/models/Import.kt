@@ -16,7 +16,8 @@ enum class Target(val kind: String, @param:StringRes val label: Int) {
     LLM("llm", R.string.models_llm),
     STT_EN("stt/en", R.string.models_stt_en),
     STT_TA("stt/ta", R.string.models_stt_ta),
-    STT_HI("stt/hi", R.string.models_stt_hi);
+    STT_HI("stt/hi", R.string.models_stt_hi),
+    ;
 
     fun wants(name: String): Boolean = '/' !in name && !name.startsWith(".") && when (this) {
         LLM -> name.endsWith(".litertlm")
@@ -59,17 +60,19 @@ object Import {
             val buf = ByteArray(1 shl 20)
             files.forEach { e ->
                 val input = context.contentResolver.openInputStream(e.uri) ?: throw IOException("cannot open ${e.name}")
-                input.use { File(tmp, e.name).outputStream().use { out ->
-                    while (true) {
-                        ensureActive()
-                        val n = input.read(buf)
-                        if (n < 0) break
-                        out.write(buf, 0, n)
-                        done += n
-                        if (tmp.usableSpace < MARGIN) throw IOException("disk full")
-                        progress(done)
+                input.use {
+                    File(tmp, e.name).outputStream().use { out ->
+                        while (true) {
+                            ensureActive()
+                            val n = input.read(buf)
+                            if (n < 0) break
+                            out.write(buf, 0, n)
+                            done += n
+                            if (tmp.usableSpace < MARGIN) throw IOException("disk full")
+                            progress(done)
+                        }
                     }
-                } }
+                }
             }
             if (target != Target.LLM) dest.listFiles()?.forEach { it.delete() }
             files.forEach {

@@ -44,7 +44,9 @@ class AffordTest {
 
     @Test fun roundsDownToRupees() = assertEquals(0, Afford.principal(100, 1, 1200))
 
-    @Test(expected = IllegalArgumentException::class) fun badTenure() { g(months = 0) }
+    @Test(expected = IllegalArgumentException::class)
+    fun badTenure() { g(months = 0) }
 
-    @Test(expected = IllegalArgumentException::class) fun badRate() { g(bps = -1) }
+    @Test(expected = IllegalArgumentException::class)
+    fun badRate() { g(bps = -1) }
 }

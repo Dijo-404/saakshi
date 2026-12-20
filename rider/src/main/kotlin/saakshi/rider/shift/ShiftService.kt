@@ -1,7 +1,5 @@
 package saakshi.rider.shift
 
-import saakshi.rider.telemetry.Stats
-import saakshi.rider.BuildConfig
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -37,8 +35,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import saakshi.rider.BuildConfig
 import saakshi.rider.R
 import saakshi.rider.graph
+import saakshi.rider.telemetry.Stats
 import saakshi.shared.shift.Fix
 import saakshi.shared.shift.Motion
 import saakshi.shared.shift.Sample
@@ -56,7 +56,8 @@ class ShiftService : LifecycleService(), SensorEventListener {
 
     private val gps = object : LocationListener {
         override fun onLocationChanged(location: Location) {
-            val mock = if (Build.VERSION.SDK_INT >= 31) location.isMock else @Suppress("DEPRECATION") location.isFromMockProvider
+            @Suppress("DEPRECATION")
+            val mock = if (Build.VERSION.SDK_INT >= 31) location.isMock else location.isFromMockProvider
             fixes += Fix(location.time, location.speed, location.accuracy, mock, location.latitude, location.longitude)
         }
 

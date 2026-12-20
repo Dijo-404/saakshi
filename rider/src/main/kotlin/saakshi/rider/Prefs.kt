@@ -3,9 +3,9 @@ package saakshi.rider
 import android.content.Context
 import android.util.Base64
 import androidx.core.content.edit
-import java.security.SecureRandom
 import saakshi.rider.role.Role
 import saakshi.shared.model.SIM_PACKAGE
+import java.security.SecureRandom
 
 class Prefs(context: Context) {
     private val sp = context.getSharedPreferences("saakshi", Context.MODE_PRIVATE)

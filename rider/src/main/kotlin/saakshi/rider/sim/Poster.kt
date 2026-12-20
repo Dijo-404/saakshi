@@ -1,6 +1,5 @@
 package saakshi.rider.sim
 
-import saakshi.rider.R
 import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -13,6 +12,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import saakshi.rider.R
 
 // Marks a notification as posted by the in-app Payout Sim; the listener counts only these from its own package.
 const val SIM_EXTRA = "saakshi.sim"

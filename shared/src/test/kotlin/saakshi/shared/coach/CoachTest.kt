@@ -1,8 +1,7 @@
 package saakshi.shared.coach
 
-import java.time.LocalDate
-import org.junit.Test
 import org.junit.Assert.assertEquals
+import org.junit.Test
 import saakshi.shared.model.IntegrityEvent
 import saakshi.shared.model.IntegrityType
 import saakshi.shared.scoring.Band
@@ -12,6 +11,7 @@ import saakshi.shared.scoring.Score
 import saakshi.shared.scoring.Summary
 import saakshi.shared.scoring.Week
 import saakshi.shared.time.Ist
+import java.time.LocalDate
 
 class CoachTest {
     private val asOf = 1_800_000_000_000L

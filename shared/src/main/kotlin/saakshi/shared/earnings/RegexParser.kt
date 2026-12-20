@@ -1,13 +1,13 @@
 package saakshi.shared.earnings
 
-import java.text.Normalizer
-import java.util.Locale
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import saakshi.shared.model.PayoutKind
+import java.text.Normalizer
+import java.util.Locale
 
 data class Parsed(val kind: PayoutKind?, val amountPaise: Long, val confident: Boolean)
 
@@ -21,7 +21,7 @@ object RegexParser {
     private val UNSURE = Parsed(null, 0, false)
     private val PRECEDENCE = listOf(PayoutKind.DEDUCTION, PayoutKind.TIP, PayoutKind.INCENTIVE, PayoutKind.PAYOUT)
 
-    private val amountRegex = Regex("(?:₹|${START}(?:rs|inr|rupees?)$END\\.?)\\s*($NUMBER)|($NUMBER)\\s*(?:rupees?$END|/-)")
+    private val amountRegex = Regex("(?:₹|$START(?:rs|inr|rupees?)$END\\.?)\\s*($NUMBER)|($NUMBER)\\s*(?:rupees?$END|/-)")
     private val numberRegex = Regex(NUMBER)
     private val commaInNumber = Regex("(?<=\\d),(?=\\d)")
 

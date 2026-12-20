@@ -8,9 +8,8 @@ import android.content.Context
 import android.content.Intent
 import android.location.LocationManager
 import android.os.Build
-import android.util.Log
-import android.service.quicksettings.Tile as QsTile
 import android.service.quicksettings.TileService
+import android.util.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
@@ -23,6 +22,7 @@ import saakshi.rider.role.Role
 import saakshi.rider.settings.Language
 import saakshi.rider.ui.Tab
 import saakshi.shared.shift.Toggle
+import android.service.quicksettings.Tile as QsTile
 
 // Quick Settings shift tile (D52). Taps go through Trampoline, so the location service starts from a visible activity.
 class Tile : TileService() {

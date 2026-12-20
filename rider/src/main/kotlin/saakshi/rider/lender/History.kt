@@ -19,8 +19,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import saakshi.rider.R
-import saakshi.rider.earnings.rupees
 import saakshi.rider.data.CheckRow
+import saakshi.rider.earnings.rupees
 import saakshi.rider.ui.Mark
 import saakshi.rider.ui.tokens
 import saakshi.shared.passport.Reason

@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.util.Log
 import androidx.core.content.edit
-import java.security.MessageDigest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
@@ -17,6 +16,7 @@ import saakshi.shared.passport.Reason
 import saakshi.shared.passport.Status
 import saakshi.shared.passport.Verdict
 import saakshi.shared.passport.Verifier
+import java.security.MessageDigest
 
 data class Outcome(val verdict: Verdict, val ms: Long, val at: Long, val file: Boolean = false)
 

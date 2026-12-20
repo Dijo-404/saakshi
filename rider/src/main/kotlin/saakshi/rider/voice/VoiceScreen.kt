@@ -50,9 +50,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
-import java.util.Locale
-import java.util.concurrent.atomic.AtomicBoolean
-import kotlin.concurrent.thread
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -64,6 +61,9 @@ import saakshi.rider.ui.Cta
 import saakshi.shared.scoring.Refusal
 import saakshi.shared.voice.Intent
 import saakshi.shared.voice.Intents
+import java.util.Locale
+import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.concurrent.thread
 
 private val LANGS = listOf("en" to R.string.settings_lang_en, "ta" to R.string.settings_lang_ta, "hi" to R.string.settings_lang_hi)
 

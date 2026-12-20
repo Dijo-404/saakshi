@@ -29,6 +29,7 @@ class MainActivity : ComponentActivity() {
     private var role by mutableStateOf<Role?>(null)
     private var ready by mutableStateOf(false)
     private var locked by mutableStateOf(false)
+
     // Kept here, not in Root, so unlocking returns to the tab the user left.
     private var tab by mutableStateOf<Tab?>(null)
     private var stoppedAt = 0L

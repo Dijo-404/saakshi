@@ -1,7 +1,5 @@
 package saakshi.rider.lender
 
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 import saakshi.rider.R
 import saakshi.rider.earnings.rupees
 import saakshi.shared.passport.Payload
@@ -10,6 +8,8 @@ import saakshi.shared.passport.Status
 import saakshi.shared.passport.Verdict
 import saakshi.shared.passport.band
 import saakshi.shared.scoring.Band
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 
 enum class Kind { TITLE, STATUS, NOTE, WARN, HEADING, ROW, RULE, FOOTER }
 

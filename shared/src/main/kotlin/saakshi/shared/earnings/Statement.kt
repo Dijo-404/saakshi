@@ -1,10 +1,10 @@
 package saakshi.shared.earnings
 
+import saakshi.shared.model.PayoutKind
+import saakshi.shared.time.Ist
 import java.time.LocalDate
 import java.time.LocalTime
 import java.util.Locale
-import saakshi.shared.model.PayoutKind
-import saakshi.shared.time.Ist
 
 data class StatementEntry(val time: Long, val amountPaise: Long, val kind: PayoutKind, val description: String)
 
