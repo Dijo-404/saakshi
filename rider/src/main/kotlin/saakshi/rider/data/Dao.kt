@@ -76,6 +76,15 @@ interface EventDao {
     @Query("SELECT * FROM consents ORDER BY time")
     suspend fun allConsents(): List<ConsentRow>
 
+    @Query("SELECT * FROM bank ORDER BY time")
+    fun bank(): Flow<List<BankRow>>
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertBank(row: BankRow): Long
+
+    @Query("DELETE FROM bank")
+    suspend fun clearBank()
+
     @Query("DELETE FROM segments")
     suspend fun clearSegments()
 
@@ -98,6 +107,7 @@ interface EventDao {
         clearIntegrity()
         clearPassports()
         clearConsents()
+        clearBank()
     }
 
     @Query("SELECT * FROM checks ORDER BY id DESC")

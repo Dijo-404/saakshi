@@ -40,6 +40,11 @@ class Store(private val db: Db) {
 
     suspend fun setStatus(id: Long, status: String) = dao.setStatus(id, status)
 
+    fun bank(): Flow<List<BankRow>> = dao.bank()
+
+    // False when the same credit (same ref hash) was already recorded.
+    suspend fun addBank(row: BankRow): Boolean = dao.insertBank(row) != -1L
+
     fun integrity(from: Long): Flow<List<IntegrityRow>> = dao.integrity(from)
 
     suspend fun addIntegrity(rows: List<IntegrityRow>) {
