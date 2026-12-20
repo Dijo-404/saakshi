@@ -37,12 +37,15 @@ class Odometer {
         // Inside the fix's own error it is jitter; keeping the anchor lets slow movement still add up.
         if (m < fix.accuracyM) return 0
         anchor = fix
+        // The monitor only judges jumps within 5 min; a step faster than a bike can go is never distance.
+        if (m * 3600 > MAX_KMH * (fix.t - prev.t)) return 0
         return m.roundToLong()
     }
 
     companion object {
         const val MAX_ACCURACY_M = 50f
         const val MAX_GAP_MS = 60_000L
+        const val MAX_KMH = 150.0
         // GPS speed noise while standing still stays below this.
         const val MIN_SPEED_MPS = 0.5f
     }

@@ -68,14 +68,18 @@ class Verifier(
         val chained = envelope.chain.isNotEmpty()
         if (chained) attest(envelope.chain, k, now)?.let { return base.copy(reason = it) }
         val attested = chained && certDigests.isNotEmpty()
-        // Checked last, so a forged or broken passport is INVALID rather than merely expired.
+        val unproven = when {
+            attested -> null
+            chained -> Reason.CERT_NOT_PINNED
+            known(payload.subject) -> null
+            else -> Reason.NOT_ATTESTED
+        }
+        // Checked last, so a forged or broken passport is INVALID rather than merely expired; the reason keeps the key state.
         val expired = payload.expiresAt.let { it != null && now > it }
         return when {
-            expired -> base.copy(status = Status.EXPIRED, attestedNow = attested)
-            attested -> base.copy(status = Status.VALID, attestedNow = true)
-            chained -> base.copy(status = Status.UNVERIFIED, reason = Reason.CERT_NOT_PINNED)
-            known(payload.subject) -> base.copy(status = Status.VALID)
-            else -> base.copy(status = Status.UNVERIFIED, reason = Reason.NOT_ATTESTED)
+            expired -> base.copy(status = Status.EXPIRED, reason = unproven, attestedNow = attested)
+            unproven == null -> base.copy(status = Status.VALID, attestedNow = attested)
+            else -> base.copy(status = Status.UNVERIFIED, reason = unproven)
         }
     }
 

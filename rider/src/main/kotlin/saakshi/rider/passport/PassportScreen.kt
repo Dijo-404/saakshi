@@ -212,10 +212,13 @@ private fun Issued(graph: Graph, issued: Issue.Issued) {
                     Fact(R.string.passport_weeks, p.summary.weeksCovered.toString())
                     Fact(R.string.passport_weekly_income, income(p))
                     Fact(R.string.passport_weekly_hours, active(p.summary.weeklyActiveMinMedian))
-                    Fact(
-                        R.string.passport_per_hour,
-                        p.summary.earningsPerActiveHourPaise?.takeIf { rated(p.summary) }?.let(::rupees) ?: stringResource(R.string.passport_per_hour_none),
-                    )
+                    // A band passport leaves the per-hour figure out on purpose; "not enough work" would be wrong.
+                    if (!p.band) {
+                        Fact(
+                            R.string.passport_per_hour,
+                            p.summary.earningsPerActiveHourPaise?.takeIf { rated(p.summary) }?.let(::rupees) ?: stringResource(R.string.passport_per_hour_none),
+                        )
+                    }
                     p.expenses?.let { Fact(R.string.payload_net, money(it.weeklyNetMedianPaise, it.weeklyNetBandPaise)) }
                     Fact(R.string.passport_days, p.summary.daysWorkedTotal.toString())
                     Fact(R.string.passport_band, p.summary.stabilityBand.name)

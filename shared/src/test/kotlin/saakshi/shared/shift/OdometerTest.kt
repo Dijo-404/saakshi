@@ -31,6 +31,17 @@ class OdometerTest {
     }
 
     @Test
+    fun impossibleSpeedIsNotDistanceEvenAfterLongGaps() {
+        val o = Odometer()
+        o.step(fix(0, 13.0), false)
+        // 111 km in 10 min, past the monitor's 5-minute teleport window.
+        assertEquals(0L, o.step(fix(600, 14.0), false))
+        assertEquals(111L, o.step(fix(610, 14.001), false))
+        // 11 km in 10 min (67 km/h) is a plausible gap in GPS and counts as a straight line.
+        assertEquals(11_119L, o.step(fix(1210, 14.101), false))
+    }
+
+    @Test
     fun jitterInsideAccuracyWaitsForRealMovement() {
         val o = Odometer()
         o.step(fix(0, 13.0000), false)

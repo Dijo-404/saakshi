@@ -135,6 +135,16 @@ class ReportTest {
         val row = historyRow(Outcome(Verdict(Status.EXPIRED, payload = v2), 1, at))
         assertEquals("EXPIRED", row.status)
         assertEquals(540000L, row.weeklyPaise)
+        assertFalse(r.lines.any { it.kind == Kind.WARN })
+    }
+
+    @Test
+    fun expiredFromAnUnprovenKeySaysSo() {
+        val qr = build(Verdict(Status.EXPIRED, Reason.NOT_ATTESTED, payload = v2))
+        assertEquals(Line(Kind.NOTE, "${R.string.payload_expired_detail}|${istDate(at + 30 * 86_400_000L)}"), qr.lines[2])
+        assertTrue(qr.lines.contains(Line(Kind.WARN, "${R.string.lender_reason_not_attested}")))
+        val file = report(Outcome(Verdict(Status.EXPIRED, Reason.CERT_NOT_PINNED, payload = v2), 12, at, file = true), "0.2.0", str)
+        assertTrue(file.lines.contains(Line(Kind.WARN, "${R.string.lender_reason_cert_not_pinned}")))
     }
 
     @Test

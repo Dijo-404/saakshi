@@ -149,6 +149,10 @@ class VerifierTest {
             JsonObject(full - "disclosure"),
             JsonObject(full + ("disclosure" to JsonPrimitive("SOME"))),
             JsonObject(full + ("expiresAt" to JsonPrimitive(Fixtures.ISSUED_AT))),
+            JsonObject(full + ("expiresAt" to JsonPrimitive(Fixtures.ISSUED_AT + 31 * DAY))),
+            JsonObject(full + ("expiresAt" to JsonPrimitive(Fixtures.ISSUED_AT + 365 * DAY))),
+            expenses(full) { JsonObject(it + ("fuelPaisePerKm" to JsonPrimitive(0))) },
+            expenses(full) { JsonObject(it + ("fuelPaisePerKm" to JsonPrimitive(10_001))) },
             summary(full) { JsonObject(it - "weeklyIncomeMedianPaise") },
             summary(full) { JsonObject(it + ("weeklyIncomeBandPaise" to Passport.JSON.encodeToJsonElement(Bounds.serializer(), Bands.of(0)))) },
             JsonObject(band + ("disclosure" to JsonPrimitive("FULL"))),
@@ -201,6 +205,9 @@ class VerifierTest {
         assertEquals(Status.EXPIRED, verdict.status)
         assertEquals(Fixtures.ISSUED_AT + 7 * DAY, verdict.payload!!.expiresAt)
         assertFalse(verdict.attestedNow)
+        // The key state survives, so the lender still learns the figures come from an unproven key.
+        assertEquals(Reason.NOT_ATTESTED, verdict.reason)
+        assertEquals(null, check("expired-v2.qr.txt", verifier(known = true), at = Fixtures.ISSUED_AT + 8 * DAY).reason)
     }
 
     @Test
@@ -211,11 +218,13 @@ class VerifierTest {
         val unpinned = check("attested-v2.saakshi", verifier(digests = emptyList()), at = Fixtures.ISSUED_AT + 31 * DAY)
         assertEquals(Status.EXPIRED, unpinned.status)
         assertFalse(unpinned.attestedNow)
+        assertEquals(Reason.CERT_NOT_PINNED, unpinned.reason)
+        assertEquals(null, verdict.reason)
     }
 
     @Test
     fun invalidBeatsExpired() {
-        val late = Fixtures.ISSUED_AT + 400 * DAY
+        val late = Fixtures.ISSUED_AT + 100 * DAY
         assertEquals(Reason.TAMPERED, check("tampered-v2.qr.txt", at = late).reason)
         assertEquals(Status.INVALID, check("tampered-v2.qr.txt", at = late).status)
         assertEquals(Status.INVALID, check("tampered-v2.qr.txt").status)

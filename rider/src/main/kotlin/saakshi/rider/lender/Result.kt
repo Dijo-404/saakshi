@@ -87,6 +87,7 @@ fun Result(outcome: Outcome?, onDone: () -> Unit) {
             }
             if (verdict.stale) Text(stringResource(R.string.lender_stale), color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
             if (verdict.status == Status.UNVERIFIED && !outcome.file) Text(stringResource(R.string.lender_unverified_key), fontWeight = FontWeight.Bold)
+            expiredKey(verdict, outcome.file)?.let { Text(stringResource(it), fontWeight = FontWeight.Bold) }
             if (verdict.status != Status.INVALID) verdict.payload?.let { Summary(it) }
             Text(stringResource(R.string.lender_verified_in, outcome.ms), style = MaterialTheme.typography.bodySmall)
             SavePdf(outcome)
