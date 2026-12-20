@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.os.SystemClock
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -11,6 +12,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import saakshi.rider.earnings.saveBankSms
 import saakshi.rider.lender.readShared
 import saakshi.rider.onboarding.Onboarding
 import saakshi.rider.role.Lock
@@ -22,6 +26,7 @@ import saakshi.rider.shift.Transitions
 import saakshi.rider.ui.Root
 import saakshi.rider.ui.SaakshiTheme
 import saakshi.rider.ui.Tab
+import saakshi.shared.earnings.BankSms
 
 class MainActivity : ComponentActivity() {
     private var incoming by mutableStateOf<Intent?>(null)
@@ -59,7 +64,17 @@ class MainActivity : ComponentActivity() {
             SaakshiTheme {
                 LaunchedEffect(incoming) {
                     val i = incoming ?: return@LaunchedEffect
-                    readShared(applicationContext, i)?.let { shared = it }
+                    readShared(applicationContext, i)?.let { text ->
+                        // A bank credit SMS shared to a rider is recorded (parsed fields only); anything else, such as
+                        // a passport QR text (SAAKSHI1.) or file, goes on to the lender flow as before.
+                        if (role?.can(Perm.RIDE) == true && BankSms.parse(text, System.currentTimeMillis()) != null) {
+                            val result = withContext(Dispatchers.IO) { saveBankSms(graph, text) }
+                            Toast.makeText(applicationContext, result, Toast.LENGTH_SHORT).show()
+                            tab = Tab.EARNINGS
+                        } else {
+                            shared = text
+                        }
+                    }
                     // Cleared after the read: changing the key earlier cancels this effect mid-read.
                     incoming = null
                 }
