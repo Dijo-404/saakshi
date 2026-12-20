@@ -97,7 +97,7 @@ fun EarningsScreen(graph: Graph) {
     val rows by remember { flow { emitAll(graph.store.payouts()) }.flowOn(Dispatchers.IO) }.collectAsStateWithLifecycle(emptyList())
     val bank by remember { flow { emitAll(graph.store.bank()) }.flowOn(Dispatchers.IO) }.collectAsStateWithLifecycle(emptyList())
     val matched = remember(rows, bank) { bankMatched(rows, bank) }
-    val confirmed = rows.count { it.status == PayoutRow.CONFIRMED }
+    val confirmed = matchable(rows).size
     val pending = rows.filter { it.status == PayoutRow.PENDING }
     val ledger = remember(rows) { weeks(rows.filter { it.status == PayoutRow.CONFIRMED }) }
     val chart = remember(rows) { bars(rows.filter { it.status == PayoutRow.CONFIRMED }, Ist.date(System.currentTimeMillis())) }

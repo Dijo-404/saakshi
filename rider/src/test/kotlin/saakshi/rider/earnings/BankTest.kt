@@ -20,4 +20,18 @@ class BankTest {
         assertEquals(emptySet<Long>(), bankMatched(listOf(n01), bank))
         assertEquals(setOf(1L), bankMatched(listOf(n01.copy(status = PayoutRow.CONFIRMED)), bank))
     }
+
+    @Test
+    fun demoCreditNeverBacksRealPayoutAndDeductionsAreNotCounted() {
+        val c = BankSms.parse(sampleBankSms(now), now)!!
+        val demoCredit = BankRow(id = 7, time = c.time, amountPaise = c.amountPaise, account = c.account, refHash = c.refHash, demo = true)
+        val real = PayoutRow(
+            id = 2, time = now, amountPaise = 124_050, kind = "PAYOUT", sourcePkg = "com.quickbite.partner",
+            status = PayoutRow.CONFIRMED, dedupe = "r1",
+        )
+        assertEquals(emptySet<Long>(), bankMatched(listOf(real), listOf(demoCredit)))
+        assertEquals(setOf(2L), bankMatched(listOf(real), listOf(demoCredit.copy(demo = false))))
+        val fee = real.copy(id = 3, kind = "DEDUCTION", dedupe = "r2")
+        assertEquals(listOf(real), matchable(listOf(real, fee)))
+    }
 }

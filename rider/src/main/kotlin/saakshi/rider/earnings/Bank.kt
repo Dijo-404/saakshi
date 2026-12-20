@@ -32,12 +32,18 @@ suspend fun saveBankSms(graph: Graph, text: String, demo: Boolean = false): Int 
     return if (graph.store.addBank(row)) R.string.bank_saved else R.string.bank_duplicate
 }
 
-/** Ids of confirmed payouts backed by a bank credit. */
-fun bankMatched(rows: List<PayoutRow>, bank: List<BankRow>): Set<Long> = BankMatch.match(
-    rows.filter { it.status == PayoutRow.CONFIRMED }
-        .map { Payout(it.id, it.time, it.amountPaise, PayoutKind.valueOf(it.kind), it.sourcePkg, it.demo) },
-    bank.map { BankCredit(it.time, it.amountPaise, it.account, it.refHash, true, it.id) },
-).keys
+/** Confirmed payouts a bank credit can back (deductions never can). */
+fun matchable(rows: List<PayoutRow>): List<PayoutRow> =
+    rows.filter { it.status == PayoutRow.CONFIRMED && it.kind != PayoutKind.DEDUCTION.name }
+
+/** Ids of confirmed payouts backed by a bank credit. A demo credit only backs a demo payout, and a real one a real payout. */
+fun bankMatched(rows: List<PayoutRow>, bank: List<BankRow>): Set<Long> = listOf(false, true).flatMapTo(HashSet()) { demo ->
+    BankMatch.match(
+        matchable(rows).filter { it.demo == demo }
+            .map { Payout(it.id, it.time, it.amountPaise, PayoutKind.valueOf(it.kind), it.sourcePkg, it.demo) },
+        bank.filter { it.demo == demo }.map { BankCredit(it.time, it.amountPaise, it.account, it.refHash, true, it.id) },
+    ).keys
+}
 
 /** For the passport's "why" card: how many confirmed payouts a bank SMS backs. Local only, not in the payload. */
 @Composable
@@ -47,7 +53,7 @@ fun BankCount(graph: Graph) {
         flow {
             emitAll(
                 combine(graph.store.payouts(), graph.store.bank()) { rows, bank ->
-                    bankMatched(rows, bank).size to rows.count { it.status == PayoutRow.CONFIRMED }
+                    bankMatched(rows, bank).size to matchable(rows).size
                 },
             )
         }.flowOn(Dispatchers.IO)
