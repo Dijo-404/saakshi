@@ -1,8 +1,10 @@
 SAAKSHI MODEL FILES
 ===================
 
-The activity model ships inside the rider APK. Two optional models do not,
-because they are large: the language model that reads payout notifications
+No activity model is committed yet (the only trained one used synthetic
+data), so the APK runs its heuristic classifier and the HUD says so. A
+real-data model goes into the APK with ml/pipeline.py --install. Two
+optional models never ship in the APK, because they are large: the language model that reads payout notifications
 and the speech models for voice questions. Saakshi works without them:
 payouts fall back to the regex parser and voice is disabled. Every model
 runs on the phone; nothing is downloaded by the app.

@@ -153,7 +153,7 @@ flowchart LR
 - Run inference in batches when each sensor batch arrives, not per sample.
 - The LLM loads lazily on the first pending notification and unloads after 2 min idle.
 - The shift start suggestion (D54) uses Play services activity transitions, not our sensors, so nothing of ours runs until a transition arrives. Each wake-up is written to `files/telemetry/telemetry.csv` (dev and demo builds) as source `wake_vehicle` or `wake_bicycle`, so its battery cost can be measured on a phone. Not measured yet.
-- Measure: battery % at start and end of a ≥ 60 min logged walk or ride, screen off. Report %/h. Not done yet. So far there is only an Android batterystats estimate on the Moto g32 (≈ 55 mAh/h ≈ 1.4 %/h, Saakshi only, 20 min, screen excluded, indoors; README "Measured numbers").
+- Measure: battery % at start and end of a ≥ 60 min logged walk or ride, screen off. Report %/h. Not done yet. So far there is only an Android batterystats estimate on the Moto g32 (≈ 55 mAh/h ≈ 1.4 %/h, Saakshi only, 20 min, screen excluded, indoors; README "Proof").
 
 ## 4. OEM background limits (vivo / iQOO OriginOS, Xiaomi, Oppo, Realme, Samsung)
 

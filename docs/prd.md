@@ -74,7 +74,7 @@
 
 ## 4. Success metrics (measured and reported in README and deck)
 
-Status as of 19 Dec. Numbers are from the Moto g32 (README "Measured numbers"); the iQOO numbers are still open. The last column, added 20 Dec, is from an emulator (x86_64, android-36) or this Linux host (Intel Core Ultra 9 185H) because no phone was free; those are not phone numbers.
+Status as of 19 Dec. Numbers are from the Moto g32 (README "Proof"); the iQOO numbers are still open. The last column, added 20 Dec, is from an emulator (x86_64, android-36) or this Linux host (Intel Core Ultra 9 185H) because no phone was free; those are not phone numbers.
 
 | Metric | Target | Status | Emulator / host (not a phone) |
 |---|---|---|---|

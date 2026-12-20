@@ -16,7 +16,7 @@
 ## The five links
 
 ### 1. Prototype: GitHub Release
-- **Link:** `https://github.com/Dijo-404/saakshi/releases/tag/round2`
+- **Link:** `https://github.com/Dijo-404/saakshi/releases/tag/v0.3.0`
 - **Contents:** the three files `scripts/release.sh` writes to `dist/` (see `setup.md` §6):
   - `saakshi-round2.apk` (one app: the Rider, Lender and Tester roles, chosen at first-run setup)
   - `models-README.txt` (a copy of `docs/models.txt`: where to get the model files and how to load them)
@@ -59,7 +59,7 @@ Script in `pitch.md`. All three members on camera. Murugan's story, 20 s of the 
 
 ## Status on 19 Dec
 
-- [x] Measurements, partly: Moto g32 classifier latency, passport and verification times, an app-only battery estimate and thermal status (README "Measured numbers")
+- [x] Measurements, partly: Moto g32 classifier latency, passport and verification times, an app-only battery estimate and thermal status (README "Proof")
 - [ ] Measurements still open: the iQOO numbers, a measured battery drain over ≥ 1 h, LLM and speech-to-text numbers (models not on a test phone), F1 on real data
 - [x] Tamil and Hindi strings reviewed by a non-native reviewer (116 fixes)
 - [ ] Native-speaker check of the Tamil and Hindi text

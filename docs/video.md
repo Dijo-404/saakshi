@@ -5,7 +5,7 @@
 ## Rules for the shoot
 
 - Film the app on a real phone, with the status bar visible, so airplane mode shows.
-- Every number said aloud must match README "Measured numbers". Say which phone it came from. Do not quote emulator or synthetic numbers as phone numbers.
+- Every number said aloud must match README "Proof". Say which phone it came from. Do not quote emulator or synthetic numbers as phone numbers.
 - Replay, sample history and Payout Sim data are demo data. The app labels them DEMO and the verifier shows a DEMO DATA watermark. Keep the label in frame and say it once.
 - The green VALID needs a real phone that has opened the `.saakshi` file. An emulator only shows yellow.
 - Voice questions need the speech model files on the phone (`docs/models.txt`). Test them before filming.

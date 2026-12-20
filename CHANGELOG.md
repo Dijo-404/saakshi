@@ -18,7 +18,7 @@ Round 2 submission build.
 - Shift start suggestion (D54, F28). Opt-in. When Play services activity transitions see the rider start riding, a notification asks "Start your shift?". It never starts a shift without the tap, and posts at most once per 30 min. Not yet tested on a phone; battery cost not measured.
 - Offline JSON export for lender systems (D55, F29). Passport tab → "Export for lender systems (JSON)" shares `saakshi-<id>.json`: the exact `.saakshi` object plus an unsigned weekly breakdown. BAND passports leave the weeks out.
 - Test vectors `valid-v2`, `band-v2`, `expired-v2`, `restored-v2`, `tampered-v2` and `unknown-field-v2` in `shared/test-vectors/`. The v1 vectors are unchanged.
-- Measurements on an emulator and a Linux host (not a phone): synthetic-data F1, classifier latency, passport time, LLM parse accuracy and speed. See README "Measured numbers" and `ml/REPORT.md`.
+- Measurements on an emulator and a Linux host (not a phone): synthetic-data F1, classifier latency, passport time, LLM parse accuracy and speed. See README "Proof" and `ml/REPORT.md`.
 
 ### Changed
 - Version 0.3.0 (versionCode 2). New passports record `app.ver` 0.3.0.
@@ -27,6 +27,11 @@ Round 2 submission build.
 - The JSON export dialog and chooser say JSON.
 - The ride suggestion notification follows the app language.
 - The Shift tile ends a running shift in any role.
+- Payout parsing: one merge rule for regex and LLM results (`shared/earnings/Merge.kt`), used by the notification listener and Parser eval. The LLM answer is used only when the regex is not confident, the LLM answer passes validation, and its amount is in the text while the regex guess's is not. Replaying the recorded emulator run (Qwen2.5-1.5B stand-in) gives regex + LLM 29/30, up from 26/30 and equal to regex alone. Not re-run on a phone.
+- A notification that matches a known non-payout phrase (offers, targets, cash to deposit, loan ads, summaries) now skips the LLM. If such a notification also holds a real payout, the rider adds it by hand.
+- Removed the `HIGH_SAMPLING_RATE_SENSORS` permission. The services sample at 50 Hz and 25 Hz, under the 200 Hz cap it lifts. Not re-tested on a phone.
+- An app bundle keeps every language, so the in-app language picker works from a bundle install.
+- Code style: Kotlin is formatted with ktlint and `ml/` is checked with ruff, both in CI. Android lint warnings (40) and Kotlin compiler warnings (7) cleared; four kept on purpose are listed in `rider/lint.xml`. No behaviour change.
 
 ### Fixed
 - The fuel rate field resets after Delete my data.
