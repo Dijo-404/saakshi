@@ -1,0 +1,11 @@
+{
+    "explorer.excludeGitIgnore": true,
+    "files.exclude": {
+        "**/.gradle": true,
+        "**/.kotlin": true,
+        "**/build": true,
+        "**/.pytest_cache": true,
+        "**/__pycache__": true,
+        "local.properties": true
+    }
+}
