@@ -99,14 +99,13 @@
 .mk-toggle-row { display: grid; gap: 4px; }
 .mk-toggle { display: flex; gap: 12px; align-items: center; justify-content: space-between; font-weight: 400; color: var(--mk-ink); cursor: pointer; min-height: 44px; }
 .mk-toggle input { appearance: none; flex: none; width: 52px; height: 32px; border-radius: 16px; border: 2px solid var(--mk-rule); background: var(--mk-soft); position: relative; cursor: pointer; margin: 0; }
-.mk-toggle input::after { content: ''; position: absolute; top: 4px; left: 4px; width: 20px; height: 20px; border-radius: 50%; background: var(--mk-rule); transition: left 0.15s; }
+.mk-toggle input::after { content: ''; position: absolute; top: 4px; left: 4px; width: 20px; height: 20px; border-radius: 50%; background: var(--mk-rule); transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1); }
 .mk-toggle input:checked { background: var(--mk-orange); border-color: var(--mk-orange); }
-.mk-toggle input:checked::after { left: 24px; background: #fff; }
+.mk-toggle input:checked::after { transform: translateX(20px); background: #fff; }
 .mk-label { font-weight: 600; color: var(--mk-contrast); }
 .mk-input { width: 100%; font: 13px/19px var(--mono); border: 1px solid var(--mk-rule); border-radius: 12px; padding: 8px 10px; background: var(--mk-field); color: var(--mk-contrast); resize: vertical; min-height: 0; }
 
 .mk-bar { display: flex; height: 22px; border: 1px solid var(--mk-rule); border-radius: 11px; overflow: hidden; }
-.mk-bar span { transition: flex-grow 0.25s linear; }
 .mk-segs { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .mk-segs li { display: flex; align-items: center; gap: 10px; }
 .mk-segs li.mk-live strong::after { content: ' …'; }
@@ -148,11 +147,11 @@
 .mk-dialog { border: 1px solid var(--mk-rule); border-radius: 18px; padding: 16px; background: var(--mk-field); display: grid; gap: 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15); }
 
 @media (prefers-reduced-motion: no-preference) {
-  .mk-heads { animation: mk-drop 0.32s ease-out; }
-  .mk-toast { animation: mk-rise 0.24s ease-out; }
+  .mk-heads { animation: mk-drop 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+  .mk-toast { animation: mk-rise 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
 }
 @keyframes mk-drop { from { transform: translateY(-120%); opacity: 0; } }
 @keyframes mk-rise { from { transform: translateY(12px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .mk-bar span, .mk-toggle input::after { transition: none; }
+  .mk-toggle input::after { transition: none; }
 }

@@ -265,7 +265,7 @@ export default function MockApp({ onProgress }: { onProgress?: (p: Progress) => 
     if (!s.toast) return
     const id = setTimeout(() => d({ type: 'toast', text: '' }), 4000)
     return () => clearTimeout(id)
-  }, [s.toast])
+  }, [s.toast, s.said])
 
   useEffect(() => {
     body.current?.scrollTo({ top: 0 })
@@ -388,9 +388,14 @@ export default function MockApp({ onProgress }: { onProgress?: (p: Progress) => 
           <span>{N01}</span>
         </button>
       )}
-      {s.toast && <div className="mk-toast">{s.toast}</div>}
+      {s.toast && (
+        <div key={s.said} className="mk-toast">
+          {s.toast}
+        </div>
+      )}
+      {/* A new node per announcement: a repeated text (a second bank SMS, say) is read again. */}
       <div className="sr" aria-live="polite">
-        {s.announce}
+        <span key={s.said}>{s.announce}</span>
       </div>
     </div>
   )

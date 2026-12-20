@@ -54,6 +54,8 @@ export type State = {
   heads: number
   toast: string
   announce: string
+  // Bumped with every announcement, so the live region re-announces a repeated text.
+  said: number
   // Outside progress only: what the visitor has seen so far.
   seen: { warn: boolean; invalid: boolean; lang: boolean }
 }
@@ -81,6 +83,7 @@ export const initial: State = {
   heads: 0,
   toast: '',
   announce: '',
+  said: 0,
   seen: { warn: false, invalid: false, lang: false },
 }
 
@@ -107,6 +110,8 @@ export type Action =
   | { type: 'toast'; text: string }
   | { type: 'say'; text: string }
   | { type: 'wipe'; text: string }
+
+const say = (s: State, text: string) => ({ announce: text, said: s.said + 1 })
 
 export function reduce(s: State, a: Action): State {
   switch (a.type) {
@@ -138,11 +143,11 @@ export function reduce(s: State, a: Action): State {
       return { ...s, replayAt: null, ride }
     }
     case 'history': {
-      if (s.history.length) return { ...s, toast: a.text, announce: a.text }
+      if (s.history.length) return { ...s, toast: a.text, ...say(s, a.text) }
       const g = generate(a.now)
       let id = s.nextId
       const rows: Payout[] = g.payouts.map((p) => ({ ...p, id: id++, source: 'history', pending: false }))
-      return { ...s, history: g.segments, payouts: [...rows, ...s.payouts], nextId: id, toast: a.text, announce: a.text }
+      return { ...s, history: g.segments, payouts: [...rows, ...s.payouts], nextId: id, toast: a.text, ...say(s, a.text) }
     }
     case 'payout':
       return {
@@ -150,12 +155,12 @@ export function reduce(s: State, a: Action): State {
         payouts: [...s.payouts, { id: s.nextId, time: a.now, paise: 124050, kind: 'PAYOUT', source: 'sim', pending: true }],
         nextId: s.nextId + 1,
         heads: s.heads + 1,
-        announce: a.text,
+        ...say(s, a.text),
       }
     case 'settle':
       return { ...s, payouts: s.payouts.flatMap((p) => (p.id !== a.id ? [p] : a.ok ? [{ ...p, pending: false }] : [])) }
     case 'bank':
-      return s.bank ? { ...s, toast: a.text, announce: a.text } : { ...s, bank: true, toast: a.text, announce: a.text }
+      return { ...s, bank: true, toast: a.text, ...say(s, a.text) }
     case 'validDays':
       return { ...s, validDays: a.days }
     case 'band':
@@ -169,7 +174,7 @@ export function reduce(s: State, a: Action): State {
       return {
         ...s,
         checked: a.checked,
-        announce: a.say ?? s.announce,
+        ...(a.say ? say(s, a.say) : {}),
         seen: {
           ...s.seen,
           warn: s.seen.warn || (v?.status === 'SIGNATURE_OK_KEY_NOT_VERIFIED' && v.demo),
@@ -178,12 +183,12 @@ export function reduce(s: State, a: Action): State {
       }
     }
     case 'toast':
-      return { ...s, toast: a.text, announce: a.text || s.announce }
+      return { ...s, toast: a.text, ...(a.text ? say(s, a.text) : {}) }
     case 'say':
-      return { ...s, announce: a.text }
+      return { ...s, ...say(s, a.text) }
     case 'wipe':
       // Settings → Delete my data: every shift, earning and passport goes; language, role and kind of work stay.
-      return { ...initial, lang: s.lang, step: null, role: s.role, work: s.work, allowed: s.allowed, tab: s.tab, seen: s.seen, toast: a.text, announce: a.text }
+      return { ...initial, lang: s.lang, step: null, role: s.role, work: s.work, allowed: s.allowed, tab: s.tab, seen: s.seen, toast: a.text, ...say(s, a.text) }
   }
 }
 
