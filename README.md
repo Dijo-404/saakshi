@@ -142,7 +142,7 @@ sequenceDiagram
 
 ## Proof
 
-Every number below is copied from [docs/prd.md §4](docs/prd.md#4-success-metrics-measured-and-reported-in-readme-and-deck), and [ml/REPORT.md](ml/REPORT.md) (emulator and host table, synthetic-data F1). ml/REPORT.md's phone table is not filled in yet, so the Moto g32 figures come from prd.md §4 and [docs/ml.md §6](docs/ml.md). Each row says where it was measured.
+Every number below is copied from [docs/prd.md §4](docs/prd.md#4-success-metrics-measured-and-reported-in-readme-and-deck), and [ml/REPORT.md](ml/REPORT.md) (emulator and host table, synthetic-data F1). The Moto g32 figures come from prd.md §4, [docs/ml.md §6](docs/ml.md) and the Moto g32 tables in ml/REPORT.md. Each row says where it was measured.
 
 **On a phone: Moto g32 (Snapdragon 680), 18–19 Dec**
 
@@ -172,7 +172,7 @@ Every number below is copied from [docs/prd.md §4](docs/prd.md#4-success-metric
 |---|---|
 | Activity classifier latency per window (same synthetic int8 model, replay at 20×) | CPU < 1 ms (35 windows). GPU not available: LiteRT's OpenGL delegate fails under SwiftShader |
 | Passport generation | Median 12 ms of 5 (10–16 ms). Software Keystore, not a phone's TEE |
-| Payout parsing, 30 samples (`samples/notifications.json`) | Regex 29/30 (handles 80 %); LLM path 17/30; regex + LLM 29/30 with the merge rule, recomputed from the recorded run (26/30 before it). Not re-run on a phone |
+| Payout parsing, 30 samples (`samples/notifications.json`) | Regex 29/30 (handles 80 %); LLM path 17/30; regex + LLM 29/30 with the merge rule, recomputed from the recorded run (26/30 before it). On the Moto g32 (21 Dec, Qwen3-0.6B): LLM 19/30, regex + LLM 30/30, 43 s per notification |
 | LLM time per notification (Qwen2.5-1.5B-Instruct q8, a stand-in for the planned Gemma; CPU) | Median 11.7 s |
 
 **On the build host (Linux x86_64, Intel Core Ultra 9 185H), 20 Dec. Not a phone.**
@@ -183,7 +183,7 @@ Every number below is copied from [docs/prd.md §4](docs/prd.md#4-success-metric
 | LLM speed, same Qwen model, LiteRT-LM 0.20.1 benchmark, CPU 4 threads | Decode 23.7 tokens/s; prefill 207 tokens/s |
 | JVM tests (`:shared:test` + `:rider:testDevDebugUnitTest`) | 352 tests, 0 failures |
 | Property and fuzz tests | 10,000 seeded random histories through `ScoringEngine`, each week recomputed from the raw events (totals, source event IDs, minutes, distance, DEMO and restored marks; a shuffled copy gives the same score); 5,000 random JSON trees round-trip through canonical JSON; 3,000 single-field changes to signed passports all INVALID; 14,000 damaged QR and `.saakshi` texts never crash; parser and segmenter fuzzed with 20,000 inputs each. Found and fixed a crash on deeply nested `.saakshi` files |
-| Payout parser baseline ([docs/baseline.md](docs/baseline.md)) | Regex alone: 29/30 (97 %) on the 30 texts it was tuned on, but 33/45 (73 %) on 45 held-out texts nobody tuned on (precision 82 %, recall 77 %, amount right in 23/23 detected). Regex + LLM: 29/30 on the tuned set (recorded emulator replies); not measured on the held-out set |
+| Payout parser baseline ([docs/baseline.md](docs/baseline.md)) | Regex alone: 29/30 (97 %) on the 30 texts it was tuned on, but 33/45 (73 %) on 45 held-out texts nobody tuned on (precision 82 %, recall 77 %, amount right in 23/23 detected). Regex + LLM: 29/30 on the tuned set with the emulator replies, 30/30 with the Moto g32 replies (Qwen3-0.6B); not measured on the held-out set |
 | Activity: heuristic vs a plain speed threshold, **SYNTHETIC data**, 9 sessions | With GPS: macro F1 1.000 vs 0.997 (a tie). With no GPS: heuristic 1.000, speed-only 0.13. Says nothing about real rides |
 
 **Not measured yet**

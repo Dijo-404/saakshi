@@ -33,6 +33,8 @@ Round 2 update, after the first submission the same day. The APK was rebuilt fro
 - LLM parser: when inference fails on the GPU or NPU after a successful load (seen on a Moto g32's Adreno 610 with Gemma 4 E2B: `Invalid work group size`), the parser now retries on the next accelerator instead of failing every call.
 - The backup passphrase labels no longer wrap and overlap the field at large font sizes. The 8-character rule moves under the field, and the Tamil confirm label is shorter.
 - A failed 3D or mock-app chunk no longer blanks the website, and printing shows every section.
+- LLM parser: thinking models (Qwen3) spent the whole 40-token budget thinking and returned nothing; thinking is now off. On a Moto g32 Qwen3-0.6B now parses in about 43 s, 19/30 alone and 30/30 with the regex merge rule (`ml/REPORT.md`).
+- Voice: Tamil and Hindi transcripts were cut off mid-sentence because sherpa-onnx stops Whisper at 6 tokens per second of audio. The cap is now 30; on a Moto g32 every test clip runs to the end (Hindi CER 3.5 %, Tamil 8.9 %).
 
 ## [0.3.1] - 2026-12-20
 

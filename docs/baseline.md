@@ -12,6 +12,7 @@ Only a confident result is ever stored (it then waits for the rider to confirm),
 |---|---|---|---|---|---|---|---|
 | `notifications.json` (tuned) | Regex only | 30 | 29/30 (97%) | 100% | 96% | 22/22 | 7/7 |
 | `notifications.json` (tuned) | Regex + LLM (emulator replies, merge rule) | 30 | 29/30 (97%) | 100% | 96% | 22/22 | 7/7 |
+| `notifications.json` (tuned) | Regex + LLM (Moto g32 replies, Qwen3-0.6B, 21 Dec, merge rule) | 30 | 30/30 (100%) | | | | |
 | `heldout.json` (held out) | Regex only | 45 | 33/45 (73%) | 82% | 77% | 23/23 | 10/15 |
 | `heldout.json` (held out) | Regex + LLM | 45 | not measured | | | | |
 
@@ -19,7 +20,7 @@ What this says:
 - **The 97% on the tuned set does not carry over.** On text it was not written for, the regex alone gets 73% exact. When it does fire on a real money event, the amount is always right (23/23): the amount pattern is solid, the keyword lists are the weak part.
 - **Misses (7, recall):** verbs not in the lists (`transferred`, `recovered`, `got`, `added ... as a thank-you`), Hinglish in Latin script (`jama ho gaye`), and messages with several amounts (`Base ₹30 + distance ₹12 = ₹42 credited`), which the regex correctly hands to the LLM.
 - **False money events (5, precision; 3 read as PAYOUT, 2 as INCENTIVE):** `Just 3 more orders to unlock ₹120 bonus` (INCENTIVE), `Refer a friend and earn ₹500`, `Your payout of ₹2,600 could not be processed`, `₹20 cashback credited on your recharge`, `incentive of Rs 600 will be credited on Monday` (INCENTIVE). None of these becomes income on its own: every parsed entry is pending until the rider confirms it. They are still the cases to fix next (negation, future tense, referral and cashback traps), and the fix has to be checked against a new held-out set, not this one.
-- The "Regex + LLM" row on the tuned set replays the LLM replies recorded on the emulator (`rider/src/test/resources/earnings/parser-emulator.csv`, Qwen2.5-1.5B-Instruct q8 `.litertlm`, see `ml/REPORT.md`) through the shipped merge rule (`shared/earnings/Merge.kt`). It matches the 29/30 in `ml/REPORT.md`.
+- The "Regex + LLM" row on the tuned set replays the LLM replies recorded on the emulator (`rider/src/test/resources/earnings/parser-emulator.csv`, Qwen2.5-1.5B-Instruct q8 `.litertlm`, see `ml/REPORT.md`) through the shipped merge rule (`shared/earnings/Merge.kt`). It matches the 29/30 in `ml/REPORT.md`. The Moto g32 row replays `parser-moto-g32.csv` the same way (`EvalTest.motoG32RunWithMergeIsNoWorseThanRegex`); only the overall score is asserted there.
 - **Regex + LLM on the held-out set is not measured.** The repo has no host-side runner for the LiteRT-LM model (it runs in the app on a phone or emulator), and the emulator run was not repeated tonight. The next step is to add `heldout.json` to the in-app Parser eval (Tester role) and run it on the phone.
 
 ## 2. Activity classifier: shipped heuristic vs speed-only threshold

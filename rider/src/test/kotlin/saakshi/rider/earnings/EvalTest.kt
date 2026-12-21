@@ -70,23 +70,36 @@ class EvalTest {
         assertEquals(10L, score.medianTps)
     }
 
-    @Test
-    fun emulatorRunWithMergeIsNoWorseThanRegex() {
-        val rows = javaClass.getResource("/earnings/parser-emulator.csv")!!.readText().trimEnd().lines().drop(1).map { it.split(",") }
+    private fun replay(file: String): List<Outcome> {
+        val rows = javaClass.getResource(file)!!.readText().trimEnd().lines().drop(1).map { it.split(",") }
         assertEquals(30, rows.size)
         fun kind(s: String) = PayoutKind.entries.firstOrNull { it.name == s }
-        val outcomes = rows.map { r ->
+        return rows.map { r ->
             val sample = all.single { it.id == r[0] }
             val regex = RegexParser.parse(sample.title, sample.text)
             assertEquals(r[0], listOf(kind(r[3]), r[4].toLong(), r[5].toBoolean()), listOf(regex.kind, regex.amountPaise, regex.confident))
-            Outcome(sample, regex, Parsed(kind(r[6]), r[7].toLong(), r[8].toBoolean()))
+            Outcome(sample, regex, Parsed(kind(r[6]), r[7].toLong(), r[8].toBoolean()), r[9].toLong())
         }
+    }
+
+    @Test
+    fun emulatorRunWithMergeIsNoWorseThanRegex() {
+        val outcomes = replay("/earnings/parser-emulator.csv")
         val score = score(outcomes)
         assertEquals(29, score.regexCorrect)
         assertEquals(17, score.llmCorrect)
         assertEquals(29, score.combinedCorrect)
         assertTrue(score.combinedCorrect!! >= score.regexCorrect)
         assertEquals(26, outcomes.count { hit(it.sample, if (it.regex.confident) it.regex else it.llm) })
+    }
+
+    @Test
+    fun motoG32RunWithMergeIsNoWorseThanRegex() {
+        val score = score(replay("/earnings/parser-moto-g32.csv"))
+        assertEquals(29, score.regexCorrect)
+        assertEquals(19, score.llmCorrect)
+        assertEquals(30, score.combinedCorrect)
+        assertEquals(43347L, score.medianMs)
     }
 
     @Test

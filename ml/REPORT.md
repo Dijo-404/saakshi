@@ -59,10 +59,10 @@ The first Moto g32 measurements (classifier latency on CPU and GPU, passport and
 | Classifier latency per window, GPU | median 2.6 ms, p95 12.7 ms | Moto g32 | synthetic int8 model, speed only |
 | Classifier latency per window, CPU | median 0.44 ms, p95 0.74 ms | Moto g32 | synthetic int8 model, speed only |
 | Parser accuracy, regex path | 29/30 (JVM), held-out 33/45 | host | `samples/notifications.json`, `samples/heldout.json`; see docs/baseline.md |
-| Parser accuracy, LLM path | not measured | Moto g32 | 1.5B stand-in model killed for low memory while loading |
-| Share handled by regex | not measured | Moto g32 | 1.5B stand-in model killed for low memory while loading |
-| LLM median latency | not measured | Moto g32 | 1.5B stand-in model killed for low memory while loading |
-| LLM tokens/s | not measured | Moto g32 | 1.5B stand-in model killed for low memory while loading |
+| Parser accuracy, LLM path | 19/30; regex + LLM 30/30 with the merge rule | Moto g32 | Qwen3-0.6B, 21 Dec; replies in `rider/src/test/resources/earnings/parser-moto-g32.csv`, replayed by `EvalTest` |
+| Share handled by regex | 24/30 (80 %) | Moto g32 | the regex is the same code on every device |
+| LLM median latency | 43.3 s per notification | Moto g32 | Qwen3-0.6B, whole call, engine load excluded; see the 21 Dec table |
+| LLM tokens/s | about 11 prefill, about 2 decode | Moto g32 | Qwen3-0.6B, worked out from timed probes (21 Dec table), not from engine counters |
 | Battery drain per hour of shift | not measured | Moto g32 | phone was charging during the run |
 
 ## Moto g32 benchmarks, 20 Dec
@@ -80,10 +80,22 @@ Snapdragon 680, Android 13. Debug build of v0.3.1 (`main` at 8d074a1, package `i
 | Speech-to-text, sherpa-onnx Whisper tiny int8 (en) | first run 4742 ms (decode 2019 ms); later runs about 2.0 s for 6.6 s of audio (0.30× real time) | LibriSpeech `0.wav` fed to `Stt`, not the live mic; transcript exact in 4 of 4 runs |
 | LLM parse (Qwen2.5-1.5B q8 stand-in, 1.6 GB) | not measured | Low-memory killer while loading, on GPU and CPU; no inference ran |
 | LLM parse, Gemma 3 1B int4 (planned model) | not measured | The Hugging Face account on the build machine is still refused (403, "requires approval") for `litert-community/Gemma3-1B-IT` |
-| LLM parse, Qwen3-0.6B (0.61 GB, CPU) | not measured | Loaded (2.7 GB resident, no low-memory kill), but the first parse, capped at 40 output tokens, had not returned after 11 min at about 96 % CPU; stopped |
+| LLM parse, Qwen3-0.6B (0.61 GB, CPU) | not measured | Loaded (2.7 GB resident, no low-memory kill), but the first parse, capped at 40 output tokens, had not returned after 11 min at about 96 % CPU; stopped. Fixed on 21 Dec (thinking off), see below |
 | LLM parse, Gemma 4 E2B GPU file (2.39 GB) | 0 of 30 parsed; each call failed after a median 14.5 s | Loaded on the Adreno 610 GPU, then every `sendMessage` failed: `clEnqueueNDRangeKernel - Invalid work group size: {1, 1, 512}`. The app only fell back on load failure, so the regex result stood (regex + LLM 29/30). Fixed after this run: an inference failure on GPU or NPU now retries on the next accelerator |
 | LLM parse, Gemma 4 E2B general file (2.48 GB, Force CPU) | not measured | Native crash (SIGSEGV in `libLiteRt.so`) while loading; the GPU-only file has no CPU graph (`tf_lite_prefill_decode not found`) |
 | Battery / temperature / thermal | 13 → 12 %, 30.0 → 33.0 °C, status 0 | On a 500 mA charger, so no drain-per-hour figure |
+
+## Moto g32, 21 Dec
+
+Dev debug build of `feat/phonefix` (thinking off for Qwen3, Whisper token cap raised) with a scratch instrumented test that feeds files to `Gemma` and `Stt`; the test is not committed. Every number below is from the phone.
+
+| Metric | Value | Notes |
+|---|---|---|
+| LLM parse, Qwen3-0.6B (0.61 GB) | 19/30 alone; regex + LLM 30/30 with the merge rule; median 43.3 s per notification (first call 67 s with engine load) | On 20 Dec the first parse never returned: the model spent its 40-token budget thinking. With thinking off every call returns JSON. Its misses: tips and incentives called PAYOUT, and amounts read from offers and targets (n08, n13, n19, n22, n28); the merge rule keeps the regex answer there. The one regex miss (n07) is fixed by the LLM |
+| LLM fixed cost per call | 16 s for "Hi" with 1 output token; 32 s for the 180-token parse prompt with 1 output token; 39 s with up to 40 | So about 11 tokens/s prefill and about 2 tokens/s decode, on one core (top shows 97 % of 800 %). `Backend.CPU(threadCount = 4)` and `maxNumTokens = 1024` changed nothing (within 0.1 %), so neither was kept |
+| LLM accelerator | the app reports NPU, but it runs on the CPU | LiteRT-LM logs `NPU backend requested, but TF_LITE_AUX is not packaged in the model` and builds an XNNPACK CPU graph; Force CPU gives the same times. A generic `.litertlm` has no NPU code for the Snapdragon 680 |
+| Speech-to-text, Whisper small int8 (hi, ta) | Hindi 3 FLEURS clips: CER 3.5 %; Tamil 3 clips: CER 8.9 %; 23–92 s per 7–25 s clip (first clip includes the model load) | Every transcript now runs to the last words of the reference. Before the fix sherpa-onnx stopped at 6 tokens per second of audio and cut Tamil and Hindi mid-sentence. The app records at most 10 s |
+| Speech-to-text, Whisper tiny int8 (en) | 3.8 s for 6.6 s of audio, transcript exact | LibriSpeech `0.wav` |
 
 ## Emulator and host numbers (not a phone, 20 Dec)
 
