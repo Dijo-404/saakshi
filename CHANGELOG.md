@@ -2,28 +2,9 @@
 
 All notable changes to Saakshi. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). From 0.3.0, versions are the rider app's `versionName` (`rider/build.gradle.kts`). 0.1.0 and 0.2.0 are changelog milestones: the APKs built at both already reported `versionName` 0.2.0. Decision numbers (D) are in `docs/architecture.md`; feature numbers (F) are in `docs/prd.md`.
 
-## [Unreleased]
-
-Changes on `main` after the v0.4.0 tag. The published v0.4.0 APK does not include them.
-
-### Added
-- The website demo opens a phone running a mock-mode copy of the app: onboarding, the Tester tabs, Payout Sim, sample history and the Ask tab, in English, Tamil and Hindi. It signs a DEMO passport with WebCrypto, and "Check it as a lender" verifies it.
-- The website shows its proof as data tables and stat strips, the verifier shows each check as a step, and a first-visit boot screen and skeletons cover loading.
-- Moto g32 benchmarks in `ml/REPORT.md`, `README.md` and `docs/ml.md` (v0.3.1 build): heuristic classifier median 14 µs, CNN 0.44 ms on CPU and 2.6 ms on GPU, passport generation 286 ms, verification 52 ms, English STT about 0.3× real time. On-phone LLM attempts are recorded; LLM latency is not measured.
-
-### Changed
-- The website uses a text-mode, monochrome layout with no web fonts. The `motion` dependency is dropped for CSS transitions; reduced motion stops all movement.
-- Home services, care and online freelance work (VISITS and PAYOUT_ONLY) count time not moving inside a shift as WAITING, so it counts towards the week. Delivery, rides and logistics (MOTION) keep the 45 min rule.
-- Vercel builds the site from `web/` (Root Directory), and a CLI deploy from the repo root uploads only `web/` (`.vercelignore`).
-
-### Fixed
-- LLM parser: when inference fails on the GPU or NPU after a successful load (seen on a Moto g32's Adreno 610 with Gemma 4 E2B: `Invalid work group size`), the parser now retries on the next accelerator instead of failing every call.
-- The backup passphrase labels no longer wrap and overlap the field at large font sizes. The 8-character rule moves under the field, and the Tamil confirm label is shorter.
-- A failed 3D or mock-app chunk no longer blanks the website, and printing shows every section.
-
 ## [0.4.0] - 2026-12-20
 
-Round 2 update, after the first submission the same day.
+Round 2 update, after the first submission the same day. The APK was rebuilt from `main` on 21 Dec 2026 to include the last fixes below.
 
 ### Added
 - Six kinds of gig work (D56). At setup or in Settings the worker picks delivery, rides, logistics, home services, care and domestic work, or online freelance work. Each sets a capture mode: MOTION (motion and GPS, as before), VISITS (same timeline; still time reads "At a job") or PAYOUT_ONLY (GPS off; income from confirmed payouts). The choice is a local setting and is not signed. Delivery stays the default. See `docs/gig-types.md`.
@@ -34,15 +15,24 @@ Round 2 update, after the first submission the same day.
 - Tests that run on a phone (`rider/src/androidTest`, 13 tests): Keystore sign then verify VALID, tamper and wrong key INVALID, QR and `.saakshi` round trips, `shared/test-vectors` on the device, fake GPS refused with `MOCK_LOCATION_RECENT`, SQLCipher store round trip. 13/13 passed on a Moto g32 (Android 13). See `docs/phone-tests.md`.
 - Baselines in `docs/baseline.md`: regex parser 29/30 on the tuned set vs 33/45 on 45 held-out texts (`samples/heldout.json`); heuristic classifier vs a plain speed threshold on synthetic data (tie with GPS; 1.000 vs 0.13 macro F1 without GPS).
 - Website in `web/` at https://saakshi-passport.vercel.app: what Saakshi does, a browser demo that signs a DEMO passport with WebCrypto, and a browser verifier for QR text or a `.saakshi` file. The attestation chain is checked only in the app, so the browser's best result is yellow. See `docs/site.md`.
+- The website demo opens a phone running a mock-mode copy of the app: onboarding, the Tester tabs, Payout Sim, sample history and the Ask tab, in English, Tamil and Hindi. It signs a DEMO passport with WebCrypto, and "Check it as a lender" verifies it.
+- The website shows its proof as data tables and stat strips, the verifier shows each check as a step, and a first-visit boot screen and skeletons cover loading.
+- Moto g32 benchmarks in `ml/REPORT.md`, `README.md` and `docs/ml.md` (v0.3.1 build): heuristic classifier median 14 µs, CNN 0.44 ms on CPU and 2.6 ms on GPU, passport generation 286 ms, verification 52 ms, English STT about 0.3× real time. On-phone LLM attempts are recorded; LLM latency is not measured.
 
 ### Changed
 - Version 0.4.0 (versionCode 4).
 - The Rider role is now labelled "Worker" (role id `RIDER` unchanged). README and docs speak of gig workers, not only riders.
+- The website uses a text-mode, monochrome layout with no web fonts. The `motion` dependency is dropped for CSS transitions; reduced motion stops all movement.
+- Home services, care and online freelance work (VISITS and PAYOUT_ONLY) count time not moving inside a shift as WAITING, so it counts towards the week. Delivery, rides and logistics (MOTION) keep the 45 min rule.
+- Vercel builds the site from `web/` (Root Directory), and a CLI deploy from the repo root uploads only `web/` (`.vercelignore`).
 
 ### Fixed
 - A `.saakshi` file nested very deeply (for example 200,000 `[`) crashed `Verifier.verify` with StackOverflowError. `Canonical` now refuses JSON nested deeper than 32 levels; real passports nest about 4.
 - Switching to online freelance work during a running shift left GPS on for the rest of the shift. GPS now turns off at the next motion change.
 - PAYOUT_WITHOUT_SHIFT no longer flags every payout of an online freelance (PAYOUT_ONLY) worker.
+- LLM parser: when inference fails on the GPU or NPU after a successful load (seen on a Moto g32's Adreno 610 with Gemma 4 E2B: `Invalid work group size`), the parser now retries on the next accelerator instead of failing every call.
+- The backup passphrase labels no longer wrap and overlap the field at large font sizes. The 8-character rule moves under the field, and the Tamil confirm label is shorter.
+- A failed 3D or mock-app chunk no longer blanks the website, and printing shows every section.
 
 ## [0.3.1] - 2026-12-20
 
