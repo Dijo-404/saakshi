@@ -45,9 +45,9 @@ export default function Scan({ onText }: { onText: (t: string) => void }) {
   if (!canScan) return null
   return (
     <div className="scan">
-      <button className="ghost" onClick={() => { setErr(''); setOn(!on) }}>{on ? 'Stop camera' : 'Scan a QR with the camera'}</button>
+      <button className="primary" onClick={() => { setErr(''); setOn(!on) }}>{on ? 'Stop camera' : 'Scan a QR with the camera'}</button>
       {on && <video ref={video} muted playsInline aria-label="Camera view for scanning a passport QR" />}
-      {err && <p role="alert" className="small">{err}</p>}
+      {err && <p role="alert" >{err}</p>}
     </div>
   )
 }

@@ -1,0 +1,159 @@
+/* The mock app: the Android app's light tokens (rider/.../ui/Theme.kt). Rounded corners here depict the app, not the site. */
+.mk-app {
+  --mk-canvas: #fafafa;
+  --mk-field: #fff;
+  --mk-soft: #ebebeb;
+  --mk-reverse: #111;
+  --mk-rule: #414141;
+  --mk-hair: #c1c1c1;
+  --mk-ink: #414141;
+  --mk-contrast: #000;
+  --mk-muted: #737373;
+  --mk-green: #13862e;
+  --mk-orange: #c8460d;
+  --mk-yellow: #fbca00;
+  --mk-highlight: #fed54a;
+  --mk-error: #c4271b;
+  --mk-note: #fff1e8;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  background: var(--mk-canvas);
+  color: var(--mk-ink);
+  font: 400 15px/22px var(--mono);
+  text-align: left;
+}
+/* Theme.kt: Tamil and Devanagari have no monospace face, so the app uses the default sans for them. */
+.mk-app.mk-sans { font-family: system-ui, 'Noto Sans Tamil', 'Noto Sans Devanagari', sans-serif; }
+.mk-app * { box-sizing: border-box; }
+.mk-app h2, .mk-app h3 { font-size: 15px; line-height: 22px; color: var(--mk-contrast); margin: 0; }
+.mk-app h2 { font-weight: 700; }
+.mk-app h3 { font-weight: 700; margin-top: 8px; }
+.mk-app p { margin: 0; }
+.mk-app strong { color: var(--mk-contrast); font-weight: 600; }
+.mk-app button, .mk-app .mk-file { font: inherit; font-weight: 600; min-height: 44px; border-radius: 14px; cursor: pointer; white-space: normal; text-align: center; justify-content: center; line-height: 20px; padding: 10px 16px; gap: 8px; }
+.mk-app :focus-visible { outline: 2px solid #0b6ec5; outline-offset: 2px; }
+.mk-app .mk-body:focus-visible { outline-offset: -2px; }
+
+.mk-status { display: flex; justify-content: space-between; padding: 10px 24px 4px; font-size: 13px; line-height: 18px; color: var(--mk-contrast); flex: none; }
+.mk-mockbar { background: var(--mk-reverse); color: #fff; font-size: 11px; line-height: 18px; text-align: center; letter-spacing: 0; font-weight: 600; flex: none; font-family: var(--mono); }
+.mk-testbar { background: var(--mk-yellow); color: #000; font-size: 12px; line-height: 20px; text-align: center; padding: 2px 8px; font-weight: 500; flex: none; }
+.mk-head { display: flex; align-items: center; gap: 8px; padding: 10px 16px 10px 20px; flex: none; }
+.mk-brand { font-weight: 600; color: var(--mk-contrast); }
+.mk-pipe { color: var(--mk-hair); }
+.mk-app .mk-title { flex: 1; min-width: 0; font-weight: 600; border-left: 2px solid var(--mk-orange); padding-left: 10px; margin-left: 4px; }
+.mk-head > .mk-muted { min-width: 0; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk-hud { display: grid; gap: 2px; margin: 0 12px 4px; padding: 6px 10px; border-radius: 10px; background: var(--mk-reverse); color: #f2f2f2; font: 11px/15px var(--mono); flex: none; }
+.mk-hud strong { color: #fff; }
+
+.mk-body { flex: 1; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding: 12px 16px 24px; }
+.mk-col { display: grid; gap: 12px; align-content: start; }
+.mk-tight { gap: 6px; }
+.mk-onboard h2 { font-size: 18px; line-height: 26px; }
+.mk-muted { color: var(--mk-muted); }
+.mk-small { font-size: 13px; line-height: 19px; color: var(--mk-muted); }
+.mk-good { color: var(--mk-green); font-weight: 600; }
+.mk-bad { color: var(--mk-error); }
+.mk-grow { flex: 1; min-width: 0; display: grid; }
+.mk-line { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.mk-mocknote { border: 1px dashed var(--mk-rule); border-radius: 10px; padding: 6px 10px; font: 12px/17px var(--mono); color: var(--mk-contrast); background: var(--mk-field); }
+
+.mk-cta { background: var(--mk-orange); border: 1px solid var(--mk-orange); color: #fff; }
+.mk-cta:hover:not(:disabled) { background: #b23d0a; }
+.mk-ghost, .mk-file { background: var(--mk-field); border: 1px solid var(--mk-rule); color: var(--mk-contrast); display: inline-flex; align-items: center; }
+.mk-ghost:hover:not(:disabled) { background: var(--mk-soft); }
+.mk-app button:disabled { background: var(--mk-canvas); border-color: var(--mk-hair); color: var(--mk-muted); cursor: not-allowed; }
+.mk-link { background: none; border: 0; color: var(--mk-orange); padding: 8px 4px; }
+.mk-app .mk-link.mk-bad { color: var(--mk-error); }
+.mk-big { min-height: 52px; }
+.mk-app .mk-left { justify-content: flex-start; text-align: left; }
+.mk-app .mk-danger { color: var(--mk-error); border-color: var(--mk-error); margin-top: 8px; }
+.mk-app .mk-small-btn { min-height: 40px; padding: 8px 16px; }
+.mk-actions { display: flex; justify-content: flex-end; gap: 8px; align-items: center; flex-wrap: wrap; }
+.mk-file { position: relative; }
+.mk-file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.mk-file:focus-within { outline: 2px solid #0b6ec5; outline-offset: 2px; }
+
+.mk-mark { background: var(--mk-highlight); color: #000; border-radius: 6px; padding: 0 5px; font-weight: 700; font-size: 13px; line-height: 20px; white-space: nowrap; font-family: var(--mono); }
+.mk-mark.mk-ok { background: var(--mk-green); color: #fff; }
+.mk-frame { border: 1px solid var(--mk-rule); border-radius: 18px; padding: 14px 16px; background: var(--mk-field); display: grid; gap: 8px; min-width: 0; }
+.mk-frame.mk-double { padding: 4px; }
+.mk-frame.mk-double > * { margin: 0 12px; }
+.mk-frame.mk-double > :first-child { margin-top: 12px; }
+.mk-frame.mk-double > :last-child { margin-bottom: 8px; }
+.mk-frame.mk-error { border-color: var(--mk-error); }
+.mk-frame.mk-note { background: var(--mk-note); }
+.mk-demo-bar { background: var(--mk-highlight); color: #000; border-radius: 14px; padding: 6px 12px; font-weight: 600; }
+
+.mk-choice { display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--mk-hair); border-radius: 14px; background: var(--mk-field); cursor: pointer; font-weight: 400; color: var(--mk-ink); }
+.mk-choice:has(input:checked) { border-color: var(--mk-orange); background: var(--mk-note); }
+.mk-choice > span { display: grid; gap: 2px; min-width: 0; }
+.mk-about { font-size: 13px; line-height: 19px; }
+.mk-app input[type='radio'] { accent-color: var(--mk-orange); width: 20px; height: 20px; margin: 1px 0 0; flex: none; }
+.mk-fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.mk-fieldset legend { padding: 0; margin-bottom: 6px; color: var(--mk-contrast); }
+.mk-radios { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.mk-radio { display: inline-flex; gap: 8px; align-items: center; min-height: 40px; font-weight: 400; color: var(--mk-ink); cursor: pointer; }
+.mk-toggle-row { display: grid; gap: 4px; }
+.mk-toggle { display: flex; gap: 12px; align-items: center; justify-content: space-between; font-weight: 400; color: var(--mk-ink); cursor: pointer; min-height: 44px; }
+.mk-toggle input { appearance: none; flex: none; width: 52px; height: 32px; border-radius: 16px; border: 2px solid var(--mk-rule); background: var(--mk-soft); position: relative; cursor: pointer; margin: 0; }
+.mk-toggle input::after { content: ''; position: absolute; top: 4px; left: 4px; width: 20px; height: 20px; border-radius: 50%; background: var(--mk-rule); transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1); }
+.mk-toggle input:checked { background: var(--mk-orange); border-color: var(--mk-orange); }
+.mk-toggle input:checked::after { transform: translateX(20px); background: #fff; }
+.mk-label { font-weight: 600; color: var(--mk-contrast); }
+.mk-input { width: 100%; font: 13px/19px var(--mono); border: 1px solid var(--mk-rule); border-radius: 12px; padding: 8px 10px; background: var(--mk-field); color: var(--mk-contrast); resize: vertical; min-height: 0; }
+
+.mk-bar { display: flex; height: 22px; border: 1px solid var(--mk-rule); border-radius: 11px; overflow: hidden; }
+.mk-segs { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.mk-segs li { display: flex; align-items: center; gap: 10px; }
+.mk-segs li.mk-live strong::after { content: ' …'; }
+.mk-dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.mk-entry { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.mk-money { color: var(--mk-green); white-space: nowrap; }
+.mk-chart { width: 100%; height: auto; display: block; }
+.mk-qr { width: 100%; max-width: 300px; justify-self: center; image-rendering: pixelated; border-radius: 10px; background: #fff; }
+.mk-rows { display: grid; gap: 8px; }
+.mk-rows > div { display: flex; justify-content: space-between; gap: 12px; }
+.mk-rows > div > strong { text-align: right; }
+.mk-rows hr { border: 0; border-top: 1px solid var(--mk-rule); width: 100%; margin: 4px 0; }
+
+.mk-result { position: relative; display: grid; gap: 12px; }
+.mk-result > :not(.mk-watermark) { position: relative; }
+.mk-watermark { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; user-select: none; font: 900 56px/1 var(--mono); color: rgba(196, 39, 27, 0.3); transform: rotate(-30deg); white-space: nowrap; overflow: visible; }
+.mk-banner { display: grid; gap: 8px; justify-items: center; text-align: center; padding: 20px; border-radius: 14px; outline: 1px solid; outline-offset: 4px; margin: 5px; color: #fff; }
+.mk-banner strong { color: inherit; font-weight: 700; }
+.mk-banner.mk-ok { background: #13862e; outline-color: #13862e; }
+.mk-banner.mk-warn { background: #fbca00; outline-color: #fbca00; color: #000; }
+.mk-banner.mk-exp { background: #b34700; outline-color: #b34700; }
+.mk-banner.mk-bad { background: #c4271b; outline-color: #c4271b; }
+
+.mk-chip { background: var(--mk-field); border: 1px solid var(--mk-hair); color: var(--mk-ink); }
+.mk-app .mk-chip { min-height: 36px; padding: 6px 14px; border-radius: 10px; font-weight: 500; }
+.mk-app .mk-chip.mk-on { background: var(--mk-note); border-color: var(--mk-orange); color: var(--mk-contrast); }
+.mk-app .mk-mic { justify-self: center; width: 168px; height: 168px; border-radius: 50%; font-size: 20px; line-height: 26px; }
+.mk-answer { font-size: 20px; line-height: 28px; color: var(--mk-contrast); }
+.mk-tabs { font-size: 11px; display: flex; margin: 6px 10px 4px; padding: 4px; border: 1px solid var(--mk-hair); border-radius: 24px; background: var(--mk-field); flex: none; }
+.mk-tabs button { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; border: 0; background: none; border-radius: 19px; padding: 6px 2px; min-height: 56px; color: var(--mk-muted); font-size: inherit; line-height: 14px; font-weight: 500; }
+.mk-tabs button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk-tabs.mk-measure button { font-weight: 700; }
+.mk-tabs button.mk-on { background: var(--mk-reverse); color: #fafafa; font-weight: 700; }
+.mk-gesture { height: 18px; flex: none; position: relative; }
+.mk-gesture::after { content: ''; position: absolute; left: 50%; top: 6px; width: 108px; height: 4px; margin-left: -54px; border-radius: 2px; background: #222; }
+
+.mk-app .mk-heads { position: absolute; left: 8px; right: 8px; top: 36px; z-index: 5; display: grid; gap: 2px; text-align: left; justify-content: stretch; padding: 12px 14px; border-radius: 20px; border: 1px solid var(--mk-hair); background: #fff; color: var(--mk-ink); font-weight: 400; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); }
+.mk-toast { position: absolute; left: 16px; right: 16px; bottom: 96px; z-index: 5; padding: 12px 14px; border-radius: 12px; background: #222; color: #fff; font-size: 14px; line-height: 20px; }
+.mk-ticker { list-style: none; margin: 0; padding: 0; font: 13px/19px var(--mono); color: var(--mk-green); }
+.mk-dialog { border: 1px solid var(--mk-rule); border-radius: 18px; padding: 16px; background: var(--mk-field); display: grid; gap: 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .mk-heads { animation: mk-drop 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+  .mk-toast { animation: mk-rise 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+  .mk-ticker li { animation: mk-rise 0.15s cubic-bezier(0.4, 0, 0.2, 1); }
+}
+@keyframes mk-drop { from { transform: translateY(-120%); opacity: 0; } }
+@keyframes mk-rise { from { transform: translateY(12px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .mk-toggle input::after { transition: none; }
+}
