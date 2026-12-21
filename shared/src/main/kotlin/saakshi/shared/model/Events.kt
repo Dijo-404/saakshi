@@ -1,6 +1,7 @@
 package saakshi.shared.model
 
-enum class SegmentKind { RIDING, DROP_OFF, WAITING, OFF_SHIFT }
+/** AT_JOB: still time in a VISITS or PAYOUT_ONLY shift with no ride nearby. Shown and counted as a shift, never as active minutes. */
+enum class SegmentKind { RIDING, DROP_OFF, WAITING, OFF_SHIFT, AT_JOB }
 
 data class Segment(
     val id: Long,

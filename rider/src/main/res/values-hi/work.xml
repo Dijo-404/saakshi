@@ -15,6 +15,7 @@
     <string name="work_online">ऑनलाइन और फ़्रीलांस</string>
     <string name="work_online_about">ऑनलाइन भुगतान वाले रिमोट काम, डिज़ाइन, ट्यूशन या डेटा का काम</string>
     <string name="shift_at_job">काम पर</string>
+    <string name="shift_at_job_still">काम पर (घंटों में नहीं)</string>
     <string name="shift_visits_note">घरेलू सेवा और देखभाल: पहले काम के लिए निकलते समय शिफ़्ट शुरू करें। ग्राहक के घर पर एक जगह रुके रहने का समय भी काम गिना जाता है।</string>
-    <string name="shift_payout_only_note">ऑनलाइन काम: साक्षी GPS इस्तेमाल नहीं करता। आपका पासपोर्ट आपके भुगतानों से बनता है; हर हफ़्ता गिना जाए, इसके लिए काम करते समय शिफ़्ट शुरू करें।</string>
+    <string name="shift_payout_only_note">ऑनलाइन काम: साक्षी GPS इस्तेमाल नहीं करता। आपका पासपोर्ट आपके भुगतानों से बनता है। शिफ़्ट में बिना हिले बिताया समय \'काम पर\' दिखता है, पर काम के घंटों में नहीं गिना जाता।</string>
 </resources>

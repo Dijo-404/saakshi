@@ -2,7 +2,6 @@ package saakshi.rider.voice
 
 import saakshi.rider.data.Inputs
 import saakshi.shared.model.PayoutKind
-import saakshi.shared.model.SegmentKind
 import saakshi.shared.scoring.Gate
 import saakshi.shared.scoring.Refusal
 import saakshi.shared.scoring.Scoring
@@ -16,7 +15,6 @@ sealed interface Answer {
 }
 
 object Answers {
-    private val ACTIVE = setOf(SegmentKind.RIDING, SegmentKind.DROP_OFF, SegmentKind.WAITING)
 
     fun answer(intent: Intent, inputs: Inputs, now: Long): Answer {
         val today = Ist.date(now)
@@ -31,7 +29,7 @@ object Answers {
         }
         val start = Ist.startOf(from)
         if (intent == Intent.HOURS_WEEK) {
-            val active = inputs.segments.filter { it.kind in ACTIVE && it.end > start && it.start < now }
+            val active = inputs.segments.filter { it.kind in Scoring.ACTIVE && it.end > start && it.start < now }
             val ms = active.sumOf { maxOf(0, minOf(it.end, now) - maxOf(it.start, start)) }
             return Answer.Worked(ms / 60_000, active.any { it.demo })
         }

@@ -5,7 +5,7 @@ import saakshi.shared.model.SegmentKind
 object Segmenter {
     private const val MIN = 60_000L
 
-    /** [stillIsWork]: VISITS and PAYOUT_ONLY profiles, where time not moving inside a shift is the job itself. */
+    /** [stillIsWork]: VISITS and PAYOUT_ONLY profiles. Their other time inside a shift is AT_JOB, not OFF_SHIFT: shown as work, but no motion backs it, so it adds no active minutes. */
     fun label(spans: List<Span>, open: Boolean, stillIsWork: Boolean = false): List<Piece> {
         val riding = spans.map { it.motion == Motion.VEHICLE && (it.speedKmh == null || it.speedKmh >= 8 || it.length() <= 10 * MIN) }
         val prevEnd = arrayOfNulls<Long>(spans.size)
@@ -31,7 +31,7 @@ object Segmenter {
                     Piece(s, SegmentKind.DROP_OFF, false)
                 waiting && before != null && before <= 45 * MIN -> Piece(s, SegmentKind.WAITING, false)
                 waiting && open && i == spans.lastIndex -> Piece(s, SegmentKind.WAITING, true)
-                stillIsWork -> Piece(s, SegmentKind.WAITING, open && i == spans.lastIndex)
+                stillIsWork -> Piece(s, SegmentKind.AT_JOB, open && i == spans.lastIndex)
                 else -> Piece(s, SegmentKind.OFF_SHIFT, false)
             }
         }

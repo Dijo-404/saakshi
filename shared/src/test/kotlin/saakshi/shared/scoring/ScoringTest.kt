@@ -167,6 +167,19 @@ class ScoringTest {
     }
 
     @Test
+    fun atJobAddsNoActiveMinutes() {
+        val tuesday = monday.minusWeeks(1).plusDays(1)
+        val s = score(
+            listOf(seg(1, at(tuesday, 9), 480, SegmentKind.AT_JOB), seg(2, at(tuesday, 18), 20)),
+            listOf(pay(3, at(tuesday, 19), 10_000)),
+        )
+        val week = s.weeks.first()
+        assertEquals(20, week.activeMin)
+        assertEquals(listOf(2L), week.segmentIds)
+        assertTrue(week.unwitnessed)
+    }
+
+    @Test
     fun mockFixWindow() {
         val (segs, pays) = pastWeeks(listOf(1_000))
         val recent = IntegrityEvent(1, asOf - 23 * hour, IntegrityType.MOCK_FIX)

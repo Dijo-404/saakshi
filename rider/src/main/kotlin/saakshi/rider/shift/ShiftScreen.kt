@@ -65,6 +65,7 @@ import saakshi.rider.ui.Round
 import saakshi.rider.ui.openSettings
 import saakshi.shared.model.CaptureMode
 import saakshi.shared.model.SegmentKind
+import saakshi.shared.scoring.Scoring
 import saakshi.shared.shift.Motion
 import saakshi.shared.time.Ist
 import java.time.Instant
@@ -190,7 +191,7 @@ private fun Shift(graph: Graph, onKeep: () -> Unit) {
             Link(onKeep) { Text(stringResource(R.string.keep_title)) }
         }
         item {
-            val active = segments.filter { !it.provisional && it.kind != SegmentKind.OFF_SHIFT.name }
+            val active = segments.filter { !it.provisional && SegmentKind.valueOf(it.kind) in Scoring.ACTIVE }
                 .sumOf { (minOf(it.end, dayStart + DAY_MS) - maxOf(it.start, dayStart)) / 60_000 }
             Text(stringResource(R.string.shift_active_today, active / 60, active % 60), style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(8.dp))
@@ -240,10 +241,11 @@ private fun color(e: Entry): Color {
         SegmentKind.DROP_OFF -> c.tertiary
         SegmentKind.WAITING -> if (e.row.provisional) c.secondary.copy(alpha = 0.5f) else c.secondary
         SegmentKind.OFF_SHIFT -> c.surfaceVariant
+        SegmentKind.AT_JOB -> c.secondary.copy(alpha = 0.5f)
     }
 }
 
-// VISITS: standing still at a customer's home is the job itself, so WAITING reads as "At a job".
+// VISITS: WAITING near a ride reads as "At a job". AT_JOB (still, no ride nearby) says it is not counted in hours.
 private fun label(e: Entry, visits: Boolean): Int {
     if (e !is Seg) return R.string.shift_paused
     return when (SegmentKind.valueOf(e.row.kind)) {
@@ -255,6 +257,7 @@ private fun label(e: Entry, visits: Boolean): Int {
             else -> R.string.shift_waiting
         }
         SegmentKind.OFF_SHIFT -> R.string.shift_off
+        SegmentKind.AT_JOB -> R.string.shift_at_job_still
     }
 }
 

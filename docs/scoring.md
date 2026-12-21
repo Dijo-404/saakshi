@@ -9,7 +9,7 @@ Deterministic, pure Kotlin in `shared/scoring`, 100% unit-tested. **No LLM, no f
 - Ratios in signed output: integer **per-mille** (0–1000).
 
 ## Inputs
-- `segments`: `{id, start, end, kind ∈ RIDING|DROP_OFF|WAITING|OFF_SHIFT, demo, distanceM}` (`distanceM`: metres moved during the segment, D49)
+- `segments`: `{id, start, end, kind ∈ RIDING|DROP_OFF|WAITING|OFF_SHIFT|AT_JOB, demo, distanceM}` (`distanceM`: metres moved during the segment, D49)
 - `payouts`: confirmed entries only: `{id, time, amountPaise, kind ∈ PAYOUT|INCENTIVE|TIP|DEDUCTION, sourcePkg, demo}`. A payout from the in-app Payout Sim (source `in.saakshi.payoutsim`) is always stored with demo = true.
 - `pending`: unconfirmed payouts: `{id, time}` (`time` = notification time)
 - `integrity`: `{id, time, type ∈ MOCK_FIX|TELEPORT|MOTION_MISMATCH, minutes?, demo}`
@@ -30,7 +30,7 @@ Deterministic, pure Kotlin in `shared/scoring`, 100% unit-tested. **No LLM, no f
 ## Per-week metrics (for each week w)
 | Metric | Rule |
 |---|---|
-| `activeMin[w]` | Sum of RIDING + DROP_OFF + WAITING minutes |
+| `activeMin[w]` | Sum of RIDING + DROP_OFF + WAITING minutes (not OFF_SHIFT or AT_JOB) |
 | `ridingMin[w]` | Sum of RIDING minutes |
 | `daysWorked[w]` | Days with ≥ 60 active minutes |
 | `earningsPaise[w]` | Σ PAYOUT + INCENTIVE + TIP − Σ DEDUCTION |

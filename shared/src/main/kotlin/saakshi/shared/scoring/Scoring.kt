@@ -15,7 +15,8 @@ import java.util.TreeSet
 
 object Scoring {
     private const val MINUTE = 60_000L
-    private val ACTIVE = setOf(SegmentKind.RIDING, SegmentKind.DROP_OFF, SegmentKind.WAITING)
+    /** AT_JOB is left out: a phone lying still under an unsigned work profile is not evidence of work. */
+    val ACTIVE = setOf(SegmentKind.RIDING, SegmentKind.DROP_OFF, SegmentKind.WAITING)
 
     private class Acc {
         var activeMs = 0L

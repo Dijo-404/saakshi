@@ -15,6 +15,7 @@
     <string name="work_online">Online and freelance</string>
     <string name="work_online_about">Remote tasks, design, tutoring or data work paid online</string>
     <string name="shift_at_job">At a job</string>
+    <string name="shift_at_job_still">At a job (not in hours)</string>
     <string name="shift_visits_note">Home and care work: start a shift when you leave for your first job. Time standing still at a customer\'s home counts as work.</string>
-    <string name="shift_payout_only_note">Online work: Saakshi does not use GPS. Your passport comes from your payouts; start a shift while you work so each week counts.</string>
+    <string name="shift_payout_only_note">Online work: Saakshi does not use GPS. Your passport comes from your payouts. Time sitting still in a shift shows as At a job, but it is not counted in your work hours.</string>
 </resources>

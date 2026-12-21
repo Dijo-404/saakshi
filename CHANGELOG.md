@@ -23,7 +23,7 @@ Round 2 update, after the first submission the same day. The APK was rebuilt fro
 - Version 0.4.0 (versionCode 4).
 - The Rider role is now labelled "Worker" (role id `RIDER` unchanged). README and docs speak of gig workers, not only riders.
 - The website uses a text-mode, monochrome layout with no web fonts. The `motion` dependency is dropped for CSS transitions; reduced motion stops all movement.
-- Home services, care and online freelance work (VISITS and PAYOUT_ONLY) count time not moving inside a shift as WAITING, so it counts towards the week. Delivery, rides and logistics (MOTION) keep the 45 min rule.
+- Home services, care and online freelance work (VISITS and PAYOUT_ONLY) show still time inside a shift as "At a job (not in hours)" (new segment kind `AT_JOB`) instead of "Not moving (not counted)", and the anomaly check treats it as shift time. It adds no active minutes: the work profile is not signed, so it must not raise the passport's hours. Delivery, rides and logistics (MOTION) keep the 45 min rule.
 - Vercel builds the site from `web/` (Root Directory), and a CLI deploy from the repo root uploads only `web/` (`.vercelignore`).
 
 ### Fixed

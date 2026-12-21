@@ -3,6 +3,7 @@ package saakshi.shared.shift
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import saakshi.shared.model.SegmentKind
+import saakshi.shared.model.SegmentKind.AT_JOB
 import saakshi.shared.model.SegmentKind.DROP_OFF
 import saakshi.shared.model.SegmentKind.OFF_SHIFT
 import saakshi.shared.model.SegmentKind.RIDING
@@ -62,9 +63,9 @@ class SegmenterTest {
     @Test
     fun stillTimeCountsForVisitsAndOnlineWork() {
         // A 2 h job at a home, and an online worker at a desk with no ride at all.
-        assertEquals(listOf(RIDING, WAITING, RIDING), Segmenter.label(spans(v(20), s(120), v(20)), open = false, stillIsWork = true).map { it.kind })
-        assertEquals(listOf(WAITING to false), Segmenter.label(spans(s(90)), open = false, stillIsWork = true).map { it.kind to it.provisional })
-        assertEquals(listOf(WAITING to false, WAITING to true), Segmenter.label(spans(w(5), s(90)), open = true, stillIsWork = true).map { it.kind to it.provisional })
+        assertEquals(listOf(RIDING, AT_JOB, RIDING), Segmenter.label(spans(v(20), s(120), v(20)), open = false, stillIsWork = true).map { it.kind })
+        assertEquals(listOf(AT_JOB to false), Segmenter.label(spans(s(90)), open = false, stillIsWork = true).map { it.kind to it.provisional })
+        assertEquals(listOf(AT_JOB to false, AT_JOB to true), Segmenter.label(spans(w(5), s(90)), open = true, stillIsWork = true).map { it.kind to it.provisional })
         assertEquals(listOf(OFF_SHIFT), kinds(spans(s(90))))
     }
 
