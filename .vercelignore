@@ -1,0 +1,6 @@
+# Deploy uploads only the site; Vercel builds it from web/ (Root Directory).
+/*
+!/web
+/web/node_modules
+/web/dist
+/web/.vercel
