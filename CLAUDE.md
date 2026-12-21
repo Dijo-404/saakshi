@@ -5,7 +5,7 @@
 
 ## Read before coding
 1. `docs/prd.md`: features and priorities (P0/P1/P2)
-2. `docs/architecture.md`: components and **decisions D1–D17 and D37–D55** (follow them; record any change there)
+2. `docs/architecture.md`: components and **decisions D1–D17 and D37–D57** (follow them; record any change there)
 3. `docs/android.md`: permissions, services, Keystore, flavours
 4. `docs/scoring.md`: exact formulas and required unit tests
 5. `docs/passport.md`: payload, canonical JSON, signing, QR, verification
